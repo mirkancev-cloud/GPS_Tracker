@@ -208,6 +208,7 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
                     GlassTextButton("Restore", onClick = { viewModel.restoreTrip(trip.id) })
                 } else if (trip != null) {
                     if (trip.isManual) GlassTextButton("Edit", onClick = { viewModel.openManualTrip(trip) })
+                    if (trip.endTime != null) ShareDriveButton(trip, viewModel)
                     GlassIconButton(
                         Icons.Outlined.Delete,
                         contentDescription = "Delete drive",

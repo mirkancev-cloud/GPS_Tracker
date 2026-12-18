@@ -135,7 +135,23 @@
             android:name=".garage.WeeklyDigestReceiver"
             android:exported="false" />
 
-        <!-- Lets the camera app write a fill-up's receipt photo into the app's cache. -->
+        <!-- Quick Settings tile: start or end a drive with one swipe and a tap. -->
+        <service
+            android:name=".tracking.DriveTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_car"
+            android:label="@string/tile_drive_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <!-- One FileProvider for everything shared with other apps: the camera writes receipt
+             photos into it, and drive pictures are handed to the share sheet from it. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

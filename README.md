@@ -44,6 +44,10 @@ Tap any drive to open its page:
 - **Who was driving?**, with **Me** and **Someone else**.
 - Any fill-up logged at a gas station stop on that drive.
 - A delete button, for a drive that should not be there at all (a bus ride, say).
+- A share button that makes a picture of the drive for sending or posting: the route line on a
+  dark card (no map, no street or place names), the distance, the time, the drive score and the
+  date. To keep home and work private, about 300 m is cut off both ends of the route before it's
+  drawn, and drives too short for that show no route at all.
 
 ## Trips added by hand
 
@@ -85,6 +89,26 @@ Every Monday morning (8:00, local time) a notification sums up the week before, 
 **Last week: 312 km, 9 drives, $58 on fuel**. Only your own drives count, fuel is left out for a
 week without fill-ups, and nothing is sent for a week without drives. Tap it to open the app.
 Turn it off in **Settings → Notifications → Weekly summary**.
+
+## Searching your drives
+
+**All drives** (the **See all** link on the Drives tab) has a search field and filter chips at the
+top. Type a place (the names the app shows for your drives, like "Home → Work", or the places a
+hand-typed trip went between), a word from a business reason, or a car's name; case and accents
+don't matter. The chips narrow it further: dates (this week, this month, the last 30 days, this
+year, or any days picked on a calendar), **Business**, **Personal** or **Unsorted** (your drives
+not marked yet), and, when every car's drives are listed, a car. The matching drives replace the
+week-by-week list, with how many there are and how far they add up to. **Clear**, or Back, shows
+everything again.
+
+## Quick Settings tile and shortcuts
+
+- **Quick Settings tile**: add the **Drive** tile from the phone's Quick Settings edit screen. It
+  lights up while a drive is being recorded; tap it to start a drive, or to end the one going.
+  Android doesn't let an app in the background switch location tracking on, so the tap opens the
+  app, which starts or ends the drive straight away. Without location access, the app opens on
+  the Drives tab to ask for it.
+- **App icon shortcuts**: long-press the app icon for **Start/end drive** and **Add fill-up**.
 
 ## Fill-ups and real L/100km
 

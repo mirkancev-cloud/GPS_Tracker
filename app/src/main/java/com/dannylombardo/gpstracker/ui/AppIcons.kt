@@ -83,6 +83,8 @@ enum class AppIcon(
                     PackageManager.DONT_KILL_APP,
                 )
             }
+            // Shortcuts belong to a launcher entry, so hand them to the new one.
+            AppShortcuts.publish(context)
         }
     }
 }
