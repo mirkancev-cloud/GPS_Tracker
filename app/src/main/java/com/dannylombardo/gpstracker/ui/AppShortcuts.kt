@@ -31,6 +31,7 @@ object AppShortcuts {
     /** Top of the list shows first. To add a shortcut, add a line here and handle its action in [QuickActions]. */
     private val shortcuts = listOf(
         Shortcut("drive", "Start/end drive", "Start or end a drive", R.drawable.ic_shortcut_drive, QuickActions.ACTION_TOGGLE_DRIVE),
+        Shortcut("snap_pump", "Snap the pump", "Snap the pump for a fill-up", R.drawable.ic_shortcut_camera, QuickActions.ACTION_SNAP_PUMP),
         Shortcut("fill_up", "Add fill-up", "Add a fill-up", R.drawable.ic_shortcut_fuel, QuickActions.ACTION_ADD_FILL_UP),
     )
 
@@ -69,6 +70,12 @@ object AppShortcuts {
             QuickActions.Step.START_DRIVE -> viewModel.startDrive()
             QuickActions.Step.END_DRIVE -> viewModel.endDrive()
             QuickActions.Step.ADD_FILL_UP -> viewModel.openFuelUp()
+            QuickActions.Step.SNAP_PUMP -> {
+                // The fill-up form opens its camera as soon as it's on screen.
+                QuickRequests.snapPump.value = true
+                viewModel.openFuelUp()
+            }
+            QuickActions.Step.SORT_DRIVES -> QuickRequests.sortDrives.value = true
             // The Drives tab shows what's missing and how to allow it.
             QuickActions.Step.NEED_LOCATION ->
                 Toast.makeText(context, "Allow location access to record drives", Toast.LENGTH_LONG).show()

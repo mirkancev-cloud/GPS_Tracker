@@ -49,6 +49,10 @@ internal fun PumpScanSection(
 ) {
     val context = LocalContext.current
     val photos = rememberPhotoSource(onSaved = { name -> onScanned(PumpScan(name, PumpPhoto.read(context, name))) })
+    // Opened from the "Snap the pump" shortcut: go straight to the camera, once.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (QuickRequests.snapPump.compareAndSet(expect = true, update = false)) photos.takePhoto()
+    }
 
     GroupedSection(
         header = "Scan pump display",

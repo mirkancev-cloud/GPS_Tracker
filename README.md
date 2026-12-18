@@ -108,7 +108,8 @@ everything again.
   Android doesn't let an app in the background switch location tracking on, so the tap opens the
   app, which starts or ends the drive straight away. Without location access, the app opens on
   the Drives tab to ask for it.
-- **App icon shortcuts**: long-press the app icon for **Start/end drive** and **Add fill-up**.
+- **App icon shortcuts**: long-press the app icon for **Start/end drive**, **Snap the pump** (a new
+  fill-up with the camera already open on the pump's display) and **Add fill-up**.
 
 ## Fill-ups and real L/100km
 

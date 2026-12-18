@@ -37,6 +37,8 @@ class QuickActionsTest {
     @Test
     fun fillUpAndOtherIntents() {
         assertEquals(Step.ADD_FILL_UP, QuickActions.resolve(QuickActions.ACTION_ADD_FILL_UP, recording = true, hasLocation = false))
+        assertEquals(Step.SNAP_PUMP, QuickActions.resolve(QuickActions.ACTION_SNAP_PUMP, recording = false, hasLocation = false))
+        assertEquals(Step.SORT_DRIVES, QuickActions.resolve(QuickActions.ACTION_SORT_DRIVES, recording = false, hasLocation = true))
         assertNull(QuickActions.resolve(null, recording = false, hasLocation = true))
         assertNull(QuickActions.resolve("android.intent.action.MAIN", recording = false, hasLocation = true))
     }
