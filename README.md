@@ -229,6 +229,13 @@ Government of Quebec, and prices may have changed since the file was made.
   against the pump; it can be changed like any other field.
 - **Settings → Gas prices nearby** turns it off.
 
+## What will a trip cost?
+
+**What will a trip cost?** on the Fuel tab: search a destination and the road distance from where
+the car was last parked is priced at your car's real L/100km and the price you last paid, one way
+or round trip. It uses the same OpenStreetMap search and router as trips added by hand, and needs
+two full-tank fill-ups first so there's a real L/100km to go on.
+
 ## Cars
 
 Every drive and fill-up belongs to a car. The app starts with one car, **My car**, which holds
