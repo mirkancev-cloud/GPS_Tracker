@@ -40,7 +40,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 /**
  * Records one drive at a time. It only runs (and GPS is only on) between a
@@ -84,9 +83,9 @@ class DriveTrackingService : LifecycleService() {
     private var watchdogJob: Job? = null
     private var ending = false
     private var restartAfterEnding = false
-    private var notifiedDistanceTenths = -1L
-    private var notifiedSpeedKmh = -1
+    private var notifiedShown: LiveNotification.Shown? = null
     private var notifiedAt = 0L
+    private var notificationTicker: Job? = null
     private var tripStartTime = 0L
     private var recentSpeeds: List<Pair<Long, Float>> = emptyList()
     private var locationActive = false
@@ -284,6 +283,15 @@ class DriveTrackingService : LifecycleService() {
     }
 
     private fun startWatchdog() {
+        // Keeps the notification's minutes and "stopped" current between GPS fixes
+        // (none arrive while the car stands still). It only redraws when something changed.
+        notificationTicker?.cancel()
+        notificationTicker = lifecycleScope.launch {
+            while (isActive) {
+                delay(LiveNotification.TICK_MS)
+                updateNotification(force = false)
+            }
+        }
         watchdogJob?.cancel()
         watchdogJob = lifecycleScope.launch {
             while (isActive) {
@@ -412,6 +420,8 @@ class DriveTrackingService : LifecycleService() {
         exitJob = null
         watchdogJob?.cancel()
         watchdogJob = null
+        notificationTicker?.cancel()
+        notificationTicker = null
 
         val id = tripId
         val distance = tracker?.distanceMeters ?: 0.0
@@ -438,8 +448,7 @@ class DriveTrackingService : LifecycleService() {
         tracker = null
         // Keep the car if its Bluetooth just started the next drive.
         if (!restartAfterEnding) triggerCarId = null
-        notifiedDistanceTenths = -1L
-        notifiedSpeedKmh = -1
+        notifiedShown = null
         recentSpeeds = emptyList()
         DriveState.setActiveTrip(null)
         DriveState.setLive(null)
@@ -498,17 +507,29 @@ class DriveTrackingService : LifecycleService() {
     @SuppressLint("MissingPermission")
     private fun updateNotification(force: Boolean) {
         val distance = tracker?.distanceMeters
-        val tenths = distance?.let { (it / 100).toLong() } ?: -1L
-        val speedKmh = DriveState.live.value?.speedMetersPerSecond?.let { (it * 3.6).toInt() } ?: -1
         val now = System.currentTimeMillis()
-        val speedChanged = kotlin.math.abs(speedKmh - notifiedSpeedKmh) >= 3 && now - notifiedAt >= 3_000
-        if (!force && tenths == notifiedDistanceTenths && !speedChanged) return
-        notifiedDistanceTenths = tenths
-        notifiedSpeedKmh = speedKmh
+        val shown = distance?.let { liveShown(it, now) }
+        if (!force) {
+            if (shown == null || !LiveNotification.shouldUpdate(notifiedShown, notifiedAt, shown, now)) return
+        }
+        notifiedShown = shown
         notifiedAt = now
         if (Permissions.hasNotifications(this)) {
             NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, buildNotification(distance))
         }
+    }
+
+    private fun liveShown(distanceMeters: Double, now: Long): LiveNotification.Shown {
+        val live = DriveState.live.value
+        return LiveNotification.shown(
+            distanceMeters = distanceMeters,
+            startTime = if (tripStartTime > 0) tripStartTime else now,
+            now = now,
+            speedMetersPerSecond = live?.speedMetersPerSecond,
+            lastFixTime = live?.lastFixTime,
+            averageMetersPerSecond = live?.averageSpeedMetersPerSecond,
+            topMetersPerSecond = live?.topSpeedMetersPerSecond,
+        )
     }
 
     /** [distanceMeters] is null while GPS is still checking whether we're driving. */
@@ -533,13 +554,10 @@ class DriveTrackingService : LifecycleService() {
                     setContentText("GPS turns off again if you're not driving")
                     addAction(0, "Not driving", endDrive)
                 } else {
-                    val live = DriveState.live.value
-                    val speed = live?.speedMetersPerSecond?.let { (it * 3.6).toInt() }
-                    val top = live?.topSpeedMetersPerSecond?.takeIf { it > 0 }?.let { (it * 3.6).toInt() }
-                    val avg = live?.averageSpeedMetersPerSecond?.let { (it * 3.6).toInt() }
-                    setContentTitle(if (speed != null) "Recording drive · $speed km/h" else "Recording drive")
-                    val km = String.format(Locale.getDefault(), "%.1f km", distanceMeters / 1000)
-                    setContentText(listOfNotNull(km, avg?.let { "avg $it km/h" }, top?.let { "top $it km/h" }).joinToString(" · "))
+                    // Distance, minutes, current speed (or "stopped"), average and top speed.
+                    val shown = liveShown(distanceMeters, System.currentTimeMillis())
+                    setContentTitle(shown.title)
+                    setContentText(shown.text)
                     setSubText("Tap for the live dash")
                     if (tripStartTime > 0) {
                         setWhen(tripStartTime)

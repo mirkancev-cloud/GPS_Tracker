@@ -11,6 +11,9 @@ All data stays in an on-device database.
   into the trip distance. The route points are saved with the trip.
 - The drive ends 3 minutes after Android reports you left the vehicle, or after 10 minutes
   without moving if that report never comes. You can also end it from the notification.
+- While a drive records, its notification shows the distance, the time so far, the current speed
+  (or **stopped**) and the average and top speed, with an **End drive** button. It's only redrawn
+  when a number visibly changes, at most every 5 seconds, to spare the battery.
 - Trips under 500 m are dropped as false starts.
 
 ### Keeping tracking alive on Samsung, Xiaomi and similar phones
