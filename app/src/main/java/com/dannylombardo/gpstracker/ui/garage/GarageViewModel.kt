@@ -30,6 +30,11 @@ import com.dannylombardo.gpstracker.garage.MaintenanceItem
 import com.dannylombardo.gpstracker.garage.MaintenanceLog
 import com.dannylombardo.gpstracker.garage.OdometerLog
 import com.dannylombardo.gpstracker.data.OdometerReading
+import com.dannylombardo.gpstracker.data.CarLease
+import com.dannylombardo.gpstracker.data.CarExpense
+import com.dannylombardo.gpstracker.data.Glovebox
+import com.dannylombardo.gpstracker.garage.LeasePlan
+import com.dannylombardo.gpstracker.garage.TrueCost
 import com.dannylombardo.gpstracker.garage.Parking
 import com.dannylombardo.gpstracker.garage.PdfReport
 import com.dannylombardo.gpstracker.garage.PlaceKind
@@ -71,6 +76,9 @@ sealed interface GaragePage {
     data object Records : GaragePage
     data object Places : GaragePage
     data object Data : GaragePage
+    data object Lease : GaragePage
+    data object Costs : GaragePage
+    data object Glovebox : GaragePage
     data class Wrapped(val period: Recap.Period) : GaragePage
 }
 
@@ -187,6 +195,44 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
     /** Every odometer reading you've typed in, newest first. */
     val odometerReadings: StateFlow<List<OdometerReading>> = odometerDao.observeAll()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val ownership = com.dannylombardo.gpstracker.data.AppDatabase.get(application).ownershipDao()
+
+    /** The Garage car's lease, if it has one. */
+    val lease: StateFlow<CarLease?> = combine(ownership.observeLeases(), carId) { all, id -> all.firstOrNull { it.carId == id } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val leaseStatus: StateFlow<LeasePlan.Status?> = combine(lease, allTrips) { l, trips ->
+        l?.let { LeasePlan.status(it, trips, System.currentTimeMillis()) }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The Garage car's other costs, newest first. */
+    val expenses: StateFlow<List<CarExpense>> = combine(ownership.observeExpenses(), carId) { all, id -> all.filter { it.carId == id } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val trueCost: StateFlow<TrueCost.Summary?> = combine(carId, ownership.observeExpenses(), allFuelUps, logs, allTrips) { id, exp, fuel, logs, trips ->
+        id?.let { TrueCost.summarise(it, exp, fuel, logs, trips, System.currentTimeMillis(), zone) }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val glovebox: StateFlow<Glovebox?> = combine(ownership.observeGloveboxes(), carId) { all, id -> all.firstOrNull { it.carId == id } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun saveLease(lease: CarLease) = viewModelScope.launch { ownership.saveLease(lease) }
+
+    fun deleteLease(carId: Long) = viewModelScope.launch { ownership.deleteLease(carId) }
+
+    fun saveExpense(expense: CarExpense) = viewModelScope.launch { ownership.saveExpense(expense) }
+
+    fun deleteExpense(id: Long) = viewModelScope.launch { ownership.deleteExpense(id) }
+
+    /** Saves the glovebox; a changed date gets its reminders afresh because the marks carry the date. */
+    fun saveGlovebox(box: Glovebox) = viewModelScope.launch { ownership.saveGlovebox(box) }
+
+    /** Takes a paper's photo out of the glovebox and deletes its file. */
+    fun removeGloveboxPhoto(box: Glovebox, name: String) = viewModelScope.launch {
+        ownership.saveGlovebox(box.copy(photos = (box.photoFiles - name).joinToString(",").ifEmpty { null }))
+        withContext(Dispatchers.IO) { com.dannylombardo.gpstracker.data.Receipts.delete(app, name) }
+    }
 
     private val _odometerDismissals = MutableStateFlow(0)
 
@@ -345,6 +391,8 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
                 GarageWidget.requestUpdate(app)
             }
         }
+        // Papers about to expire, checked when the app opens as well as after drives.
+        viewModelScope.launch { runCatching { GarageReminders.checkGlovebox(app) } }
         // Budget alerts for fill-ups logged in the app.
         viewModelScope.launch {
             allFuelUps.debounce(1_000).distinctUntilChanged().collect {

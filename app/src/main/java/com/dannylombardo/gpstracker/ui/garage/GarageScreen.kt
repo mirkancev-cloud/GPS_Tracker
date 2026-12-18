@@ -175,6 +175,8 @@ internal fun GarageScreen(
             )
         }
         co2Item(insights)
+        item(key = "owning-title") { SectionTitle("Owning it") }
+        item(key = "owning") { OwningRows(vm) }
         // Export & backup lives in Settings > Your data.
     }
 }

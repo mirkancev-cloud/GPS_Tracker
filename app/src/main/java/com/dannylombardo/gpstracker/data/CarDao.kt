@@ -36,6 +36,15 @@ abstract class CarDao {
     @Query("DELETE FROM fuel_ups WHERE carId = :carId")
     abstract suspend fun deleteFuelUps(carId: Long)
 
+    @Query("DELETE FROM car_leases WHERE carId = :carId")
+    abstract suspend fun deleteLease(carId: Long)
+
+    @Query("DELETE FROM car_expenses WHERE carId = :carId")
+    abstract suspend fun deleteExpenses(carId: Long)
+
+    @Query("DELETE FROM glovebox WHERE carId = :carId")
+    abstract suspend fun deleteGlovebox(carId: Long)
+
     @Query("DELETE FROM odometer_readings WHERE carId = :carId")
     abstract suspend fun deleteOdometerReadings(carId: Long)
 
@@ -53,6 +62,9 @@ abstract class CarDao {
         moveFuelUps(id, moveToCarId ?: fallbackCarId)
         // Another car's odometer says nothing about the one taking its drives.
         deleteOdometerReadings(id)
+        deleteLease(id)
+        deleteExpenses(id)
+        deleteGlovebox(id)
         deleteCar(id)
     }
 }

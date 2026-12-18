@@ -103,6 +103,24 @@ internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padd
             item(key = "stats") { FuelStatsSection(shownEconomy) }
         }
 
+        val suspects = shownEconomy?.let { com.dannylombardo.gpstracker.data.FuelCheck.suspects(it) }.orEmpty()
+        fuelUps.firstOrNull { it.id in suspects }?.let { odd ->
+            item(key = "suspect") {
+                GlassCard(onClick = { viewModel.openFuelUp(odd) }) {
+                    Text(
+                        if (suspects.size == 1) "A fill-up looks off" else "${suspects.size} fill-ups look off",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Text(
+                        "Its L/100km is far from this car's usual. Tap to mark it a part fill or say a fill-up was missed.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
         val thisMonth = YearMonth.now()
         val monthFuelUps = fuelUps.filter { YearMonth.from(localDateOf(it.time)) == thisMonth }
         item(key = "month") {

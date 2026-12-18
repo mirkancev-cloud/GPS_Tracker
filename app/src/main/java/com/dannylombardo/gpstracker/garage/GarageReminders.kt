@@ -30,6 +30,7 @@ object GarageReminders {
     private const val ID_LOW_FUEL = 7_100
     private const val ID_BUDGET = 7_200
     private const val ID_MAINTENANCE_BASE = 7_300
+    private const val ID_GLOVEBOX_BASE = 7_900
 
     /** How few kilometres left counts as low. */
     const val LOW_RANGE_KM = 80.0
@@ -54,7 +55,27 @@ object GarageReminders {
         checkMaintenance(context, trips)
         if (carId != null) checkLowFuel(context, carId, trips, fuelUps)
         checkBudget(context, fuelUps)
+        checkGlovebox(context)
         GarageWidget.updateAll(context)
+    }
+
+    /** Insurance, registration and licence dates from the glovebox: 30 and 7 days ahead, once each. */
+    suspend fun checkGlovebox(context: Context) {
+        if (!GaragePrefs.maintenanceReminder(context)) return
+        val main = AppDatabase.get(context)
+        val dao = main.ownershipDao()
+        val cars = main.carDao().all().associate { it.id to it.name }
+        val now = System.currentTimeMillis()
+        for (box in dao.gloveboxes()) {
+            val due = GloveboxDates.toRemind(box, now, ZoneId.systemDefault())
+            if (due.isEmpty()) continue
+            due.forEach { (d, _) ->
+                val car = cars[box.carId]?.let { " for $it" } ?: ""
+                notify(context, ID_GLOVEBOX_BASE + (box.carId % 100).toInt() * 3 + d.paper.ordinal, GloveboxDates.text(d) + car, "Open the Glovebox to update the date once it's renewed.")
+            }
+            val marks = (box.reminded?.split(',').orEmpty() + due.map { it.second }).filter { it.isNotBlank() }.takeLast(20)
+            dao.saveGlovebox(box.copy(reminded = marks.joinToString(",")))
+        }
     }
 
     suspend fun checkMaintenance(context: Context, trips: List<com.dannylombardo.gpstracker.data.Trip>) {

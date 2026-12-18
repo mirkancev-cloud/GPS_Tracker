@@ -17,6 +17,12 @@ interface TripDao {
     @Insert
     suspend fun insertPoint(point: RoutePoint)
 
+    @Insert
+    suspend fun insertPoints(points: List<RoutePoint>)
+
+    @Query("UPDATE fuel_ups SET tripId = :toTripId WHERE tripId = :fromTripId AND time >= :from AND time < :until")
+    suspend fun moveFuelUps(fromTripId: Long, toTripId: Long, from: Long, until: Long)
+
     @Query("UPDATE trips SET distanceMeters = :distanceMeters, topSpeedMetersPerSecond = :topSpeed WHERE id = :tripId")
     suspend fun updateProgress(tripId: Long, distanceMeters: Double, topSpeed: Double)
 

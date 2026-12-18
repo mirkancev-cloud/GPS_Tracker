@@ -57,6 +57,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dannylombardo.gpstracker.data.Car
+import com.dannylombardo.gpstracker.data.FuelCheck
 import com.dannylombardo.gpstracker.data.FuelEconomy
 import com.dannylombardo.gpstracker.data.FuelGrade
 import com.dannylombardo.gpstracker.data.FuelUp
@@ -79,6 +80,7 @@ internal fun FuelUpSheet(
     onSave: (FuelUp) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
+    suspect: FuelCheck.Suspect? = null,
 ) {
     // Keeps the last form on screen while it slides away.
     var shown by remember { mutableStateOf(draft) }
@@ -129,6 +131,7 @@ internal fun FuelUpSheet(
                 },
                 onDismiss = dismiss,
                 onPhotoAdded = { newPhotos = newPhotos + it },
+                suspect = suspect,
             )
         }
     }
@@ -143,6 +146,7 @@ private fun FuelUpForm(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
     onPhotoAdded: (String) -> Unit,
+    suspect: FuelCheck.Suspect? = null,
 ) {
     val context = LocalContext.current
     val isNew = draft.id == 0L
@@ -154,6 +158,7 @@ private fun FuelUpForm(
     var carId by remember(draft) { mutableStateOf(draft.carId) }
     var receipt by remember(draft) { mutableStateOf(draft.receiptFile) }
     var grade by remember(draft) { mutableStateOf(draft.fuelGrade) }
+    var missedBefore by remember(draft) { mutableStateOf(draft.missedBefore) }
     // A photo of the pump read into the form, and which fields it filled (until edited).
     var scan by remember(draft) { mutableStateOf<PumpScan?>(null) }
     var receiptBeforeScan by remember(draft) { mutableStateOf(draft.receiptFile) }
@@ -193,6 +198,7 @@ private fun FuelUpForm(
                     carId = carId,
                     receiptFile = receipt,
                     grade = grade?.name,
+                    missedBefore = missedBefore,
                 ),
             )
         }
@@ -244,6 +250,13 @@ private fun FuelUpForm(
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             if (!isNew && stats != null) FuelUpStatsPanel(draft, stats)
+            if (!isNew && suspect != null && suspect.fuelUpId == draft.id) {
+                SuspectPanel(
+                    suspect,
+                    onPartFill = { onSave(draft.copy(isFullTank = false)) },
+                    onMissed = { onSave(draft.copy(missedBefore = true)) },
+                )
+            }
 
             if (isNew) {
                 val scanned = scan
@@ -333,6 +346,15 @@ private fun FuelUpForm(
                 },
                 onRemove = { receipt = null },
             )
+
+            if (!isNew) {
+                GroupedSection(footer = "Turn on if you filled up in between and didn't log it. L/100km then starts counting again from this fill-up.") {
+                    GroupedRow(
+                        "Missed a fill-up before this",
+                        trailing = { AppSwitch(checked = missedBefore, onCheckedChange = { missedBefore = it }) },
+                    )
+                }
+            }
 
             if (!isNew) {
                 GroupedSection {
@@ -505,3 +527,31 @@ private fun plainNumber(value: Double): String = value.toBigDecimal().stripTrail
 
 /** The mark on a field the pump photo filled in, until it is edited. */
 private const val READ_FROM_PHOTO = "Read from photo — check"
+
+/** A fill-up whose L/100km can't be right, with the two one-tap fixes. */
+@Composable
+private fun SuspectPanel(suspect: FuelCheck.Suspect, onPartFill: () -> Unit, onMissed: () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.errorContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("This one looks off", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+            Text(
+                "${formatConsumption(suspect.litresPer100Km)} over this tank, against the car's usual ${formatConsumption(suspect.usual)}. " +
+                    if (suspect.kind == FuelCheck.Kind.TOO_LOW) {
+                        "Litres are missing: either this wasn't a full tank, or a fill-up before it wasn't logged."
+                    } else {
+                        "Usually the tank wasn't really full the time before, or this fill wasn't a full one. If a fill-up is missing, say so."
+                    },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TintedButton("It was a part fill", onClick = onPartFill)
+                TintedButton("Missed one before", onClick = onMissed)
+            }
+        }
+    }
+}
