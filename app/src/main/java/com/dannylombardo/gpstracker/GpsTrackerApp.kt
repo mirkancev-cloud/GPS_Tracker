@@ -4,12 +4,15 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.dannylombardo.gpstracker.garage.AutoBackup
+import com.dannylombardo.gpstracker.garage.WeeklyDigestAlarm
 import com.dannylombardo.gpstracker.tracking.IdleTailFix
 
 class GpsTrackerApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // First, so a crash anywhere after this leaves a report in Settings > Report a problem.
+        CrashLog.install(this)
         val tracking = NotificationChannel(
             CHANNEL_TRACKING,
             getString(R.string.channel_tracking_name),
@@ -31,6 +34,8 @@ class GpsTrackerApp : Application() {
         IdleTailFix.runOnce(this)
         // Puts the weekly backup job back if it went missing (cheap when it's already there).
         AutoBackup.ensureScheduled(this)
+        // Monday's weekly summary; set again on every start in case it was lost.
+        WeeklyDigestAlarm.schedule(this)
     }
 
     companion object {

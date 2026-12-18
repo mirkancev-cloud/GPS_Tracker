@@ -96,6 +96,10 @@ dependencies {
     implementation(libs.maplibre)
     // Runs the automatic weekly backup.
     implementation(libs.androidx.work.runtime.ktx)
+    // On-device text recognition for "Scan pump display". The Play services variant keeps the
+    // model inside Google Play services, so the APK barely grows. Pinned here rather than in
+    // the version catalog.
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
 
     testImplementation(libs.junit)
     // The real org.json, since Android's copy is only stubs in plain unit tests.

@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
  * [tripId] is the drive that stopped at the station, when the app spotted it.
  * [carId] is the car that was filled, and only that car's drives count towards its L/100km.
  * [deletedAt] is set while it sits in Recently deleted, left out of every total.
+ * [receiptFile] names its receipt photo in the app's private files (see [Receipts]), if one was added.
  */
 @Entity(tableName = "fuel_ups")
 data class FuelUp(
@@ -23,6 +24,7 @@ data class FuelUp(
     val tripId: Long? = null,
     val carId: Long? = null,
     val deletedAt: Long? = null,
+    val receiptFile: String? = null,
 ) {
     val totalCost: Double get() = litres * pricePerLitre
 }

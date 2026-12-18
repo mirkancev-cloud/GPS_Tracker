@@ -424,7 +424,7 @@ private fun TabsPage(
                 Tab.Drives -> DrivesScreen(viewModel, drivesList, padding)
                 Tab.Fuel -> FuelScreen(viewModel, fuelList, padding)
                 Tab.Garage -> if (section == GarageSection.Car) {
-                    GarageScreen(garage, garageList, padding)
+                    GarageScreen(garage, garageList, padding, onOpenTrip = viewModel::openTrip)
                 } else {
                     StatsScreen(garage, statsList, padding)
                 }

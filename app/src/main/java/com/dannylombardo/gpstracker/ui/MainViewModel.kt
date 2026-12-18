@@ -14,6 +14,7 @@ import com.dannylombardo.gpstracker.data.FuelEconomy
 import com.dannylombardo.gpstracker.data.FuelUp
 import com.dannylombardo.gpstracker.data.FuelHistory
 import com.dannylombardo.gpstracker.data.FuelUpRepository
+import com.dannylombardo.gpstracker.data.Receipts
 import com.dannylombardo.gpstracker.data.RoutePoint
 import com.dannylombardo.gpstracker.data.RouteProfile
 import com.dannylombardo.gpstracker.data.RouteSmoother
@@ -38,6 +39,7 @@ import com.dannylombardo.gpstracker.trips.PlaceSearch
 import com.dannylombardo.gpstracker.trips.PlannedRoute
 import com.dannylombardo.gpstracker.trips.Polyline
 import com.dannylombardo.gpstracker.trips.Routing
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -56,6 +58,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
@@ -541,6 +544,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val now = System.currentTimeMillis()
             repository.purgeExpired(now)
             fuelRepository.purgeExpired(now)
+            // Receipt photos left behind by a deleted car or a restored backup.
+            val inUse = fuelRepository.receiptsInUse()
+            withContext(Dispatchers.IO) { Receipts.sweep(app, inUse, now) }
         }
     }
 
@@ -606,8 +612,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveFuelUp(fuelUp: FuelUp) {
+        // A receipt that was removed or replaced in the form goes once the change is saved.
+        val oldReceipt = _fuelDraft.value?.takeIf { it.id == fuelUp.id && it.id != 0L }?.receiptFile
         _fuelDraft.value = null
-        viewModelScope.launch { fuelRepository.save(fuelUp) }
+        viewModelScope.launch {
+            fuelRepository.save(fuelUp)
+            if (oldReceipt != null && oldReceipt != fuelUp.receiptFile) {
+                withContext(Dispatchers.IO) { Receipts.delete(app, oldReceipt) }
+            }
+        }
     }
 
     /** Shows one car on the drives and fuel screens, or all cars together when [carId] is null. */
