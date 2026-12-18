@@ -134,6 +134,16 @@ them are marked Business by themselves, all others Personal. Drives you already 
 someone else drove, are never changed, and any drive can still be changed on its page. Trips added
 by hand aren't pre-marked.
 
+**Regular business routes**: once the same trip (same start, same end, same direction) has been
+marked Business three times, the **Your data** page offers once to mark it Business by itself from
+then on, with the reason you usually type, and to mark the earlier unmarked drives on that route
+too. A learned route comes before the work-hours rule, and never changes a drive you marked.
+
+**Logbook check**: before you export, the **Your data** page shows what share of this year's
+drives have a purpose, how many business drives have no reason, and which cars used for business
+are missing a start-of-year or end-of-year odometer reading. Tap a row to jump to the first one
+to fix.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back

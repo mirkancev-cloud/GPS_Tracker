@@ -447,6 +447,8 @@ class DriveTrackingService : LifecycleService() {
             if (kept) DriverCheck.ask(this, id, distance)
             // The very first recorded drive gets its own "it worked" notification.
             if (kept) runCatching { FirstDrive.celebrateIfFirst(this, id) }
+            // A learned regular business route says more than the time of day, so it goes first.
+            if (kept) com.dannylombardo.gpstracker.garage.BusinessRoutesStore.applyTo(this, id, route)
             // Work-hours autopilot: pre-marks the drive Business or Personal if that's switched on.
             if (kept) WorkHoursAutopilot.apply(this, id)
             DriveState.setLive(null)
