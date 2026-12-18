@@ -45,6 +45,8 @@ data class Trip(
     val tollCost: Double? = null,
     /** Parking paid on a business drive, for the logbook. */
     val parkingCost: Double? = null,
+    /** Which named household driver drove, on a "Someone else" drive; null when not said. */
+    val driverId: Long? = null,
 ) {
     /** Business or personal, or null while unanswered. */
     val tripPurpose: TripPurpose? get() = TripPurpose.fromName(purpose)

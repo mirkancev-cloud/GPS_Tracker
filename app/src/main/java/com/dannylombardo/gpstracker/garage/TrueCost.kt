@@ -53,13 +53,16 @@ object TrueCost {
         trips: List<Trip>,
         now: Long,
         zone: ZoneId,
+        charges: List<com.dannylombardo.gpstracker.data.Charge> = emptyList(),
     ): Summary? {
+        // Charging is an electric car's fuel, so it's counted under fuel.
+        val plugged = charges.filter { it.carId == carId }
         val mine = expenses.filter { it.carId == carId }
         val fills = fuelUps.filter { it.carId == carId && it.deletedAt == null }
         val jobs = logs.filter { it.carId == carId }
         val drives = trips.filter { it.carId == carId && it.countsForCar && it.deletedAt == null && it.endTime != null }
         val earliest = listOfNotNull(
-            mine.minOfOrNull { it.time }, fills.minOfOrNull { it.time }, jobs.minOfOrNull { it.time }, drives.minOfOrNull { it.startTime },
+            mine.minOfOrNull { it.time }, fills.minOfOrNull { it.time }, plugged.minOfOrNull { it.time }, jobs.minOfOrNull { it.time }, drives.minOfOrNull { it.startTime },
         ).minOrNull() ?: return null
         val nowAt = Instant.ofEpochMilli(now).atZone(zone)
         val yearAgo = nowAt.minusMonths(12).toInstant().toEpochMilli()
@@ -72,7 +75,8 @@ object TrueCost {
             .filterValues { it > 0 }
         return Summary(
             months = months,
-            fuel = fills.filter { it.time in from until until }.sumOf { it.totalCost },
+            fuel = fills.filter { it.time in from until until }.sumOf { it.totalCost } +
+                plugged.filter { it.time in from until until }.sumOf { it.cost },
             maintenance = jobs.filter { it.time in from until until }.sumOf { it.cost ?: 0.0 },
             byCategory = byCategory,
             km = drives.filter { it.startTime in from until until }.sumOf { it.distanceMeters } / 1000,

@@ -494,6 +494,10 @@ class DriveTrackingService : LifecycleService() {
      */
     private suspend fun checkForGasStation(tripId: Long?, route: List<Fix>) {
         if (!TrackingPrefs.isStationSpottingEnabled(this)) return
+        // An electric car never stops for gas.
+        val db = com.dannylombardo.gpstracker.data.AppDatabase.get(this)
+        val carId = tripId?.let { db.tripDao().trip(it)?.carId }
+        if (carId != null && !com.dannylombardo.gpstracker.data.Powertrain.of(db.wave4Dao().powertrain(carId)).burnsFuel) return
         val stops = StopFinder.find(route)
         if (stops.isEmpty()) return
         runCatching { StationChecks.checkDrive(this, tripId, stops) }
