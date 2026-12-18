@@ -123,7 +123,13 @@ internal fun GarageScreen(vm: GarageViewModel, listState: LazyListState, padding
         }
 
         garage?.let { g ->
-            item(key = "mileage") { MileageCard(g) }
+            item(key = "mileage") {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    MileageCard(g)
+                    // Shows nothing unless the last two tanks were clearly thirstier than usual.
+                    EconomyDropCard(g)
+                }
+            }
         }
 
         item(key = "upkeep-title") {
