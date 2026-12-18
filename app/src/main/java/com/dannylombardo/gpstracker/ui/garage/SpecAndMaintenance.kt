@@ -146,6 +146,7 @@ internal fun MaintenanceScreen(vm: GarageViewModel, onBack: () -> Unit) {
     var finishing by remember { mutableStateOf<MaintenanceItem?>(null) }
     var logging by remember { mutableStateOf(false) }
     val carLogs = logs.filter { it.carId == g.car.id }
+    val insights = rememberGarageInsights(g.car.id)
 
     GarageList(
         title = "Upkeep",
@@ -202,6 +203,7 @@ internal fun MaintenanceScreen(vm: GarageViewModel, onBack: () -> Unit) {
                 }
             }
         }
+        winterTireSettingItem(insights)
     }
 
     editing?.let { item ->

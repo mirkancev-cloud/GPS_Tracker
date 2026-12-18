@@ -108,6 +108,32 @@ all-time kilometres, drives, L/100km and fuel spend, plus all cars together.
 
 The app follows the phone's light or dark mode.
 
+## Driving insights
+
+Worked out on the phone from what the app already records; nothing new is stored.
+
+- **Score trend and tip** (Stats tab, under the driving score): the average score for each of
+  the last 8 weeks (Monday to Sunday, weighted by distance), whether it's going up or down, and
+  one tip aimed at whatever cost the most points over the last four weeks: hard braking, hard
+  launches, time over 120 km/h, or night driving.
+- **Safe-driving streak** (Stats tab): smooth days in a row. A day counts when every scored drive
+  you drove that day scored 80 or more. Days without driving (or with only drives too short to
+  score) don't break or extend it. One rough day per Monday-to-Sunday week is forgiven by a
+  **freeze**, but only while there's a streak to protect. Shows the current and best streak and
+  this week day by day.
+- **Your gas prices** (Garage → Fuel → Plan): what a litre cost you each month (litre-weighted),
+  the change on the month before, and the station that has been cheapest for you, once fill-ups
+  at two or more named stations have been logged. Per car, since cars can take different grades.
+- **CO₂** (Garage tab, and one line on each drive's page): litres burned are the drive's km times
+  the car's real L/100km (the full-tank stretch the drive was in, else the car's average), at
+  2.31 kg of CO₂ a litre of gasoline or 2.68 for diesel (diesel when the spec sheet's engine says
+  so, like "TDI" or "diesel"). Drives in a car with no L/100km yet are left out, and the card
+  says how many.
+- **Winter tires** (Garage tab): Quebec requires winter tires from December 1 to March 15. A card
+  reminds you to book the swap from October 15 to November 30, and that you can swap back from
+  March 16 to April 30. **×** hides it until the next season; **Garage → Upkeep → Winter tire
+  reminder** turns it off. It is only a card in the app: no notification is scheduled.
+
 ## Installing
 
 **[Download the latest APK](https://github.com/dannylombardo/GPS_Tracker/releases/latest/download/gps-tracker.apk)**

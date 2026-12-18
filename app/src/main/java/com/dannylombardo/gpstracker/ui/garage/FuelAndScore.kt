@@ -60,6 +60,8 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
     val lowFuel by vm.lowFuelReminder.collectAsStateWithLifecycle()
     val budgetAlert by vm.budgetAlert.collectAsStateWithLifecycle()
     var budgetText by rememberSaveable { mutableStateOf(plainNumber(amount)) }
+    val shownCar by vm.carId.collectAsStateWithLifecycle()
+    val insights = rememberGarageInsights(shownCar)
 
     GarageList(title = "Fuel plan", subtitle = "Budget, range and prices", onBack = onBack) {
         item {
@@ -163,6 +165,7 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
                 }
             }
         }
+        gasPriceItems(insights)
         item {
             GroupedSection(header = "Reminders") {
                 GroupedRow(

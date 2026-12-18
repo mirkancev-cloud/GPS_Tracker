@@ -88,6 +88,7 @@ internal fun GarageScreen(vm: GarageViewModel, listState: LazyListState, padding
     val live by vm.live.collectAsStateWithLifecycle()
     val budget by vm.budget.collectAsStateWithLifecycle()
     val monthSpent by vm.monthSpent.collectAsStateWithLifecycle()
+    val insights = rememberGarageInsights(carId)
 
     LazyColumn(
         state = listState,
@@ -111,6 +112,8 @@ internal fun GarageScreen(vm: GarageViewModel, listState: LazyListState, padding
                 )
             }
         }
+
+        winterTireItem(insights)
 
         if (cars.size > 1) {
             item(key = "cars") { CarPicker(cars, carId, vm::pickCar) }
@@ -146,6 +149,7 @@ internal fun GarageScreen(vm: GarageViewModel, listState: LazyListState, padding
                 onClick = { vm.open(GaragePage.FuelPlanner) },
             )
         }
+        co2Item(insights)
         // Export & backup lives in Settings > Your data.
     }
 }
