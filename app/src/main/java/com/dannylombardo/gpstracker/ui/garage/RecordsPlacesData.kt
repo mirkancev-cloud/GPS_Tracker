@@ -402,6 +402,7 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
     val jobs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(csv)) { uri -> uri?.let { vm.exportCsv(GarageViewModel.CsvKind.MAINTENANCE, it) } }
     var logbookYear by remember { mutableStateOf(today.year) }
     val logbook = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(csv)) { uri -> uri?.let { vm.exportLogbook(logbookYear, it) } }
+    val resale = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri -> uri?.let(vm::exportResaleReport) }
     var packYear by remember { mutableStateOf(today.year) }
     val pack = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri -> uri?.let { vm.exportAccountantPack(packYear, it) } }
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri -> uri?.let { vm.exportPdf(ranges[pdfRange], it) } }
@@ -475,6 +476,21 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
                     value = odometerReadings.size.takeIf { it > 0 }?.toString(),
                     showChevron = true,
                     onClick = { showOdometer = true },
+                )
+            }
+        }
+        item {
+            GroupedSection(
+                header = "Selling the car",
+                footer = "A PDF for a buyer: the car, its odometer history, the maintenance done and its real fuel economy. No places, routes or single drives.",
+            ) {
+                GroupedRow(
+                    "History report",
+                    icon = Icons.Rounded.PictureAsPdf,
+                    iconColor = MaterialTheme.apple.blue,
+                    subtitle = "For the car shown in the Garage",
+                    showChevron = true,
+                    onClick = { resale.launch("vehicle-history-$stamp.pdf") },
                 )
             }
         }

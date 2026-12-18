@@ -71,6 +71,10 @@ internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padd
     val fuelUpStats by viewModel.fuelUpStats.collectAsStateWithLifecycle()
     val fuelUps by viewModel.fuelUps.collectAsStateWithLifecycle()
     val cars by viewModel.cars.collectAsStateWithLifecycle()
+    val chargeContext = androidx.compose.ui.platform.LocalContext.current
+    val charges by androidx.compose.runtime.remember {
+        com.dannylombardo.gpstracker.data.AppDatabase.get(chargeContext).wave4Dao().observeCharges()
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
     val viewedCarId by viewModel.viewedCarId.collectAsStateWithLifecycle()
     // With one car, "all cars" is that car.
     val shownCarId = viewedCarId ?: cars.singleOrNull()?.id
@@ -129,11 +133,23 @@ internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padd
         }
 
         val thisMonth = YearMonth.now()
+        // An electric or plug-in car's charging is its fuel, so it counts in the month's total.
+        val monthCharging = charges.filter { (shownCarId == null || it.carId == shownCarId) && YearMonth.from(localDateOf(it.time)) == thisMonth }
+            .sumOf { it.cost }
         val monthFuelUps = fuelUps.filter { YearMonth.from(localDateOf(it.time)) == thisMonth }
+        if (monthCharging > 0) {
+            item(key = "month-charging") {
+                Text(
+                    "Includes ${formatMoney(monthCharging)} of charging, logged under Garage → Energy and charging.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         item(key = "month") {
             SectionTitle(
                 "This month",
-                trailing = monthFuelUps.takeIf { it.isNotEmpty() }?.let { formatMoney(it.sumOf { f -> f.totalCost }) },
+                trailing = (monthFuelUps.sumOf { f -> f.totalCost } + monthCharging).takeIf { it > 0 }?.let { formatMoney(it) },
                 action = "See all",
                 onAction = viewModel::openFuelHistory,
             )

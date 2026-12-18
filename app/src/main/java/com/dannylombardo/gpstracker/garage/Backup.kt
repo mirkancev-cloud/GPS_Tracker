@@ -50,7 +50,7 @@ object Backup {
             writeTables(json, RacingDatabase.get(context), racingTables, counts)
             json.name("prefs")
             json.beginObject()
-            GaragePrefs.export(context).forEach { (k, v) ->
+            (GaragePrefs.export(context) + BackupPrefs.export(context)).forEach { (k, v) ->
                 json.name(k)
                 when (v) {
                     is Boolean -> json.value(v)
@@ -141,6 +141,7 @@ object Backup {
             main.endTransaction()
         }
         GaragePrefs.import(context, prefs)
+        BackupPrefs.import(context, prefs)
         // Let every open screen know the tables changed underneath it.
         AppDatabase.get(context).invalidationTracker.refreshVersionsAsync()
         GarageDatabase.get(context).invalidationTracker.refreshVersionsAsync()

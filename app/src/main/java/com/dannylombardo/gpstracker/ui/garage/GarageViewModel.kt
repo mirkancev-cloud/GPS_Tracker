@@ -43,6 +43,10 @@ import com.dannylombardo.gpstracker.data.CarExpense
 import com.dannylombardo.gpstracker.data.Glovebox
 import com.dannylombardo.gpstracker.garage.LeasePlan
 import com.dannylombardo.gpstracker.garage.TrueCost
+import com.dannylombardo.gpstracker.garage.BackupPrefs
+import com.dannylombardo.gpstracker.garage.DriverSummary
+import com.dannylombardo.gpstracker.garage.Recalls
+import com.dannylombardo.gpstracker.garage.ResaleReport
 import com.dannylombardo.gpstracker.garage.ChargeEconomy
 import com.dannylombardo.gpstracker.garage.TireLog
 import com.dannylombardo.gpstracker.garage.GigProfit
@@ -103,6 +107,7 @@ sealed interface GaragePage {
     data object Tires : GaragePage
     data object Gig : GaragePage
     data object Drivers : GaragePage
+    data object Recalls : GaragePage
     data object Privacy : GaragePage
     data object MissedDrive : GaragePage
     data object Routes : GaragePage
@@ -249,15 +254,36 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** The Garage car's charges and real kWh/100km. */
-    val chargeSummary: StateFlow<ChargeEconomy.Summary?> = combine(allCharges, carId, allTrips) { charges, id, trips ->
-        id?.let { ChargeEconomy.summarise(charges.filter { c -> c.carId == it }, trips.filter { t -> t.carId == it }) }
+    private val _phevGas = MutableStateFlow(0)
+
+    /** A plug-in hybrid's gas-only L/100km, used to take its gas kilometres out of the kWh/100km. */
+    fun phevGasLitresPer100(carId: Long): Double? = BackupPrefs.phevGasLitresPer100(app, carId)
+
+    fun setPhevGasLitresPer100(carId: Long, value: Double?) {
+        BackupPrefs.setPhevGasLitresPer100(app, carId, value)
+        _phevGas.value++
+    }
+
+    val chargeSummary: StateFlow<ChargeEconomy.Summary?> = combine(allCharges, car, allTrips, allFuelUps, _phevGas) { charges, car, trips, fuel, _ ->
+        car ?: return@combine null
+        val mine = charges.filter { it.carId == car.id }
+        val drives = trips.filter { it.carId == car.id }
+        if (car.power == Powertrain.PLUG_IN_HYBRID) {
+            // Without the gas-only figure the electric kilometres can't be told apart, so nothing is measured.
+            val gas = BackupPrefs.phevGasLitresPer100(app, car.id)
+                ?: return@combine ChargeEconomy.Summary(emptyList(), mine.sortedBy { it.time })
+            ChargeEconomy.summarise(mine, drives, ChargeEconomy.gasKmFromFuel(fuel.filter { it.carId == car.id }, gas))
+        } else {
+            ChargeEconomy.summarise(mine, drives)
+        }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setPowertrain(carId: Long, powertrain: Powertrain) = viewModelScope.launch { wave4.setPowertrain(carId, powertrain.name) }
 
     fun setHomeRate(carId: Long, rate: Double?) = viewModelScope.launch { wave4.setHomeRate(carId, rate) }
 
-    fun addCharge(charge: Charge) = viewModelScope.launch { wave4.addCharge(charge) }
+    /** Adds a new charge, or saves the changes to one already logged. */
+    fun addCharge(charge: Charge) = viewModelScope.launch { if (charge.id == 0L) wave4.addCharge(charge) else wave4.updateCharge(charge) }
 
     fun deleteCharge(id: Long) = viewModelScope.launch { wave4.deleteCharge(id) }
 
@@ -299,6 +325,44 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
     /** Income against the business share of costs for a period, all cars together. */
     fun gigSummary(from: Long, until: Long): GigProfit.Summary =
         GigProfit.summarise(from, until, incomes.value, allTrips.value, allFuelUps.value, allCharges.value, logs.value, everyExpense.value, zone)
+
+    /** A named driver's summary for the week starting [weekStart], made only when asked for. */
+    fun driverWeek(driver: HouseholdDriver, weekStart: LocalDate): DriverSummary.Week =
+        DriverSummary.week(driver.id, driver.name, allTrips.value, insightMap.value, weekStart, zone)
+
+    /** The buyer's history report for the Garage car: totals and dates only, no places or routes. */
+    fun exportResaleReport(uri: Uri) = runFileJob("Making the history report") {
+        val g = garage.value ?: error("Pick a car first")
+        val now = System.currentTimeMillis()
+        val report = ResaleReport.build(g.car, g.spec, odometerReadings.value, logs.value, allTrips.value, g.economy, g.odometerKm.takeIf { g.spec?.odometerKm != null }, now, zone)
+        ResaleReport.write(app, uri, report)
+        "Report saved"
+    }
+
+    private val _recalls = MutableStateFlow(0)
+
+    /** Bumps whenever a recall check finishes or its switch changes, so the screen re-reads. */
+    val recallsChanged: StateFlow<Int> = _recalls.asStateFlow()
+
+    fun setRecallsEnabled(on: Boolean) {
+        Recalls.setEnabled(app, on)
+        _recalls.value++
+        if (on) checkRecalls(force = false)
+    }
+
+    /** Asks Transport Canada's database about the Garage car, if the check is on and due. */
+    fun checkRecalls(force: Boolean) = viewModelScope.launch {
+        val g = garage.value ?: return@launch
+        val outcome = Recalls.check(app, g.car.id, g.spec, force)
+        if (outcome is Recalls.Outcome.Found && outcome.fresh.isNotEmpty()) {
+            GarageReminders.recallFound(app, g.car.id, g.spec?.title ?: g.car.name, outcome.fresh.size)
+        }
+        _recallOutcome.value = outcome
+        _recalls.value++
+    }
+
+    private val _recallOutcome = MutableStateFlow<Recalls.Outcome?>(null)
+    val recallOutcome: StateFlow<Recalls.Outcome?> = _recallOutcome.asStateFlow()
 
     val drivers: StateFlow<List<HouseholdDriver>> = wave4.observeDrivers().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -378,14 +442,15 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
     val budgetAmount: StateFlow<Double?> = _budgetAmount.asStateFlow()
 
     /** This month's fuel budget across every car. */
-    val budget: StateFlow<FuelPlan.Budget?> = combine(allFuelUps, _budgetAmount) { fuelUps, amount ->
-        amount?.let { FuelPlan.budget(fuelUps, it, LocalDate.now(zone), zone) }
+    val budget: StateFlow<FuelPlan.Budget?> = combine(allFuelUps, _budgetAmount, allCharges) { fuelUps, amount, charges ->
+        amount?.let { FuelPlan.budget(fuelUps, it, LocalDate.now(zone), zone, charges) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** This month's spend even without a budget set. */
-    val monthSpent: StateFlow<Double> = allFuelUps.map { list ->
+    val monthSpent: StateFlow<Double> = combine(allFuelUps, allCharges) { list, charges ->
         val month = YearMonth.now(zone)
-        list.filter { YearMonth.from(java.time.Instant.ofEpochMilli(it.time).atZone(zone)) == month }.sumOf { it.totalCost }
+        fun thisMonth(ms: Long) = YearMonth.from(java.time.Instant.ofEpochMilli(ms).atZone(zone)) == month
+        list.filter { thisMonth(it.time) }.sumOf { it.totalCost } + charges.filter { thisMonth(it.time) }.sumOf { it.cost }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, 0.0)
 
     val prices: StateFlow<FuelPlan.Prices?> = combine(allFuelUps, carId) { list, id ->
@@ -499,12 +564,19 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
                 GarageWidget.requestUpdate(app)
             }
         }
+        // The daily recall lookup, only if it was turned on; waits for the car's details to load.
+        viewModelScope.launch {
+            if (Recalls.isEnabled(app)) {
+                garage.first { it != null }
+                checkRecalls(force = false)
+            }
+        }
         // Papers about to expire, checked when the app opens as well as after drives.
         viewModelScope.launch { runCatching { GarageReminders.checkGlovebox(app) } }
         // Budget alerts for fill-ups logged in the app.
         viewModelScope.launch {
             allFuelUps.debounce(1_000).distinctUntilChanged().collect {
-                GarageReminders.checkBudget(app, it)
+                GarageReminders.checkBudget(app, it, allCharges.value)
                 GarageWidget.requestUpdate(app)
             }
         }

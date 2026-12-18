@@ -460,6 +460,29 @@ Also at the bottom of the **Garage** tab:
   pick who it was; each driver's kilometres, drives and time are totalled. Your own totals and
   the business logbook still only count your drives.
 
+## Selling the car, recalls, a driver's weekly summary
+
+- **History report** (**Settings → Your data → Selling the car**): a PDF for a buyer with the
+  car, its odometer history, the maintenance done and its real fuel economy. It's built from
+  totals and dates only: no places, routes, single drives, costs or plate. It says plainly that
+  it's the owner's own record, not a certified vehicle history.
+- **Recall check** (**Garage → Recall check**, off until you turn it on): asks Transport Canada's
+  public Vehicle Recalls Database which recalls are listed for the car's make, model and year,
+  at most once a day per car, and tells you when a new one appears. Only the make, model and
+  year are sent, with a User-Agent that says it's this app. If the database refuses the app, it
+  stops asking. The app is not Transport Canada and this is not an official notice: the list is
+  for the model year, not your own car, and can't tell whether a recall was already repaired, so
+  confirm with a dealer.
+- **A driver's weekly summary** (**Garage → Drivers**, tap a named driver): their week's
+  kilometres, drives, time, driving score, hard brakes and time over 120 km/h, to share as text
+  or as a picture if they choose to. Totals only, no places or times; nothing is sent on its own
+  and there is no live tracking.
+
+Charging now counts in the Fuel tab's month total and against the fuel budget, a logged charge
+can be changed by tapping it, and a plug-in hybrid's kWh/100km is worked out over its electric
+kilometres once you enter its gas-only L/100km (none is shown before that). The backup file
+also carries each car's whole-car budget, the warranty list and each car's vehicle type.
+
 ## Report a problem
 
 If the app crashes, it saves a short report on the phone: the error, the app version, the

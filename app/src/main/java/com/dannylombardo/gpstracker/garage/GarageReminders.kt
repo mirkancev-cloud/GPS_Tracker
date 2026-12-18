@@ -31,6 +31,7 @@ object GarageReminders {
     private const val ID_BUDGET = 7_200
     private const val ID_MAINTENANCE_BASE = 7_300
     private const val ID_GLOVEBOX_BASE = 7_900
+    private const val ID_RECALL_BASE = 8_300
     private const val ID_WARRANTY_BASE = 8_300
 
     /** How few kilometres left counts as low. */
@@ -55,10 +56,20 @@ object GarageReminders {
         val fuelUps = main.fuelUpDao().observeAll().first()
         checkMaintenance(context, trips)
         if (carId != null) checkLowFuel(context, carId, trips, fuelUps)
-        checkBudget(context, fuelUps)
+        checkBudget(context, fuelUps, main.wave4Dao().observeCharges().first())
         checkGlovebox(context)
         checkWarranties(context, trips)
         GarageWidget.updateAll(context)
+    }
+
+    /** A recall that wasn't in the database at the last check. Worded as a pointer to the source, not a verdict. */
+    fun recallFound(context: Context, carId: Long, carName: String, count: Int) {
+        notify(
+            context,
+            ID_RECALL_BASE + (carId % 100).toInt(),
+            if (count == 1) "A new recall is listed for $carName" else "$count new recalls are listed for $carName",
+            "From ${Recalls.SOURCE}, by make, model and year. Check with a dealer whether it applies to your car.",
+        )
     }
 
     /** Insurance, registration and licence dates from the glovebox: 30 and 7 days ahead, once each. */
@@ -144,10 +155,10 @@ object GarageReminders {
     }
 
     /** Nudges once at 80% of the month's fuel budget and once when it's used up. */
-    fun checkBudget(context: Context, fuelUps: List<FuelUp>) {
+    fun checkBudget(context: Context, fuelUps: List<FuelUp>, charges: List<com.dannylombardo.gpstracker.data.Charge> = emptyList()) {
         if (!GaragePrefs.budgetAlert(context)) return
         val amount = GaragePrefs.monthlyBudget(context) ?: return
-        val budget = FuelPlan.budget(fuelUps, amount, LocalDate.now(), ZoneId.systemDefault())
+        val budget = FuelPlan.budget(fuelUps, amount, LocalDate.now(), ZoneId.systemDefault(), charges)
         val month = YearMonth.now().toString()
         val sent = GaragePrefs.budgetAlertSent(context)
         val money = NumberFormat.getCurrencyInstance()

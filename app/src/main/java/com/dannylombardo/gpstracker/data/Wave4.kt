@@ -93,6 +93,9 @@ interface Wave4Dao {
     @Insert
     suspend fun addCharge(charge: Charge): Long
 
+    @androidx.room.Update
+    suspend fun updateCharge(charge: Charge)
+
     @Query("DELETE FROM charges WHERE id = :id")
     suspend fun deleteCharge(id: Long)
 
