@@ -28,6 +28,7 @@ import com.dannylombardo.gpstracker.tracking.DriveState
 import com.dannylombardo.gpstracker.tracking.DriveTrackingService
 import com.dannylombardo.gpstracker.tracking.DriverCheck
 import com.dannylombardo.gpstracker.tracking.Permissions
+import com.dannylombardo.gpstracker.tracking.StationChecks
 import com.dannylombardo.gpstracker.tracking.TrackingPrefs
 import com.dannylombardo.gpstracker.garage.GarageRepository
 import com.dannylombardo.gpstracker.garage.PlaceKind
@@ -372,6 +373,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
         _permissions.value = state
         loadPairedDevices()
+        // Drives whose gas station check failed (no signal at the pump) get another try.
+        viewModelScope.launch { StationChecks.retryPending(app) }
         if (_autoTrack.value && state.canAutoTrack) {
             // Cheap and idempotent; makes sure detection is registered after reinstalls etc.
             viewModelScope.launch { DriveDetection.start(app) }

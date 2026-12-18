@@ -87,7 +87,11 @@ When a drive ends, the app looks at where the car sat still (the end of the driv
 pause of two minutes or more along the way) and asks OpenStreetMap's public Overpass API
 whether any of those spots is a gas station. Only those coordinates are sent, once per drive,
 with no account or key. If one matches, a notification asks **Filled up at …?**; tap it to
-enter the litres and the price per litre. You can turn this off on the **Fuel** tab, and
+enter the litres and the price per litre. When the main Overpass server is busy, a second public
+server (overpass.kumi.systems) is tried. If neither answers, or there's no signal at the pump, the
+stops are kept on the phone (up to 20 drives, for a week) and checked again at the end of the next
+drive and when you open the app, so the prompt still comes, just later. No prompt is shown if you
+already logged a fill-up around that time. You can turn this off on the **Fuel** tab, and
 **Add fill-up** logs one by hand (with a date and time picker) if a stop is missed.
 
 Consumption is measured full tank to full tank: the litres it takes to fill right up again,
