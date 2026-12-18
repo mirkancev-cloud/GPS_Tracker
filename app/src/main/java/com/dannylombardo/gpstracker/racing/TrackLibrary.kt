@@ -1,0 +1,124 @@
+package com.dannylombardo.gpstracker.racing
+
+import org.json.JSONObject
+import kotlin.math.hypot
+
+/**
+ * Tracks that come with the app (assets/tracks/quebec.json), so lap timing can start at a
+ * known circuit without setting a line first. When a Laps session opens, the nearest
+ * track within [PICK_RADIUS_M] is picked: one of your own saved tracks first, otherwise
+ * a bundled one, which is then saved like any other track.
+ *
+ * The bundled lines are approximate and marked unverified. They use a wide gate and no
+ * set direction (the first crossing decides it), and Set line at the track replaces them.
+ */
+object TrackLibrary {
+    /** A circuit is a couple of kilometres across, so the paddock is always inside this. */
+    const val PICK_RADIUS_M = 3_000.0
+
+    const val ASSET = "tracks/quebec.json"
+
+    data class Entry(
+        val id: String,
+        val name: String,
+        val start: Gate,
+        val splits: List<Gate>,
+        /** False until someone has checked the line at the track. */
+        val verified: Boolean,
+    ) {
+        fun toTrack(now: Long) = RaceTrack(
+            name = name,
+            lat = start.lat,
+            lon = start.lon,
+            bearing = start.bearing,
+            halfWidth = start.halfWidth,
+            splits = RacingCodec.gates(splits),
+            createdAt = now,
+        )
+    }
+
+    sealed interface Pick {
+        data class Saved(val track: RaceTrack, val meters: Double) : Pick
+        data class Bundled(val entry: Entry, val meters: Double) : Pick
+    }
+
+    fun parse(json: String): List<Entry> {
+        val tracks = JSONObject(json).getJSONArray("tracks")
+        return (0 until tracks.length()).map { i ->
+            val t = tracks.getJSONObject(i)
+            val width = t.optDouble("halfWidth", 25.0)
+            val splits = t.optJSONArray("splits")
+            Entry(
+                id = t.getString("id"),
+                name = t.getString("name"),
+                start = Gate(t.getDouble("lat"), t.getDouble("lon"), if (t.isNull("bearing")) null else t.getDouble("bearing"), width),
+                splits = (0 until (splits?.length() ?: 0)).map { j ->
+                    val s = splits!!.getJSONObject(j)
+                    Gate(s.getDouble("lat"), s.getDouble("lon"), if (s.isNull("bearing")) null else s.getDouble("bearing"), s.optDouble("halfWidth", width))
+                },
+                verified = t.optBoolean("verified", false),
+            )
+        }
+    }
+
+    fun load(context: android.content.Context): List<Entry> =
+        runCatching { parse(context.assets.open(ASSET).bufferedReader().use { it.readText() }) }.getOrDefault(emptyList())
+
+    fun metersBetween(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val f = LocalFrame(lat1, lon1)
+        return hypot(f.x(lon2), f.y(lat2))
+    }
+
+    /**
+     * The track to use at [lat], [lon]: your nearest saved track within [maxMeters], else
+     * the nearest bundled one within it, else null (set a line by hand, as before).
+     */
+    fun pick(lat: Double, lon: Double, saved: List<RaceTrack>, bundled: List<Entry>, maxMeters: Double = PICK_RADIUS_M): Pick? {
+        saved.map { it to metersBetween(lat, lon, it.lat, it.lon) }.filter { it.second <= maxMeters }.minByOrNull { it.second }
+            ?.let { return Pick.Saved(it.first, it.second) }
+        return bundled.map { it to metersBetween(lat, lon, it.start.lat, it.start.lon) }.filter { it.second <= maxMeters }.minByOrNull { it.second }
+            ?.let { Pick.Bundled(it.first, it.second) }
+    }
+}
+
+/** What goes on the shareable card for one run, already worded for the reader. */
+object RunCardContent {
+    data class Content(
+        /** The headline figure, like "0-100 km/h". */
+        val figure: String,
+        val time: String,
+        /** Up to four more figures from the same run. */
+        val others: List<Pair<String, String>>,
+        val car: String?,
+        val date: String,
+        /** Label and value pairs for the conditions strip: slope, rollout, GPS accuracy and rate. */
+        val conditions: List<Pair<String, String>>,
+        val signal: String,
+    )
+
+    /** The figure people quote first, in order of preference; else the run's first figure. */
+    private val headline = listOf("0-100kmh", "0-60mph", "1/4mi")
+
+    fun of(run: RaceRun, metrics: List<Metric>, carName: String?, date: String, signal: String): Content? {
+        val main = (if (run.mode == "drag") headline.firstNotNullOfOrNull { id -> metrics.firstOrNull { it.id == id } } else metrics.firstOrNull { it.id == run.mode })
+            ?: metrics.firstOrNull() ?: return null
+        fun seconds(m: Metric) = String.format(java.util.Locale.US, "%.2f s", m.seconds)
+        fun label(id: String) = CustomRuns.def(id)?.label ?: id
+        return Content(
+            figure = label(main.id),
+            time = seconds(main),
+            others = metrics.filter { it.id != main.id }.take(4).map { label(it.id) to seconds(it) },
+            car = carName?.takeIf { it.isNotBlank() },
+            date = date,
+            conditions = listOf(
+                "Slope" to (run.gradePercent?.let { String.format(java.util.Locale.US, "%+.1f%%", it) } ?: "not measured"),
+                "Rollout" to if (run.rollout) "1 ft" else "off",
+                "GPS accuracy" to (run.accuracy?.let { String.format(java.util.Locale.US, "±%.1f m", it) } ?: "–"),
+                "Speed accuracy" to (run.speedAccuracy?.let { String.format(java.util.Locale.US, "±%.1f km/h", it * 3.6) } ?: "–"),
+                "Update rate" to String.format(java.util.Locale.US, "%.0f Hz", run.gpsHz),
+                "Satellites" to (run.satellites?.toString() ?: "–"),
+            ),
+            signal = signal,
+        )
+    }
+}
