@@ -92,6 +92,8 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.dannylombardo.gpstracker.ui.theme.CardStyle
+import com.dannylombardo.gpstracker.ui.theme.LocalDarkTheme
+import androidx.compose.foundation.layout.sizeIn
 import com.dannylombardo.gpstracker.ui.theme.HeaderStyle
 import com.dannylombardo.gpstracker.ui.theme.LocalLayoutStyle
 import com.dannylombardo.gpstracker.ui.theme.NavStyle
@@ -135,7 +137,7 @@ internal fun GlassCard(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
         if (pressed && onClick != null) 0.98f else 1f,
-        animationSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
+        animationSpec = Motion.spatialFast(),
         label = "press",
     )
     Column(
@@ -145,6 +147,8 @@ internal fun GlassCard(
                 scaleY = scale
             }
             .fillMaxWidth()
+            // A card that gains or loses content grows or shrinks smoothly instead of jumping.
+            .animateContentSize(Motion.spatial())
             .cardSurface(shape)
             .then(
                 if (onClick != null) {
@@ -169,7 +173,15 @@ internal fun Modifier.cardSurface(shape: Shape): Modifier {
     return when (LocalLayoutStyle.current.cards) {
         CardStyle.Tonal -> clip(shape).background(scheme.surfaceContainer)
         CardStyle.Outlined -> clip(shape).background(scheme.surface).border(1.dp, scheme.outlineVariant, shape)
-        CardStyle.Elevated -> shadow(4.dp, shape, clip = false).clip(shape).background(scheme.surfaceContainerLow)
+        // A soft, wide shadow in light mode; in dark mode shadows don't show, so the card
+        // is lifted by a lighter tone instead.
+        CardStyle.Elevated -> shadow(
+            3.dp,
+            shape,
+            clip = false,
+            ambientColor = scheme.scrim.copy(alpha = 0.5f),
+            spotColor = scheme.scrim.copy(alpha = 0.5f),
+        ).clip(shape).background(if (LocalDarkTheme.current) scheme.surfaceContainerHigh else scheme.surfaceContainerLowest)
         CardStyle.Tinted -> clip(shape).background(scheme.primaryContainer.copy(alpha = 0.42f).compositeOver(scheme.surface))
         CardStyle.Flat -> {
             val line = scheme.outlineVariant
@@ -297,6 +309,7 @@ private fun AppTopBar(
 ) {
     val container by animateColorAsState(
         if (raised) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surface,
+        animationSpec = Motion.effects(),
         label = "bar",
     )
     val titleAlpha by animateFloatAsState(if (showTitle) 1f else 0f, label = "title")
@@ -450,14 +463,18 @@ internal fun AppNavigationBar(
     when (LocalLayoutStyle.current.nav) {
         NavStyle.Floating -> FloatingTabBar(items, selected, onSelect, modifier)
         NavStyle.IconsOnly -> SlimTabBar(items, selected, onSelect, modifier)
-        else -> NavigationBar(modifier = modifier, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+        else -> NavigationBar(
+            modifier = modifier,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            tonalElevation = 0.dp,
+        ) {
             items.forEachIndexed { index, item ->
                 val isSelected = index == selected
                 NavigationBarItem(
                     selected = isSelected,
                     onClick = { onSelect(index) },
                     icon = { Icon(if (isSelected) item.selectedIcon else item.icon, contentDescription = null) },
-                    label = { Text(item.label) },
+                    label = { Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }
@@ -512,6 +529,7 @@ private fun FloatingTabBar(items: List<TabItem>, selected: Int, onSelect: (Int) 
 private fun PillTab(item: TabItem, selected: Boolean, onClick: () -> Unit) {
     val container by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        animationSpec = Motion.effects(),
         label = "pill",
     )
     val tint = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
@@ -521,8 +539,10 @@ private fun PillTab(item: TabItem, selected: Boolean, onClick: () -> Unit) {
             .background(container)
             .clickable(onClick = onClick)
             .semantics { contentDescription = item.label }
-            .animateContentSize()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .animateContentSize(Motion.spatial())
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(if (selected) item.selectedIcon else item.icon, contentDescription = null, tint = tint)
@@ -638,6 +658,7 @@ private fun AppButton(
 ) {
     Button(
         onClick = onClick,
+        // 40dp tall as Material draws it; the button itself keeps a 48dp touch target.
         modifier = modifier.heightIn(min = 40.dp),
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
@@ -707,7 +728,7 @@ internal fun SectionTitle(
     onAction: (() -> Unit)? = null,
 ) {
     Row(
-        modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp).heightIn(min = 40.dp),
+        modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp).heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -783,7 +804,7 @@ internal fun GroupedRow(
     ) {
         if (icon != null) {
             Box(
-                Modifier.size(40.dp).background(iconColor.copy(alpha = 0.16f), CircleShape),
+                Modifier.size(40.dp).background(iconColor.copy(alpha = 0.12f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(22.dp))
@@ -797,6 +818,7 @@ internal fun GroupedRow(
                     subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
                 )
             }
         }
@@ -820,6 +842,7 @@ internal fun GroupedRow(
 internal fun RowDivider(inset: Dp = 72.dp) {
     HorizontalDivider(
         modifier = Modifier.padding(start = inset, end = 16.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+        thickness = 0.5.dp,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
     )
 }

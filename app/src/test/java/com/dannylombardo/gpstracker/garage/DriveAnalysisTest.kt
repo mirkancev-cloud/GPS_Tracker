@@ -77,7 +77,9 @@ class DriveAnalysisTest {
     fun dismissedBrakesLeaveTheCountAndLiftTheScore() {
         val speeds = listOf(80.0, 80.0, 80.0, 55.0, 25.0, 0.0, 0.0, 30.0, 50.0, 60.0, 60.0)
         val points = speeds.mapIndexed { i, v -> point(i * 2, v) }
-        val trip = Trip(id = 1, startTime = noon, endTime = noon + 22_000, distanceMeters = 2_000.0)
+        // A long drive, so one event more or less shows in the score: on a short one the
+        // penalty for events is already at its cap from the hard pull-away alone.
+        val trip = Trip(id = 1, startTime = noon, endTime = noon + 22_000, distanceMeters = 50_000.0)
         val counted = DriveAnalysis.analyse(trip, points, zone)
         val event = DriveAnalysis.hardBrakeEvents(DriveAnalysis.samples(points)).single()
         val dismissed = DriveAnalysis.analyse(trip, points, zone, dismissedBrakes = setOf(event.time))

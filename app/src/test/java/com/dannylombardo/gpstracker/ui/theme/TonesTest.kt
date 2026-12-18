@@ -62,4 +62,76 @@ class TonesTest {
             assertTrue("dark surface hue $hue", contrast(p.neutral.tone(6), p.neutral.tone(90)) >= 7.0)
         }
     }
+
+    @Test
+    fun contrastMatchesTheKnownEnds() {
+        val black = 0xFF000000.toInt()
+        val white = 0xFFFFFFFF.toInt()
+        assertEquals(21.0, Tones.contrast(black, white), 0.01)
+        assertEquals(1.0, Tones.contrast(white, white), 0.0001)
+        assertEquals(Tones.contrast(black, white), Tones.contrast(white, black), 0.0001)
+    }
+
+    @Test
+    fun ensureContrastLeavesReadableColoursAlone() {
+        val ink = 0xFF202124.toInt()
+        assertEquals(ink, Tones.ensureContrast(ink, 0xFFFFFFFF.toInt()))
+    }
+
+    @Test
+    fun ensureContrastFixesFaintTextOnLightAndDark() {
+        for (hue in 0 until 360 step 30) {
+            val p = TonalPalette(hue.toDouble(), 8.0)
+            // The outline role on a card: too faint for text as it comes.
+            val light = Tones.ensureContrast(p.tone(50), p.tone(94))
+            assertTrue("light hue $hue", Tones.contrast(light, p.tone(94)) >= 4.5)
+            assertTrue("light goes darker, hue $hue", Tones.lch(light).l < 50.5)
+            val dark = Tones.ensureContrast(p.tone(40), p.tone(12))
+            assertTrue("dark hue $hue", Tones.contrast(dark, p.tone(12)) >= 4.5)
+            assertTrue("dark goes lighter, hue $hue", Tones.lch(dark).l > 40.0)
+        }
+    }
+
+    /** The tone pairings the schemes in ColorThemes.kt use, for every theme the app offers. */
+    @Test
+    fun everyThemeIsReadableInLightAndDark() {
+        for (theme in ColorTheme.entries) {
+            val p = theme.palettes
+            val name = theme.name
+            // Light: text on the page and on the most tinted card, accent on both, text on accent.
+            assertTrue("$name light text", contrast(p.neutral.tone(10), p.neutral.tone(90)) >= 7.0)
+            assertTrue("$name light quiet text", contrast(p.neutralVariant.tone(30), p.neutral.tone(90)) >= 4.5)
+            assertTrue("$name light accent", contrast(p.primary.tone(40), p.neutral.tone(94)) >= 4.5)
+            assertTrue("$name light on accent", contrast(p.primary.tone(100), p.primary.tone(40)) >= 4.5)
+            assertTrue("$name light container", contrast(p.primary.tone(10), p.primary.tone(90)) >= 7.0)
+            // Dark.
+            assertTrue("$name dark text", contrast(p.neutral.tone(90), p.neutral.tone(22)) >= 7.0)
+            assertTrue("$name dark quiet text", contrast(p.neutralVariant.tone(80), p.neutral.tone(22)) >= 4.5)
+            assertTrue("$name dark accent", contrast(p.primary.tone(80), p.neutral.tone(17)) >= 4.5)
+            assertTrue("$name dark on accent", contrast(p.primary.tone(20), p.primary.tone(80)) >= 4.5)
+            assertTrue("$name dark container", contrast(p.primary.tone(90), p.primary.tone(30)) >= 7.0)
+        }
+    }
+
+    @Test
+    fun surfacesStayNearNeutralAndDarkOnesStepUp() {
+        for (theme in ColorTheme.entries) {
+            val n = theme.palettes.neutral
+            // A page is a quiet grey with a hint of the theme, never a wash of it.
+            assertTrue("${theme.name} neutral", n.chroma <= 8.0)
+            // Dark surfaces: near-black page, each container level visibly lighter.
+            val levels = listOf(6, 10, 12, 17, 22).map { Tones.luminance(n.tone(it)) }
+            assertTrue("${theme.name} dark levels", levels.zipWithNext().all { (a, b) -> b > a })
+            assertTrue("${theme.name} dark page", levels.first() < 0.01)
+        }
+    }
+
+    @Test
+    fun whiteTextReadsOnTheHeadlineCardTone() {
+        val white = 0xFFFFFFFF.toInt()
+        for (theme in ColorTheme.entries) {
+            val top = theme.palettes.vivid.tone(HERO_MAX_TONE)
+            assertTrue("${theme.name} hero", Tones.contrast(white, top) >= 4.5)
+        }
+    }
 }

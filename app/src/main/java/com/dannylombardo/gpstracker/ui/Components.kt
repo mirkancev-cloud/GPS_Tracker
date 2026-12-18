@@ -1,7 +1,6 @@
 package com.dannylombardo.gpstracker.ui
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,7 +53,7 @@ internal fun SectionHeader(text: String, modifier: Modifier = Modifier) {
         text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 16.dp, top = 12.dp),
+        modifier = modifier.padding(start = 16.dp, top = 16.dp),
     )
 }
 
@@ -89,7 +88,7 @@ internal fun BigNumber(
             unit,
             style = MaterialTheme.typography.titleLarge,
             color = color.copy(alpha = 0.75f),
-            modifier = Modifier.padding(start = 6.dp, bottom = 6.dp),
+            modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
         )
     }
 }
@@ -104,9 +103,9 @@ internal fun StatTile(
     accent: Color = MaterialTheme.colorScheme.primary,
 ) {
     GlassCard(modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(
-                Modifier.size(30.dp).background(accent.copy(alpha = 0.14f), RoundedCornerShape(9.dp)),
+                Modifier.size(32.dp).background(accent.copy(alpha = 0.12f), MaterialTheme.shapes.small),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
@@ -132,13 +131,13 @@ internal fun StatRow(content: @Composable RowScope.() -> Unit) {
 internal fun HeroStat(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
     val design = LocalDesigns.current.stats
     val pill = RoundedCornerShape(20.dp)
-    val box = RoundedCornerShape(14.dp)
+    val box = RoundedCornerShape(12.dp)
     Column(
         when (design) {
             StatDesign.Boxed -> modifier
                 .background(color.copy(alpha = 0.14f), box)
                 .border(0.5.dp, color.copy(alpha = 0.18f), box)
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
             StatDesign.Pills -> modifier
                 .background(color.copy(alpha = 0.18f), pill)
                 .padding(horizontal = 6.dp, vertical = 8.dp)
@@ -166,6 +165,38 @@ internal fun HeroStat(label: String, value: String, color: Color, modifier: Modi
             maxLines = if (design == StatDesign.Pills) 2 else 1,
             textAlign = if (design == StatDesign.Pills) TextAlign.Center else TextAlign.Start,
             overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
+ * What a list shows when there's nothing in it yet: a symbol, a short title and a line of
+ * help, centred with room to breathe.
+ */
+@Composable
+internal fun EmptyState(
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit,
+) {
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        icon()
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 16.dp),
+        )
+        Text(
+            body,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp),
         )
     }
 }
@@ -209,7 +240,7 @@ internal fun CountingKm(
         }
         // Marked as it starts, so leaving mid-count doesn't replay it next time.
         if (once != null && target > 0f) CountUpOnce.played += once
-        shown.animateTo(target, tween(durationMillis = 900, easing = FastOutSlowInEasing))
+        shown.animateTo(target, tween(durationMillis = 900, easing = Motion.EmphasizedDecelerate))
     }
     BigNumber(String.format(Locale.getDefault(), "%.1f", shown.value), "km", color = color, style = style, modifier = modifier)
 }

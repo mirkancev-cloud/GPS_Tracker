@@ -100,6 +100,8 @@ dependencies {
     // model inside Google Play services, so the APK barely grows. Pinned here rather than in
     // the version catalog.
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+    // Google Play's in-app rating card.
+    implementation(libs.play.review.ktx)
 
     testImplementation(libs.junit)
     // The real org.json, since Android's copy is only stubs in plain unit tests.
