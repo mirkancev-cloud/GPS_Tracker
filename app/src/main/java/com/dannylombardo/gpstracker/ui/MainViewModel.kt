@@ -13,6 +13,7 @@ import com.dannylombardo.gpstracker.data.Driver
 import com.dannylombardo.gpstracker.data.FuelEconomy
 import com.dannylombardo.gpstracker.data.FuelUp
 import com.dannylombardo.gpstracker.data.FuelHistory
+import com.dannylombardo.gpstracker.data.FuelGrade
 import com.dannylombardo.gpstracker.data.FuelUpRepository
 import com.dannylombardo.gpstracker.data.Receipts
 import com.dannylombardo.gpstracker.data.RoutePoint
@@ -415,6 +416,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.setPurpose(tripId, purpose, note) }
     }
 
+    fun setBusinessCosts(tripId: Long, toll: Double?, parking: Double?) {
+        viewModelScope.launch { repository.setBusinessCosts(tripId, toll, parking) }
+    }
+
     fun openTrip(tripId: Long) {
         _openTripId.value = tripId
     }
@@ -595,15 +600,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun openFuelUp(draft: FuelUp? = null) {
         val base = draft ?: FuelUp(time = System.currentTimeMillis(), litres = 0.0, pricePerLitre = 0.0)
-        if (base.carId != null) {
+        if (base.carId != null && (base.id != 0L || base.grade != null)) {
             _fuelDraft.value = base
             return
         }
         viewModelScope.launch {
-            val carId = base.tripId?.let { repository.trip(it)?.carId }
+            val carId = base.carId
+                ?: base.tripId?.let { repository.trip(it)?.carId }
                 ?: viewedCarId.value
                 ?: carRepository.activeCarId()
-            _fuelDraft.value = base.copy(carId = carId)
+            // A new fill-up starts with the grade this car got last time.
+            val grade = base.grade ?: FuelGrade.lastFor(carId, fuelRepository.observeAll().first())?.name
+            _fuelDraft.value = base.copy(carId = carId, grade = grade)
         }
     }
 

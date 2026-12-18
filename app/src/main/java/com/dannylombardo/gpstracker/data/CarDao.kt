@@ -36,6 +36,9 @@ abstract class CarDao {
     @Query("DELETE FROM fuel_ups WHERE carId = :carId")
     abstract suspend fun deleteFuelUps(carId: Long)
 
+    @Query("DELETE FROM odometer_readings WHERE carId = :carId")
+    abstract suspend fun deleteOdometerReadings(carId: Long)
+
     /**
      * Removes a car, handing its drives and fill-ups to [moveToCarId], or deleting them when
      * that's null. Anything not deleted ends up with [moveToCarId], or [fallbackCarId].
@@ -48,6 +51,8 @@ abstract class CarDao {
         }
         moveTrips(id, moveToCarId ?: fallbackCarId)
         moveFuelUps(id, moveToCarId ?: fallbackCarId)
+        // Another car's odometer says nothing about the one taking its drives.
+        deleteOdometerReadings(id)
         deleteCar(id)
     }
 }

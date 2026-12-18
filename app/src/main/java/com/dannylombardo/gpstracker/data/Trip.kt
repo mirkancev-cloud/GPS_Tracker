@@ -41,6 +41,10 @@ data class Trip(
     val purpose: String? = null,
     /** Why a business drive was made (a client, a site, an errand), for the logbook. */
     val purposeNote: String? = null,
+    /** Tolls paid on a business drive, in your currency, for the logbook. */
+    val tollCost: Double? = null,
+    /** Parking paid on a business drive, for the logbook. */
+    val parkingCost: Double? = null,
 ) {
     /** Business or personal, or null while unanswered. */
     val tripPurpose: TripPurpose? get() = TripPurpose.fromName(purpose)

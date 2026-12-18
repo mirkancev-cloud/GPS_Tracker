@@ -26,7 +26,7 @@ object Backup {
     private const val FORMAT = "gps-tracker-backup"
     private const val FORMAT_VERSION = 1
 
-    private val mainTables = listOf("cars", "trips", "route_points", "fuel_ups")
+    private val mainTables = listOf("cars", "trips", "route_points", "fuel_ups", "odometer_readings")
     private val garageTables = listOf("car_specs", "maintenance_items", "maintenance_logs", "places", "drive_insights")
     private val racingTables = listOf("race_runs", "tracks", "lap_sessions", "laps")
 

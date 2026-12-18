@@ -71,8 +71,20 @@ what the Canada Revenue Agency asks for: every business drive's date, times, car
 started and ended (your named places, or coordinates), the reason and the kilometres, then each
 car's total kilometres for the year and its business share. It also shows what the business
 kilometres come to at the CRA's per-km allowance rates (73¢ for the first 5,000 km in 2026, 67¢
-after). That figure is an estimate, not tax advice. Add each car's odometer reading at the start
-and end of the year yourself.
+after). That figure is an estimate, not tax advice.
+
+A business drive's page also takes **Tolls** and **Parking**; they're listed on each drive in the
+logbook, totalled, and shown on top of the per-km amount.
+
+**Odometer readings.** From 31 December to the end of January the **Garage** tab asks what the
+car's odometer says (or tap **Not now**). One reading around New Year closes the old year and
+opens the new one, so the logbook shows each car's odometer on 1 January and 31 December and the
+kilometres between them. Add or fix readings for any date under **Settings → Your data → Odometer
+readings**; the logbook uses the one closest to New Year, from mid-December to the end of January.
+
+**Accountant pack.** **Settings → Your data → Accountant pack** saves one ZIP for this year or
+last year with the business logbook, that year's fill-ups and maintenance as spreadsheets, and
+the receipt photos of that year's fill-ups, named by date and station.
 
 ## Weekly overview
 
@@ -121,6 +133,15 @@ fit, it's worked out from the other two and the panel says so. Nothing is saved 
 filled fields are marked **Read from photo — check** until you edit or save them, and if nothing
 reliable is found the fields stay empty. The photo is kept as the receipt unless you untick
 **Keep photo as receipt**.
+
+Each fill-up has a **Fuel** grade (Regular, Mid, Premium, Diesel); a new one starts with the
+grade the car got last time. **Garage → Fuel → Plan** ranks the stations and grades you've used by
+what they really cost per 100 km in that car: each full-tank stretch is credited to the full tank
+that started it, at the price paid there, once a station or grade has 100 km of driving.
+
+A drive's page has **Split the fuel**: pick how many people were in the car and it shows each
+share of that drive's fuel (its kilometres at the car's real L/100km and the last price paid,
+rounded up to the cent), with **Share** to send everyone the sum.
 
 Each fill-up can keep a photo of its receipt: in the fill-up form, **Choose photo** picks one
 from the gallery (Android's photo picker, no storage permission needed) and **Take photo** opens

@@ -29,6 +29,9 @@ interface TripDao {
     @Query("UPDATE trips SET purpose = :purpose, purposeNote = :note WHERE id = :tripId")
     suspend fun setPurpose(tripId: Long, purpose: String?, note: String?)
 
+    @Query("UPDATE trips SET tollCost = :toll, parkingCost = :parking WHERE id = :tripId")
+    suspend fun setBusinessCosts(tripId: Long, toll: Double?, parking: Double?)
+
     @Query("UPDATE trips SET carId = :carId WHERE id = :tripId")
     suspend fun setCar(tripId: Long, carId: Long)
 

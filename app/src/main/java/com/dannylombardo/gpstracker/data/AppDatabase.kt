@@ -7,13 +7,15 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Trip::class, RoutePoint::class, FuelUp::class, Car::class], version = 11, exportSchema = true)
+@Database(entities = [Trip::class, RoutePoint::class, FuelUp::class, Car::class, OdometerReading::class], version = 12, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tripDao(): TripDao
 
     abstract fun fuelUpDao(): FuelUpDao
 
     abstract fun carDao(): CarDao
+
+    abstract fun odometerDao(): OdometerDao
 
     companion object {
         /** Adds top speed and the "who was driving?" answer to trips. */
@@ -118,6 +120,29 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Everything from the second wave in one step: tolls and parking on business drives,
+         * the fuel grade on fill-ups, and odometer readings for the logbook. Existing rows
+         * get nothing filled in.
+         */
+        val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (sql in MIGRATION_11_12_SQL) db.execSQL(sql)
+            }
+        }
+
+        /** The statements of [MIGRATION_11_12], kept apart so a test can check them against the entities. */
+        val MIGRATION_11_12_SQL = listOf(
+            "ALTER TABLE trips ADD COLUMN tollCost REAL",
+            "ALTER TABLE trips ADD COLUMN parkingCost REAL",
+            "ALTER TABLE fuel_ups ADD COLUMN grade TEXT",
+            "CREATE TABLE IF NOT EXISTS `odometer_readings` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`carId` INTEGER NOT NULL, " +
+                "`time` INTEGER NOT NULL, " +
+                "`km` REAL NOT NULL)",
+        )
+
         /** 8 Dec 2026, 18:47 UTC: when "Someone else" started meaning someone else in your car. */
         const val NOT_MY_CAR_CUTOFF = 1796755620000L
 
@@ -138,7 +163,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "gps_tracker.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
                     .addCallback(seedFirstCar)
                     .build().also { instance = it }
             }

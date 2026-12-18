@@ -58,7 +58,7 @@ object CsvExport {
     fun fillUps(fuelUps: List<FuelUp>, cars: List<Car>, stats: Map<Long, FuelEconomy.FuelUpStats>, zone: ZoneId): String {
         val names = cars.associate { it.id to it.name }
         val lines = mutableListOf(
-            row("Date", "Time", "Car", "Station", "Litres", "Price per litre", "Total", "Full tank", "Km since last", "L/100km", "Cost per km"),
+            row("Date", "Time", "Car", "Station", "Litres", "Price per litre", "Total", "Full tank", "Km since last", "L/100km", "Cost per km", "Grade"),
         )
         fuelUps.filter { it.deletedAt == null }.sortedBy { it.time }.forEach { f ->
             val at = Instant.ofEpochMilli(f.time).atZone(zone)
@@ -75,6 +75,7 @@ object CsvExport {
                 num(s?.distanceSincePreviousMeters?.div(1000)),
                 num(s?.litresPer100Km),
                 num(s?.costPerKm, 3),
+                f.fuelGrade?.label,
             )
         }
         return lines.joinToString("\r\n") + "\r\n"

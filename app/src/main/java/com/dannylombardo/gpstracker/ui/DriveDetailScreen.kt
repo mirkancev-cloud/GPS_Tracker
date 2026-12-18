@@ -71,6 +71,7 @@ import com.dannylombardo.gpstracker.data.SpeedBand
 import com.dannylombardo.gpstracker.data.SpeedRuns
 import com.dannylombardo.gpstracker.data.Trip
 import com.dannylombardo.gpstracker.data.TripPurpose
+import com.dannylombardo.gpstracker.garage.FuelSplit
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -154,12 +155,13 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
     val economyByCar by viewModel.economyByCar.collectAsStateWithLifecycle()
     val trip = loaded?.trip
     // What the drive cost in fuel: the car's real L/100km at the last price paid for it.
-    val fuelCost: Double? = run {
-        val t = trip ?: return@run null
-        val economy = t.carId?.let { economyByCar[it] } ?: return@run null
-        val per100 = economy.averageLitresPer100Km ?: return@run null
-        val price = economy.fuelUps.maxByOrNull { it.time }?.pricePerLitre ?: return@run null
-        t.distanceMeters / 100_000.0 * per100 * price
+    val carEconomy = trip?.carId?.let { economyByCar[it] }
+    val per100 = carEconomy?.averageLitresPer100Km
+    val lastPrice = carEconomy?.fuelUps?.maxByOrNull { it.time }?.pricePerLitre
+    val fuelCost: Double? = if (trip != null && per100 != null && lastPrice != null) {
+        FuelSplit.driveCost(trip.distanceMeters, per100, lastPrice)
+    } else {
+        null
     }
     val primary = MaterialTheme.colorScheme.primary
     val route by produceState<RouteData?>(null, tripId, trip?.isManual, trip?.plannedRoute) {
@@ -256,9 +258,16 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
                             onClear = { selectedTime = null },
                         )
                     }
+                    if (per100 != null && lastPrice != null && trip.countsForCar && trip.distanceMeters > 0) {
+                        SplitCostCard(trip.id, trip.distanceMeters, per100, lastPrice)
+                    }
                     DriverCard(trip, onAnswer = { viewModel.setDriver(trip.id, it) })
                     if (trip.countsAsMine) {
-                        PurposeCard(trip, onSave = { purpose, note -> viewModel.setPurpose(trip.id, purpose, note) })
+                        PurposeCard(
+                            trip,
+                            onSave = { purpose, note -> viewModel.setPurpose(trip.id, purpose, note) },
+                            onSaveCosts = { toll, parking -> viewModel.setBusinessCosts(trip.id, toll, parking) },
+                        )
                     }
                     if (cars.size > 1 && trip.countsForCar) {
                         CarCard(cars, trip.carId, onPick = { viewModel.setTripCar(trip.id, it) })
@@ -751,17 +760,28 @@ private fun DriverCard(trip: Trip, onAnswer: (Driver) -> Unit) {
 }
 
 /**
- * Business or personal, for the tax logbook, with the reason for a business drive. The
- * reason saves itself a moment after typing stops, so there's no Save button to forget.
+ * Business or personal, for the tax logbook, with the reason for a business drive and any
+ * tolls and parking paid on it. Everything saves itself a moment after typing stops, so
+ * there's no Save button to forget.
  */
 @Composable
-private fun PurposeCard(trip: Trip, onSave: (TripPurpose?, String?) -> Unit) {
+private fun PurposeCard(trip: Trip, onSave: (TripPurpose?, String?) -> Unit, onSaveCosts: (Double?, Double?) -> Unit) {
     var note by rememberSaveable(trip.id) { mutableStateOf(trip.purposeNote.orEmpty()) }
+    var toll by rememberSaveable(trip.id) { mutableStateOf(trip.tollCost?.let(::moneyText).orEmpty()) }
+    var parking by rememberSaveable(trip.id) { mutableStateOf(trip.parkingCost?.let(::moneyText).orEmpty()) }
     val purpose = trip.tripPurpose
     LaunchedEffect(trip.id, note) {
         if (purpose == TripPurpose.BUSINESS && note.trim() != trip.purposeNote.orEmpty()) {
             delay(800)
             onSave(purpose, note)
+        }
+    }
+    LaunchedEffect(trip.id, toll, parking) {
+        val newToll = parseMoney(toll)
+        val newParking = parseMoney(parking)
+        if (purpose == TripPurpose.BUSINESS && (newToll != trip.tollCost || newParking != trip.parkingCost)) {
+            delay(800)
+            onSaveCosts(newToll, newParking)
         }
     }
     GlassCard {
@@ -780,6 +800,10 @@ private fun PurposeCard(trip: Trip, onSave: (TripPurpose?, String?) -> Unit) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    MoneyField("Tolls", toll, onChange = { toll = it }, modifier = Modifier.weight(1f))
+                    MoneyField("Parking", parking, onChange = { parking = it }, modifier = Modifier.weight(1f))
+                }
             }
             Text(
                 when (purpose) {
@@ -809,3 +833,24 @@ private fun CarCard(cars: List<Car>, carId: Long?, onPick: (Long) -> Unit) {
         }
     }
 }
+
+/** An optional amount of money, like a toll: blank means none. */
+@Composable
+private fun MoneyField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onChange(it.take(8)) },
+        label = { Text(label) },
+        prefix = { Text("$") },
+        placeholder = { Text("0.00") },
+        singleLine = true,
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+        modifier = modifier,
+    )
+}
+
+/** Comma or dot decimals; blank, zero or unreadable is "none". */
+private fun parseMoney(text: String): Double? =
+    text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { Math.round(it * 100) / 100.0 }
+
+private fun moneyText(value: Double): String = String.format(java.util.Locale.US, "%.2f", value)

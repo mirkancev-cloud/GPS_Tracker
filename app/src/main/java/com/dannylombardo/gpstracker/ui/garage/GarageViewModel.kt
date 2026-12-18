@@ -13,6 +13,7 @@ import com.dannylombardo.gpstracker.data.FuelUpRepository
 import com.dannylombardo.gpstracker.data.Trip
 import com.dannylombardo.gpstracker.data.TripRepository
 import com.dannylombardo.gpstracker.garage.AutoBackup
+import com.dannylombardo.gpstracker.garage.AccountantPack
 import com.dannylombardo.gpstracker.garage.Backup
 import com.dannylombardo.gpstracker.garage.CarSpec
 import com.dannylombardo.gpstracker.garage.CsvExport
@@ -27,6 +28,8 @@ import com.dannylombardo.gpstracker.garage.GarageWidget
 import com.dannylombardo.gpstracker.garage.Maintenance
 import com.dannylombardo.gpstracker.garage.MaintenanceItem
 import com.dannylombardo.gpstracker.garage.MaintenanceLog
+import com.dannylombardo.gpstracker.garage.OdometerLog
+import com.dannylombardo.gpstracker.data.OdometerReading
 import com.dannylombardo.gpstracker.garage.Parking
 import com.dannylombardo.gpstracker.garage.PdfReport
 import com.dannylombardo.gpstracker.garage.PlaceKind
@@ -178,6 +181,44 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
             TripRepository.get(app).lastPoint(trip.id)?.let { Parking.Spot(trip.id, it.latitude, it.longitude, end) }
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val odometerDao = com.dannylombardo.gpstracker.data.AppDatabase.get(application).odometerDao()
+
+    /** Every odometer reading you've typed in, newest first. */
+    val odometerReadings: StateFlow<List<OdometerReading>> = odometerDao.observeAll()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val _odometerDismissals = MutableStateFlow(0)
+
+    /** The Garage car's New Year odometer question, when it's due: the car and the year starting. */
+    val odometerPrompt: StateFlow<Pair<Car, Int>?> = combine(
+        combine(cars, carId) { c, id -> c.firstOrNull { it.id == id } },
+        odometerReadings,
+        allTrips,
+        _odometerDismissals,
+    ) { car, readings, trips, _ ->
+        car ?: return@combine null
+        OdometerLog.promptFor(
+            today = LocalDate.now(zone),
+            carId = car.id,
+            readings = readings,
+            hasDrives = trips.any { it.carId == car.id && it.countsForCar },
+            dismissedYear = GaragePrefs.odometerDismissedYear(app, car.id),
+            zone = zone,
+        )?.let { car to it }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun addOdometerReading(carId: Long, time: Long, km: Double) = viewModelScope.launch {
+        odometerDao.insert(OdometerReading(carId = carId, time = time, km = km))
+    }
+
+    fun deleteOdometerReading(id: Long) = viewModelScope.launch { odometerDao.delete(id) }
+
+    /** "Not now" on the New Year odometer question: not asked again for that New Year. */
+    fun dismissOdometerPrompt(carId: Long, year: Int) {
+        GaragePrefs.setOdometerDismissedYear(app, carId, year)
+        _odometerDismissals.value++
+    }
 
     private val _budgetAmount = MutableStateFlow(GaragePrefs.monthlyBudget(application))
     val budgetAmount: StateFlow<Double?> = _budgetAmount.asStateFlow()
@@ -405,6 +446,16 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
 
     /** The business logbook for [year] as a spreadsheet, for the CRA or an accountant. */
     fun exportLogbook(year: Int, uri: Uri) = runFileJob("Making the logbook") {
+        val text = logbookCsv(year)
+        withContext(Dispatchers.IO) {
+            app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                ?: error("Couldn't open the file")
+        }
+        "Saved"
+    }
+
+    /** The logbook CSV text, with drives' ends named after your places where they match one. */
+    private suspend fun logbookCsv(year: Int): String {
         val cars = cars.value
         val insights = insightMap.value
         val named = places.value?.places.orEmpty().filter { it.kind != PlaceKind.OTHER || it.savedId != null }
@@ -414,8 +465,9 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
             return nearest?.takeIf { DriveAnalysis.metersBetween(it.latitude, it.longitude, lat, lon) <= Places.RADIUS_M }?.name
                 ?: String.format(java.util.Locale.US, "%.5f, %.5f", lat, lon)
         }
-        val text = withContext(Dispatchers.Default) {
-            val y = Logbook.year(year, allTrips.value, cars, zone)
+        val readings = odometerReadings.value
+        return withContext(Dispatchers.Default) {
+            val y = Logbook.year(year, allTrips.value, cars, zone, readings)
             Logbook.csv(y, cars, zone) { t ->
                 if (t.isManual) {
                     t.fromPlace to t.toPlace
@@ -425,11 +477,51 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
                 }
             }
         }
-        withContext(Dispatchers.IO) {
-            app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                ?: error("Couldn't open the file")
+    }
+
+    /**
+     * The accountant pack for [year]: logbook, fill-ups and maintenance spreadsheets and that
+     * year's receipt photos in one ZIP. Photos that aren't on this phone (say, after restoring
+     * a backup) are left out and counted in the message.
+     */
+    fun exportAccountantPack(year: Int, uri: Uri) = runFileJob("Making the accountant pack") {
+        val cars = cars.value
+        val logbook = logbookCsv(year)
+        val entries = withContext(Dispatchers.Default) {
+            val stats = cars.flatMap { car ->
+                FuelEconomy.summarise(allFuelUps.value.filter { it.carId == car.id }, allTrips.value.filter { it.carId == car.id }).stats.entries
+            }.associate { it.key to it.value }
+            AccountantPack.entries(year, zone, logbook, allFuelUps.value, cars, stats, logs.value)
         }
-        "Saved"
+        var photos = 0
+        var missing = 0
+        withContext(Dispatchers.IO) {
+            val out = app.contentResolver.openOutputStream(uri, "wt") ?: error("Couldn't open the file")
+            java.util.zip.ZipOutputStream(out.buffered()).use { zip ->
+                for (entry in entries) {
+                    when (entry) {
+                        is AccountantPack.Text -> {
+                            zip.putNextEntry(java.util.zip.ZipEntry(entry.path))
+                            zip.write(entry.content.toByteArray(Charsets.UTF_8))
+                            zip.closeEntry()
+                        }
+                        is AccountantPack.Photo -> {
+                            val file = com.dannylombardo.gpstracker.data.Receipts.file(app, entry.receiptFile)
+                            if (file == null) {
+                                missing++
+                                continue
+                            }
+                            zip.putNextEntry(java.util.zip.ZipEntry(entry.path))
+                            file.inputStream().use { it.copyTo(zip) }
+                            zip.closeEntry()
+                            photos++
+                        }
+                    }
+                }
+            }
+        }
+        "Saved with $photos receipt " + (if (photos == 1) "photo" else "photos") +
+            if (missing > 0) " ($missing not on this phone)" else ""
     }
 
     fun exportPdf(range: PdfReport.Range, uri: Uri) = runFileJob("Making the report") {
