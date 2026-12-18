@@ -44,7 +44,7 @@ object DriverCheck {
             .setSmallIcon(R.drawable.ic_car)
             .setContentTitle("Were you driving?")
             .setContentText(
-                String.format(Locale.getDefault(), "Drive of %.1f km just ended", distanceMeters / 1000),
+                "Drive of ${com.dannylombardo.gpstracker.data.Units.distanceText(distanceMeters)} just ended",
             )
             .setContentIntent(openDrive)
             .addAction(0, Driver.ME.label, answerIntent(context, tripId, Driver.ME))

@@ -146,7 +146,8 @@ internal fun LiveDriveScreen(vm: GarageViewModel, onBack: () -> Unit) {
             }
 
             val drive = live
-            val topKmh = (drive?.topSpeedMetersPerSecond ?: 0.0) * 3.6
+            // The whole dash is in the units picked in Settings (the "Kmh" names are historical).
+            val topKmh = com.dannylombardo.gpstracker.data.Units.speed(drive?.topSpeedMetersPerSecond ?: 0.0)
             val dialMax = when {
                 topKmh > 180 -> 260f
                 topKmh > 140 -> 220f
@@ -174,13 +175,13 @@ internal fun LiveDriveScreen(vm: GarageViewModel, onBack: () -> Unit) {
 
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DashTile("Trip", String.format(Locale.getDefault(), "%.1f", drive.distanceMeters / 1000), "km", Modifier.weight(1f))
+                DashTile("Trip", String.format(Locale.getDefault(), "%.1f", com.dannylombardo.gpstracker.data.Units.distance(drive.distanceMeters)), com.dannylombardo.gpstracker.data.Units.distanceUnit(), Modifier.weight(1f))
                 DashTile("Time", clock(now - drive.startTime), null, Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DashTile("Average", drive.averageSpeedMetersPerSecond?.let { (it * 3.6).roundToInt().toString() } ?: "–", "km/h", Modifier.weight(1f))
-                DashTile("Top", if (topKmh > 0) topKmh.roundToInt().toString() else "–", "km/h", Modifier.weight(1f), valueColor = DashRed)
+                DashTile("Average", drive.averageSpeedMetersPerSecond?.let { com.dannylombardo.gpstracker.data.Units.speed(it).roundToInt().toString() } ?: "–", com.dannylombardo.gpstracker.data.Units.speedUnit(), Modifier.weight(1f))
+                DashTile("Top", if (topKmh > 0) topKmh.roundToInt().toString() else "–", com.dannylombardo.gpstracker.data.Units.speedUnit(), Modifier.weight(1f), valueColor = DashRed)
             }
             Spacer(Modifier.height(10.dp))
             Column(
@@ -222,7 +223,7 @@ private fun LiveSpeedometer(drive: LiveDrive?, maxKmh: Float, modifier: Modifier
     }
     LaunchedEffect(Unit) {
         while (true) {
-            withFrameMillis { shownKmh = smoother.step(System.currentTimeMillis())?.let { (it * 3.6).toFloat() } }
+            withFrameMillis { shownKmh = smoother.step(System.currentTimeMillis())?.let { com.dannylombardo.gpstracker.data.Units.speed(it.toDouble()).toFloat() } }
         }
     }
     val kmh = shownKmh
@@ -246,7 +247,7 @@ private fun LiveSpeedometer(drive: LiveDrive?, maxKmh: Float, modifier: Modifier
                 color = DashText,
                 maxLines = 1,
             )
-            Text("KM/H", style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 3.sp), color = DashMuted)
+            Text(com.dannylombardo.gpstracker.data.Units.speedUnit().uppercase(), style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 3.sp), color = DashMuted)
         }
     }
 }

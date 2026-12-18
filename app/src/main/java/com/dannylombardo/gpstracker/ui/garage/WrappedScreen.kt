@@ -149,7 +149,7 @@ private fun RoundButton(icon: androidx.compose.ui.graphics.vector.ImageVector, l
     }
 }
 
-private fun km(meters: Double) = String.format(Locale.getDefault(), "%,.0f", meters / 1000)
+private fun km(meters: Double) = String.format(Locale.getDefault(), "%,.0f", com.dannylombardo.gpstracker.data.Units.distance(meters))
 
 private fun hours(millis: Long): String {
     val h = millis / 3_600_000.0
@@ -157,7 +157,7 @@ private fun hours(millis: Long): String {
 }
 
 private fun shareText(r: Recap): String = buildString {
-    append("My ${r.period.title} behind the wheel: ${km(r.distanceMeters)} km over ${r.driveCount} drives")
+    append("My ${r.period.title} behind the wheel: ${km(r.distanceMeters)} ${com.dannylombardo.gpstracker.data.Units.distanceUnit()} over ${r.driveCount} drives")
     append(", ${hours(r.drivingMillis)} hours of seat time")
     r.topSpeed?.let { append(", top speed ${formatSpeed(it)}") }
     r.averageScore?.let { append(", driving score $it/100") }
@@ -178,7 +178,7 @@ private fun stories(r: Recap): List<Story> {
     list += Story(GarageColors.night) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Kicker("You drove")
-            CountUp(r.distanceMeters / 1000, suffix = " km")
+            CountUp(com.dannylombardo.gpstracker.data.Units.distance(r.distanceMeters), suffix = " " + com.dannylombardo.gpstracker.data.Units.distanceUnit())
             val laps = r.earthLaps
             Body(
                 if (laps >= 1) String.format(Locale.getDefault(), "That's %.1f times around the Earth.", laps)
@@ -216,7 +216,7 @@ private fun stories(r: Recap): List<Story> {
                 }
                 r.longestDriveMeters?.let {
                     Kicker("Longest drive")
-                    Big("${km(it)} km")
+                    Big("${km(it)} ${com.dannylombardo.gpstracker.data.Units.distanceUnit()}")
                     r.longestDriveTime?.let { t -> Body("On ${shortDate(t)}. Road trip energy.") }
                 }
             }
@@ -237,7 +237,7 @@ private fun stories(r: Recap): List<Story> {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Kicker("At the pump")
                 Huge(formatMoney(r.moneySpent))
-                Body(String.format(Locale.getDefault(), "%.0f litres over %d fill-ups.", r.litres, r.fillUps))
+                Body(String.format(Locale.getDefault(), "%.0f %s over %d fill-ups.", com.dannylombardo.gpstracker.data.Units.volume(r.litres), com.dannylombardo.gpstracker.data.Units.volumeName().lowercase(), r.fillUps))
                 r.litresPer100Km?.let { Body("Averaging ${formatConsumption(it)}.") }
             }
         }
@@ -262,7 +262,7 @@ private fun stories(r: Recap): List<Story> {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Kicker("${r.period.title} in one look")
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Stat("km", km(r.distanceMeters))
+                Stat(com.dannylombardo.gpstracker.data.Units.distanceUnit(), km(r.distanceMeters))
                 Stat("drives", r.driveCount.toString())
                 Stat("hours", hours(r.drivingMillis))
             }

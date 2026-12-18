@@ -110,7 +110,7 @@ object GarageReminders {
             if (status.state == Maintenance.State.OK) continue
             val left = when {
                 status.state == Maintenance.State.DUE -> "Due now"
-                status.kmLeft != null && (status.daysLeft == null || status.kmLeft < 1_000) -> "Due in ${status.kmLeft.roundToInt()} km"
+                status.kmLeft != null && (status.daysLeft == null || status.kmLeft < 1_000) -> "Due in ${com.dannylombardo.gpstracker.data.Units.distanceText(status.kmLeft * 1000, decimals = 0)}"
                 status.daysLeft != null -> "Due in ${status.daysLeft} days"
                 else -> "Due soon"
             }
@@ -138,7 +138,7 @@ object GarageReminders {
             context,
             ID_LOW_FUEL,
             "Time to fill up",
-            "About ${range.kmLeft.roundToInt()} km left in the tank, going by your usual consumption.",
+            "About ${com.dannylombardo.gpstracker.data.Units.distanceText(range.kmLeft * 1000, decimals = 0)} left in the tank, going by your usual consumption.",
         )
         GaragePrefs.setLowFuelSentFor(context, lastFull.id)
     }

@@ -56,7 +56,8 @@ private fun parseKm(text: String): Double? =
 @Composable
 internal fun OdometerPromptCard(car: Car, year: Int, onSave: (Double) -> Unit, onLater: () -> Unit) {
     var text by remember(car.id, year) { mutableStateOf("") }
-    val km = parseKm(text)
+    // Typed in the picked units, saved in kilometres.
+    val km = parseKm(text)?.let { com.dannylombardo.gpstracker.data.Units.metersFrom(it) / 1000 }
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconTile(Icons.Rounded.Speed, MaterialTheme.apple.indigo)
@@ -74,7 +75,7 @@ internal fun OdometerPromptCard(car: Car, year: Int, onSave: (Double) -> Unit, o
             value = text,
             onValueChange = { text = it.take(9) },
             label = { Text("Odometer") },
-            suffix = { Text("km") },
+            suffix = { Text(com.dannylombardo.gpstracker.data.Units.distanceUnit()) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -100,7 +101,8 @@ internal fun OdometerReadingsDialog(
     var carId by remember { mutableStateOf(defaultCarId ?: cars.firstOrNull()?.id) }
     var time by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var text by remember { mutableStateOf("") }
-    val km = parseKm(text)
+    // Typed in the picked units, saved in kilometres.
+    val km = parseKm(text)?.let { com.dannylombardo.gpstracker.data.Units.metersFrom(it) / 1000 }
     val names = cars.associate { it.id to it.name }
     val number = remember { NumberFormat.getIntegerInstance() }
     AlertDialog(
@@ -124,7 +126,7 @@ internal fun OdometerReadingsDialog(
                     value = text,
                     onValueChange = { text = it.take(9) },
                     label = { Text("Odometer") },
-                    suffix = { Text("km") },
+                    suffix = { Text(com.dannylombardo.gpstracker.data.Units.distanceUnit()) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
@@ -143,7 +145,7 @@ internal fun OdometerReadingsDialog(
                 readings.forEach { r ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("${number.format(r.km)} km", style = MaterialTheme.typography.bodyLarge)
+                            Text(com.dannylombardo.gpstracker.data.Units.distanceText(r.km * 1000, decimals = 0), style = MaterialTheme.typography.bodyLarge)
                             Text(
                                 listOfNotNull(names[r.carId].takeIf { cars.size > 1 }, formatShortDate(localDateOf(r.time))).joinToString(" · "),
                                 style = MaterialTheme.typography.bodySmall,

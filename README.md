@@ -390,9 +390,9 @@ changed. Drives, fill-ups and fuel economy work the same for every type.
 **Settings → Units and currency** switches every screen between kilometres with L/100km, miles
 with mpg (US gallons), and miles with mpg (UK gallons, fuel still in litres), and sets the currency
 sign ($, €, £, ₺, CHF or your own). Only the display changes: everything is stored in metric and
-money is never converted. Still metric for now: typing in a fill-up (litres, price per litre), a
-hand-typed trip and the odometer (kilometres), the live dash, the PDF report, the recap and the
-notifications. The business logbook stays in kilometres in Canada, with a note saying so, because
+money is never converted. That includes what you type (a fill-up in gallons and price per gallon
+with US units, a hand-typed trip and the odometer in miles), the live dash, the PDF report, the
+recap and the notifications. The business logbook stays in kilometres in Canada, with a note saying so, because
 that's what the CRA asks for; in other regions it follows the unit picked.
 
 ## Cars

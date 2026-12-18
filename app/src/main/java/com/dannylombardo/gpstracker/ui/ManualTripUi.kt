@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.data.Driver
 import com.dannylombardo.gpstracker.data.Trip
+import com.dannylombardo.gpstracker.data.Units
 import com.dannylombardo.gpstracker.garage.PlaceKind
 import com.dannylombardo.gpstracker.trips.ManualTrips
 import com.dannylombardo.gpstracker.trips.Place
@@ -188,7 +189,8 @@ private fun ManualTripForm(
     val canSave = km != null
 
     fun save() {
-        val distance = (km ?: return) * 1000
+        // Typed in the picked units, saved in metres.
+        val distance = Units.metersFrom(km ?: return)
         viewModel.saveManualTrip(
             ManualTrips.Form(
                 from = from,
@@ -329,7 +331,7 @@ private fun ManualTripForm(
                                 if (route != null && !kmEdited) {
                                     kmText = plainKm(ManualTrips.routeDistance(route, on))
                                 } else if (current != null) {
-                                    kmText = plainKm(current * 1000 * if (on) 2.0 else 0.5)
+                                    kmText = plainKm(Units.metersFrom(current) * if (on) 2.0 else 0.5)
                                 }
                             })
                         },
@@ -341,28 +343,28 @@ private fun ManualTripForm(
                 GroupedSection(
                     header = "Distance",
                     footer = when {
-                        route != null && kmEdited -> "Changed from the ${suggestedKm(route)} km road route."
+                        route != null && kmEdited -> "Changed from the ${suggestedKm(route)} ${distanceUnit()} road route."
                         route != null -> "The quickest road route. Change it if they went another way."
                         lookup is Lookup.Failed -> "Couldn't work out the distance just now, so type it in."
                         else -> "Worked out once both places are picked, or type it in."
                     },
                 ) {
                     NumberRow(
-                        "Kilometres",
+                        Units.distanceName(),
                         kmText,
                         onChange = {
                             kmText = it
                             kmEdited = route != null && it != suggestedKm(route)
                         },
                         placeholder = "0.0",
-                        unit = "km",
+                        unit = distanceUnit(),
                     )
                     if (route != null && kmEdited) {
                         RowDivider(inset = 16.dp)
                         GroupedRow(
                             "Use road distance",
                             titleColor = MaterialTheme.colorScheme.primary,
-                            value = "${suggestedKm(route)} km",
+                            value = "${suggestedKm(route)} ${distanceUnit()}",
                             onClick = {
                                 kmText = suggestedKm(route)
                                 kmEdited = false
@@ -371,7 +373,7 @@ private fun ManualTripForm(
                     }
                 }
 
-                val ends = km?.let { time + ManualTrips.durationMillis(it * 1000, route) }
+                val ends = km?.let { time + ManualTrips.durationMillis(Units.metersFrom(it), route) }
                 GroupedSection(
                     header = "When",
                     footer = ends?.let { "Back around ${formatTime(it)}, going by the usual pace on that route." },
@@ -512,7 +514,7 @@ private fun RouteCard(lookup: Lookup, from: Place?, to: Place?, roundTrip: Boole
                                 color = onHero,
                             )
                             Text(
-                                " km",
+                                " ${distanceUnit()}",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = onHero.copy(alpha = 0.7f),
                                 modifier = Modifier.padding(bottom = 6.dp),
@@ -674,5 +676,4 @@ private fun SearchNote(text: String) {
 private fun parseKm(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
 
 /** Kilometres to one decimal place, as typed into the distance field. */
-private fun plainKm(meters: Double): String =
-    (Math.round(meters / 100.0) / 10.0).toBigDecimal().stripTrailingZeros().toPlainString()
+private fun plainKm(meters: Double): String = Units.editable(Units.distance(meters), 1)

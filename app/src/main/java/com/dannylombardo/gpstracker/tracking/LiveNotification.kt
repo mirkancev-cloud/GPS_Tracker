@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.tracking
 
+import com.dannylombardo.gpstracker.data.Units
 import java.util.Locale
 import kotlin.math.abs
 
@@ -34,14 +35,14 @@ object LiveNotification {
         val averageKmh: Int?,
         val topKmh: Int?,
     ) {
-        val title: String get() = if (speedKmh != null) "Recording drive · $speedKmh km/h" else "Recording drive · stopped"
+        val title: String get() = if (speedKmh != null) "Recording drive · $speedKmh ${Units.speedUnit()}" else "Recording drive · stopped"
 
         val text: String
             get() = listOfNotNull(
-                String.format(Locale.getDefault(), "%.1f km", distanceTenths / 10.0),
+                Units.distanceText(distanceTenths * 100.0),
                 formatMinutes(minutes),
-                averageKmh?.let { "avg $it km/h" },
-                topKmh?.let { "top $it km/h" },
+                averageKmh?.let { "avg $it ${Units.speedUnit()}" },
+                topKmh?.let { "top $it ${Units.speedUnit()}" },
             ).joinToString(" · ")
     }
 
@@ -58,9 +59,9 @@ object LiveNotification {
         return Shown(
             distanceTenths = (distanceMeters / 100).toLong(),
             minutes = ((now - startTime).coerceAtLeast(0) / 60_000L),
-            speedKmh = speedMetersPerSecond?.takeIf { fresh }?.let { (it * 3.6).toInt() },
-            averageKmh = averageMetersPerSecond?.let { (it * 3.6).toInt() },
-            topKmh = topMetersPerSecond?.takeIf { it > 0 }?.let { (it * 3.6).toInt() },
+            speedKmh = speedMetersPerSecond?.takeIf { fresh }?.let { Units.speed(it.toDouble()).toInt() },
+            averageKmh = averageMetersPerSecond?.let { Units.speed(it.toDouble()).toInt() },
+            topKmh = topMetersPerSecond?.takeIf { it > 0 }?.let { Units.speed(it.toDouble()).toInt() },
         )
     }
 

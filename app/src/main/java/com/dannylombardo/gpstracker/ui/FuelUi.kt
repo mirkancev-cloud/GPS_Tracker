@@ -61,6 +61,7 @@ import com.dannylombardo.gpstracker.data.FuelCheck
 import com.dannylombardo.gpstracker.data.FuelEconomy
 import com.dannylombardo.gpstracker.data.FuelGrade
 import com.dannylombardo.gpstracker.data.FuelUp
+import com.dannylombardo.gpstracker.data.Units
 import com.dannylombardo.gpstracker.data.Receipts
 import com.dannylombardo.gpstracker.ui.theme.apple
 import com.dannylombardo.gpstracker.ui.theme.tabular
@@ -150,8 +151,8 @@ private fun FuelUpForm(
 ) {
     val context = LocalContext.current
     val isNew = draft.id == 0L
-    var litresText by remember(draft) { mutableStateOf(if (isNew) "" else plainNumber(draft.litres)) }
-    var priceText by remember(draft) { mutableStateOf(if (isNew) "" else plainNumber(draft.pricePerLitre)) }
+    var litresText by remember(draft) { mutableStateOf(if (isNew) "" else Units.editable(Units.volume(draft.litres))) }
+    var priceText by remember(draft) { mutableStateOf(if (isNew) "" else Units.editable(Units.pricePerVolume(draft.pricePerLitre))) }
     var station by remember(draft) { mutableStateOf(draft.stationName.orEmpty()) }
     var fullTank by remember(draft) { mutableStateOf(draft.isFullTank) }
     var time by remember(draft) { mutableLongStateOf(draft.time) }
@@ -160,7 +161,7 @@ private fun FuelUpForm(
     var grade by remember(draft) { mutableStateOf(draft.fuelGrade) }
     var missedBefore by remember(draft) { mutableStateOf(draft.missedBefore) }
     // In Quebec, a new fill-up at a listed station starts from its posted price (still editable).
-    GasPricePrefill(draft, grade, priceText.isEmpty()) { priceText = it }
+    GasPricePrefill(draft, grade, priceText.isEmpty()) { perLitre -> priceText = parseNumber(perLitre)?.let { Units.editable(Units.pricePerVolume(it)) } ?: perLitre }
     // A photo of the pump read into the form, and which fields it filled (until edited).
     var scan by remember(draft) { mutableStateOf<PumpScan?>(null) }
     var receiptBeforeScan by remember(draft) { mutableStateOf(draft.receiptFile) }
@@ -175,17 +176,18 @@ private fun FuelUpForm(
         receipt = result.photo
         val reading = result.reading
         reading?.litres?.let {
-            litresText = plainNumber(it)
+            litresText = Units.editable(Units.volume(it))
             litresFromPhoto = true
         }
         reading?.pricePerLitre?.let {
-            priceText = plainNumber(it)
+            priceText = Units.editable(Units.pricePerVolume(it))
             priceFromPhoto = true
         }
     }
 
-    val litres = parseNumber(litresText)?.takeIf { it > 0 }
-    val price = parseNumber(priceText)?.takeIf { it > 0 }
+    // Typed in the units picked in Settings (US: gallons and price per gallon); kept in litres.
+    val litres = parseNumber(litresText)?.takeIf { it > 0 }?.let { Units.litresFrom(it) }
+    val price = parseNumber(priceText)?.takeIf { it > 0 }?.let { Units.pricePerLitreFrom(it) }
     val canSave = litres != null && price != null
 
     fun save() {
@@ -289,25 +291,25 @@ private fun FuelUpForm(
                 footer = if (canSave) "Total ${formatMoney(litres!! * price!!)}" else null,
             ) {
                 NumberRow(
-                    "Litres",
+                    Units.volumeName(),
                     litresText,
                     onChange = {
                         litresText = it
                         litresFromPhoto = false
                     },
                     placeholder = "0.0",
-                    unit = "L",
+                    unit = Units.volumeUnit(),
                     note = READ_FROM_PHOTO.takeIf { litresFromPhoto },
                 )
                 NumberRow(
-                    "Price per litre",
+                    "Price per ${Units.volumeName().lowercase().removeSuffix("s")}",
                     priceText,
                     onChange = {
                         priceText = it
                         priceFromPhoto = false
                     },
                     placeholder = "0.000",
-                    unit = "/L",
+                    unit = "/" + Units.volumeUnit(),
                     note = READ_FROM_PHOTO.takeIf { priceFromPhoto },
                 )
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {

@@ -34,14 +34,12 @@ object WeeklyDigest {
      */
     fun text(summary: WeeklySummary, locale: Locale = Locale.getDefault()): String? {
         if (summary.driveCount == 0) return null
-        val km = summary.distanceMeters / 1000
-        // Short weeks keep a decimal so "0 km" never shows for a real drive.
-        val distance = if (km < 10) String.format(locale, "%.1f km", km) else NumberFormat.getIntegerInstance(locale).format(km.roundToLong()) + " km"
+        // In the units picked in Settings. Short weeks keep a decimal so "0 km" never shows for a real drive.
+        val distance = Units.distanceText(summary.distanceMeters, locale, decimals = if (Units.distance(summary.distanceMeters) < 10) 1 else 0)
         val drives = if (summary.driveCount == 1) "1 drive" else "${summary.driveCount} drives"
         val parts = mutableListOf(distance, drives)
         if (summary.moneySpent > 0) {
-            val money = NumberFormat.getCurrencyInstance(locale).apply { maximumFractionDigits = 0 }
-            parts += "${money.format(summary.moneySpent)} on fuel"
+            parts += "${Units.money(summary.moneySpent, locale, maxDecimals = 0)} on fuel"
         }
         return "Last week: " + parts.joinToString(", ")
     }
