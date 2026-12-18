@@ -316,6 +316,16 @@ that leave the phone. **Delete everything** asks you to type DELETE, then wipes 
 setting and file of the app, turns off automatic backup and closes the app, which then opens like
 a fresh install. Backup files you saved yourself are not deleted.
 
+## Motorcycles, snowmobiles and ATVs
+
+On the **Cars** page, a car's ⋮ menu sets what it is: **Car or truck**, **Motorcycle**,
+**Snowmobile** or **ATV or side-by-side**. That changes its icon there and what upkeep it starts
+with: a motorcycle gets its chain instead of tire rotation, cabin filter and wipers; a snowmobile
+gets its track, ski runners and chaincase oil and no tire or brake jobs; an ATV gets air filter
+cleaning and a driveline check. The winter tire reminder only shows for cars and trucks. Pick the
+type before opening the vehicle's upkeep page for the first time: a list already started isn't
+changed. Drives, fill-ups and fuel economy work the same for every type.
+
 ## Units and currency
 
 **Settings → Units and currency** switches every screen between kilometres with L/100km, miles

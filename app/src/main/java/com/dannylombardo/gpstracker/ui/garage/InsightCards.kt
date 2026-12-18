@@ -83,7 +83,9 @@ internal fun rememberGarageInsights(carId: Long?): GarageInsights {
     val winterOn by vm.winterEnabled.collectAsStateWithLifecycle()
     val co2 by vm.co2Months.collectAsStateWithLifecycle()
     val gas by remember(carId) { vm.gasPrices(carId) }.collectAsStateWithLifecycle(initialValue = null)
-    return GarageInsights(winter, winterOn, co2, gas, vm::dismissWinterTires, vm::setWinterEnabled)
+    // Winter tires are a car thing: no reminder for a motorcycle, sled or ATV.
+    val type = com.dannylombardo.gpstracker.ui.rememberVehicleType(carId)
+    return GarageInsights(winter.takeIf { type.hasWinterTireReminder }, winterOn, co2, gas, vm::dismissWinterTires, vm::setWinterEnabled)
 }
 
 /** The seasonal winter tire card, while one is due. */

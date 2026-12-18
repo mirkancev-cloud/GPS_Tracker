@@ -297,7 +297,7 @@ private fun CarCard(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(
-                    Icons.Rounded.DirectionsCar,
+                    rememberVehicleType(overview.car.id).icon,
                     container = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.apple.fill,
                     content = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -326,6 +326,8 @@ private fun CarCard(
                                 onRename()
                             },
                         )
+                        // Car, motorcycle, snowmobile or ATV: changes the icon and the upkeep list.
+                        VehicleTypeMenuItems(overview.car.id, onPicked = { menu = false })
                         if (canDelete) {
                             DropdownMenuItem(
                                 text = { Text("Delete") },

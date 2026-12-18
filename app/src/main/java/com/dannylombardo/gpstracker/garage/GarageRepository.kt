@@ -36,8 +36,10 @@ class GarageRepository private constructor(context: Context) {
     /** Gives a car the usual list of jobs the first time its maintenance page is opened. */
     suspend fun addStarterItems(carId: Long, now: Long) {
         if (dao.itemCount(carId) > 0) return
+        // A motorcycle, sled or ATV starts with the jobs it actually has (see VehicleType).
+        val type = VehicleTypes.of(app, carId)
         dao.insertItems(
-            MaintenanceKind.starters.map {
+            type.starterKinds().map {
                 MaintenanceItem(
                     carId = carId,
                     name = it.label,
@@ -46,6 +48,8 @@ class GarageRepository private constructor(context: Context) {
                     intervalMonths = it.defaultMonths,
                     lastDoneAt = now,
                 )
+            } + type.extraStarters.map { (name, km) ->
+                MaintenanceItem(carId = carId, name = name, kind = MaintenanceKind.OTHER.name, intervalKm = km, lastDoneAt = now)
             },
         )
     }
