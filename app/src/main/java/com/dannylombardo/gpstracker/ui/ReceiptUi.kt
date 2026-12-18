@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,27 +63,31 @@ import kotlinx.coroutines.withContext
 private class LoadedReceipt(val image: ImageBitmap?)
 
 /**
- * The fill-up form's Receipt group: a thumbnail that opens full screen and a Remove row
- * when there's a photo, otherwise Choose photo (the system photo picker, which needs no
- * permission) and Take photo (the phone's camera app, writing through our FileProvider).
- * New photos are shrunk and saved straight away; [onAdded] gets the new file's name.
+ * A photo from the camera or the gallery, saved as a receipt (upright, shrunk, private) the
+ * moment it arrives. [busy] is true while it's being saved and while [onSaved] runs, so a
+ * caller can do more with it (read the pump display) under the same spinner.
  */
+internal class PhotoSource(val takePhoto: () -> Unit, val choosePhoto: () -> Unit, val busy: Boolean)
+
 @Composable
-internal fun ReceiptSection(receipt: String?, onAdded: (String) -> Unit, onRemove: () -> Unit) {
+internal fun rememberPhotoSource(onSaved: suspend (String) -> Unit): PhotoSource {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var saving by remember { mutableStateOf(false) }
-    var viewing by remember { mutableStateOf(false) }
+    val latestOnSaved by rememberUpdatedState(onSaved)
+    var busy by remember { mutableStateOf(false) }
     // The camera writes here; kept so the result callback knows which file to read.
     var cameraUri by remember { mutableStateOf<Uri?>(null) }
 
     fun attach(source: Uri, fromCamera: Boolean) {
         scope.launch {
-            saving = true
-            val name = Receipts.save(context, source)
-            if (fromCamera) withContext(Dispatchers.IO) { Receipts.clearCamera(context) }
-            saving = false
-            if (name != null) onAdded(name) else Toast.makeText(context, "Couldn't read that photo", Toast.LENGTH_SHORT).show()
+            busy = true
+            try {
+                val name = Receipts.save(context, source)
+                if (fromCamera) withContext(Dispatchers.IO) { Receipts.clearCamera(context) }
+                if (name != null) latestOnSaved(name) else Toast.makeText(context, "Couldn't read that photo", Toast.LENGTH_SHORT).show()
+            } finally {
+                busy = false
+            }
         }
     }
 
@@ -93,13 +98,38 @@ internal fun ReceiptSection(receipt: String?, onAdded: (String) -> Unit, onRemov
         val uri = cameraUri
         if (taken && uri != null) attach(uri, fromCamera = true)
     }
+    return PhotoSource(
+        takePhoto = {
+            val target = Receipts.cameraTarget(context)
+            cameraUri = target
+            try {
+                camera.launch(target)
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(context, "No camera app found", Toast.LENGTH_SHORT).show()
+            }
+        },
+        choosePhoto = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        busy = busy,
+    )
+}
+
+/**
+ * The fill-up form's Receipt group: a thumbnail that opens full screen and a Remove row
+ * when there's a photo, otherwise Choose photo (the system photo picker, which needs no
+ * permission) and Take photo (the phone's camera app, writing through our FileProvider).
+ * New photos are shrunk and saved straight away; [onAdded] gets the new file's name.
+ */
+@Composable
+internal fun ReceiptSection(receipt: String?, onAdded: (String) -> Unit, onRemove: () -> Unit) {
+    var viewing by remember { mutableStateOf(false) }
+    val photos = rememberPhotoSource(onSaved = { onAdded(it) })
 
     GroupedSection(
         header = "Receipt",
         footer = "Optional. Receipt photos stay on this phone; the backup file doesn't include them.",
     ) {
         when {
-            saving -> Row(
+            photos.busy -> Row(
                 Modifier.fillMaxWidth().padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -117,24 +147,14 @@ internal fun ReceiptSection(receipt: String?, onAdded: (String) -> Unit, onRemov
                     "Choose photo",
                     icon = Icons.Rounded.PhotoLibrary,
                     iconColor = MaterialTheme.apple.blue,
-                    onClick = {
-                        pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
+                    onClick = photos.choosePhoto,
                 )
                 RowDivider()
                 GroupedRow(
                     "Take photo",
                     icon = Icons.Rounded.PhotoCamera,
                     iconColor = MaterialTheme.apple.orange,
-                    onClick = {
-                        val target = Receipts.cameraTarget(context)
-                        cameraUri = target
-                        try {
-                            camera.launch(target)
-                        } catch (e: ActivityNotFoundException) {
-                            Toast.makeText(context, "No camera app found", Toast.LENGTH_SHORT).show()
-                        }
-                    },
+                    onClick = photos.takePhoto,
                 )
             }
         }

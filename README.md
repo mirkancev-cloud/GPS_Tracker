@@ -94,6 +94,22 @@ starts the count, so the number appears after your second full fill-up. The **Fu
 the overall average and every fill-up by month, and each fill-up shows the L/100km of the stretch
 it closed. Tap a fill-up to edit or delete it.
 
+**Scan pump display** at the top of a new fill-up reads the pump's screen from a photo (camera
+or gallery) and fills in the litres and the price per litre. The text is read on the phone with
+Google's ML Kit (the recognition model comes with Google Play services, which may still be
+setting it up the very first time); the photo and its text are never uploaded. ML Kit does send
+Google anonymous usage and diagnostic data (phone model, Android version, the app's name and
+version, speed and error codes), as Google's
+[ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) describes,
+and there's no switch to turn that off. It understands English, French
+and bilingual labels (SALE/VENTE, LITRES, PRICE/PRIX, ¢/L or $/L), prices in cents or dollars,
+and decimal points the photo lost on seven-segment digits, and it skips the pump number and
+octane. Litres × price has to come to the total within 2%; if one figure is missing or doesn't
+fit, it's worked out from the other two and the panel says so. Nothing is saved on its own: the
+filled fields are marked **Read from photo — check** until you edit or save them, and if nothing
+reliable is found the fields stay empty. The photo is kept as the receipt unless you untick
+**Keep photo as receipt**.
+
 Each fill-up can keep a photo of its receipt: in the fill-up form, **Choose photo** picks one
 from the gallery (Android's photo picker, no storage permission needed) and **Take photo** opens
 the camera. The photo is shrunk to 1600 pixels on its long side and saved in the app's private

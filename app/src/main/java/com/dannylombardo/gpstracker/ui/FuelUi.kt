@@ -35,6 +35,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,16 +81,16 @@ internal fun FuelUpSheet(
 ) {
     // Keeps the last form on screen while it slides away.
     var shown by remember { mutableStateOf(draft) }
-    // A receipt photo added since the sheet opened and not saved yet. Closing without
-    // saving, or picking another photo, throws its file away.
+    // Photos taken or picked since the sheet opened (receipts, pump scans). When it closes,
+    // saved or not, every one that isn't the saved fill-up's receipt is thrown away.
     val context = LocalContext.current
-    var unsavedReceipt by remember { mutableStateOf<String?>(null) }
-    fun discardUnsaved() {
-        Receipts.delete(context, unsavedReceipt)
-        unsavedReceipt = null
+    var newPhotos by remember { mutableStateOf(emptySet<String>()) }
+    fun discardPhotos(keep: String? = null) {
+        Receipts.delete(context, newPhotos - setOfNotNull(keep))
+        newPhotos = emptySet()
     }
     val dismiss = {
-        discardUnsaved()
+        discardPhotos()
         onDismiss()
     }
     if (draft != null) shown = draft
@@ -118,19 +119,15 @@ internal fun FuelUpSheet(
                 stats,
                 cars,
                 onSave = {
-                    unsavedReceipt = null
+                    discardPhotos(keep = it.receiptFile)
                     onSave(it)
                 },
                 onDelete = {
-                    discardUnsaved()
+                    discardPhotos()
                     onDelete()
                 },
                 onDismiss = dismiss,
-                onReceiptAdded = {
-                    discardUnsaved()
-                    unsavedReceipt = it
-                },
-                onReceiptRemoved = { if (it == unsavedReceipt) discardUnsaved() },
+                onPhotoAdded = { newPhotos = newPhotos + it },
             )
         }
     }
@@ -144,8 +141,7 @@ private fun FuelUpForm(
     onSave: (FuelUp) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
-    onReceiptAdded: (String) -> Unit,
-    onReceiptRemoved: (String) -> Unit,
+    onPhotoAdded: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val isNew = draft.id == 0L
@@ -156,6 +152,28 @@ private fun FuelUpForm(
     var time by remember(draft) { mutableLongStateOf(draft.time) }
     var carId by remember(draft) { mutableStateOf(draft.carId) }
     var receipt by remember(draft) { mutableStateOf(draft.receiptFile) }
+    // A photo of the pump read into the form, and which fields it filled (until edited).
+    var scan by remember(draft) { mutableStateOf<PumpScan?>(null) }
+    var receiptBeforeScan by remember(draft) { mutableStateOf(draft.receiptFile) }
+    var litresFromPhoto by remember(draft) { mutableStateOf(false) }
+    var priceFromPhoto by remember(draft) { mutableStateOf(false) }
+
+    fun scanned(result: PumpScan) {
+        onPhotoAdded(result.photo)
+        if (receipt != scan?.photo) receiptBeforeScan = receipt
+        scan = result
+        // Kept as the receipt unless unticked.
+        receipt = result.photo
+        val reading = result.reading
+        reading?.litres?.let {
+            litresText = plainNumber(it)
+            litresFromPhoto = true
+        }
+        reading?.pricePerLitre?.let {
+            priceText = plainNumber(it)
+            priceFromPhoto = true
+        }
+    }
 
     val litres = parseNumber(litresText)?.takeIf { it > 0 }
     val price = parseNumber(priceText)?.takeIf { it > 0 }
@@ -224,6 +242,18 @@ private fun FuelUpForm(
         ) {
             if (!isNew && stats != null) FuelUpStatsPanel(draft, stats)
 
+            if (isNew) {
+                val scanned = scan
+                PumpScanSection(
+                    scan = scanned,
+                    keepPhoto = scanned != null && receipt == scanned.photo,
+                    onKeepPhotoChange = { keep ->
+                        if (scanned != null) receipt = if (keep) scanned.photo else receiptBeforeScan
+                    },
+                    onScanned = ::scanned,
+                )
+            }
+
             if (cars.size > 1) {
                 Column {
                     Text(
@@ -240,8 +270,28 @@ private fun FuelUpForm(
                 header = "Fill-up",
                 footer = if (canSave) "Total ${formatMoney(litres!! * price!!)}" else null,
             ) {
-                NumberRow("Litres", litresText, onChange = { litresText = it }, placeholder = "0.0", unit = "L")
-                NumberRow("Price per litre", priceText, onChange = { priceText = it }, placeholder = "0.000", unit = "/L")
+                NumberRow(
+                    "Litres",
+                    litresText,
+                    onChange = {
+                        litresText = it
+                        litresFromPhoto = false
+                    },
+                    placeholder = "0.0",
+                    unit = "L",
+                    note = READ_FROM_PHOTO.takeIf { litresFromPhoto },
+                )
+                NumberRow(
+                    "Price per litre",
+                    priceText,
+                    onChange = {
+                        priceText = it
+                        priceFromPhoto = false
+                    },
+                    placeholder = "0.000",
+                    unit = "/L",
+                    note = READ_FROM_PHOTO.takeIf { priceFromPhoto },
+                )
                 GroupedRow(
                     "Filled the tank right up",
                     subtitle = "Turn off for a part fill",
@@ -262,13 +312,10 @@ private fun FuelUpForm(
             ReceiptSection(
                 receipt = receipt,
                 onAdded = {
-                    onReceiptAdded(it)
+                    onPhotoAdded(it)
                     receipt = it
                 },
-                onRemove = {
-                    receipt?.let(onReceiptRemoved)
-                    receipt = null
-                },
+                onRemove = { receipt = null },
             )
 
             if (!isNew) {
@@ -327,8 +374,15 @@ internal fun SheetTextButton(
 
 /** A grouped row with its label on the left and a right-aligned number field. */
 @Composable
-internal fun NumberRow(label: String, value: String, onChange: (String) -> Unit, placeholder: String, unit: String) {
-    FieldRow(label, value, onChange, placeholder, KeyboardType.Decimal, unit)
+internal fun NumberRow(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    placeholder: String,
+    unit: String,
+    note: String? = null,
+) {
+    FieldRow(label, value, onChange, placeholder, KeyboardType.Decimal, unit, note)
 }
 
 @Composable
@@ -344,7 +398,10 @@ private fun FieldRow(
     placeholder: String,
     keyboard: KeyboardType,
     unit: String?,
+    note: String? = null,
 ) {
+    // A field filled from a photo is outlined and captioned in the accent colour until edited.
+    val accent = MaterialTheme.colorScheme.tertiary
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
@@ -354,6 +411,18 @@ private fun FieldRow(
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.tabular(),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        supportingText = note?.let { { Text(it) } },
+        colors = if (note != null) {
+            OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = accent,
+                focusedBorderColor = accent,
+                unfocusedSupportingTextColor = accent,
+                focusedSupportingTextColor = accent,
+                unfocusedLabelColor = accent,
+            )
+        } else {
+            OutlinedTextFieldDefaults.colors()
+        },
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
     )
 }
@@ -417,3 +486,6 @@ private fun PanelStat(label: String, value: String, modifier: Modifier = Modifie
 private fun parseNumber(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
 
 private fun plainNumber(value: Double): String = value.toBigDecimal().stripTrailingZeros().toPlainString()
+
+/** The mark on a field the pump photo filled in, until it is edited. */
+private const val READ_FROM_PHOTO = "Read from photo — check"

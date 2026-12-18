@@ -121,6 +121,12 @@
                 android:resource="@xml/widget_garage_info" />
         </receiver>
 
+        <!-- Has Google Play services fetch the text recognition model at install, so the
+             first "Scan pump display" doesn't have to wait for it. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="ocr" />
+
         <!-- Monday morning's weekly summary notification. -->
         <receiver
             android:name=".garage.WeeklyDigestReceiver"
