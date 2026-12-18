@@ -231,6 +231,8 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 )
             }
 
+            WorkHoursSection()
+
             GroupedSection(
                 header = "Fuel",
                 footer = "Offers to log a fill-up when you stop at a gas station. Uses OpenStreetMap; only stop locations are sent.",
@@ -300,6 +302,15 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     subtitle = "CSV, PDF report, backup and restore",
                     showChevron = true,
                     onClick = { garage.open(com.dannylombardo.gpstracker.ui.garage.GaragePage.Data) },
+                )
+                RowDivider()
+                GroupedRow(
+                    "Privacy & delete everything",
+                    icon = Icons.Rounded.Lock,
+                    iconColor = MaterialTheme.apple.green,
+                    subtitle = "What's stored, where, and the permissions in use",
+                    showChevron = true,
+                    onClick = { garage.open(com.dannylombardo.gpstracker.ui.garage.GaragePage.Privacy) },
                 )
             }
 
