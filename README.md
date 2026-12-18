@@ -172,6 +172,32 @@ to fix.
   of what's on the screen. The count is on the drive's page; a switch there lets it take up to 10
   points off the score shown with it. Off by default, and the stored score is never changed.
 
+## Optional extras (Settings → Optional extras, all off by default)
+
+- **Business suggestions from my calendar**: turning it on asks for calendar access. A drive that
+  overlaps a calendar event, or ends up to 45 minutes before one or starts up to 45 minutes after
+  one, shows **A business drive?** on its page with the event's title as the reason. Nothing is
+  marked until you tap **Mark Business**. Events are read on the phone when the page opens and are
+  never stored or sent; only a reason you accept is saved.
+- **Speed-limit check**: after a drive (or with **Check this drive** on an older one) the posted
+  limits mapped in OpenStreetMap along the route are compared with the recorded speed, and the
+  drive's page shows the estimated time over the mapped limits and how much of the drive had a
+  mapped limit. It is not an official record: mapped limits can be wrong, out of date or missing,
+  and 10% plus 3 km/h is allowed for GPS error. It never changes the drive's score. A thinned copy
+  of the route's coordinates is sent to the Overpass servers; failed lookups are retried later.
+- **Automation (Tasker, Assistant)**: other apps can send these broadcasts to the package
+  `com.dannylombardo.gpstracker`:
+  - `com.dannylombardo.gpstracker.automation.START_DRIVE` starts recording a drive.
+  - `com.dannylombardo.gpstracker.automation.STOP_DRIVE` ends the drive being recorded.
+  - `com.dannylombardo.gpstracker.automation.MARK_LAST_DRIVE` with the text extra `purpose` set to
+    `business` or `personal`, and optionally `reason`, marks your most recent drive.
+
+  Driven sends `com.dannylombardo.gpstracker.automation.DRIVE_STARTED` and `…DRIVE_ENDED` when a
+  drive starts and ends, for a Tasker "Intent Received" profile. The hooks are one-way: commands
+  return nothing and the two announcements carry no data, so another app can't read your drives
+  through them. While the switch is off, every command is ignored and nothing is announced.
+  In Tasker: Send Intent, Action as above, Package `com.dannylombardo.gpstracker`, Target Broadcast Receiver.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back

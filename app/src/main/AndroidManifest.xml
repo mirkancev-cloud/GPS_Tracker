@@ -16,6 +16,8 @@
     <!-- Lets the app ask to be left out of battery optimisation, so phone makers' power savers
          don't stop drive detection. Allowed by Play policy for apps built around background tracking. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Optional, asked only when "Business suggestions from my calendar" is turned on. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
 
     <application
         android:name=".GpsTrackerApp"
@@ -166,6 +168,17 @@
             android:exported="false" />
 
         <!-- The evening "drives to sort" reminder. -->
+        <!-- Tasker / Assistant commands. Exported on purpose; does nothing unless the user turns Automation on, and never returns data. -->
+        <receiver
+            android:name=".tracking.AutomationReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.dannylombardo.gpstracker.automation.START_DRIVE" />
+                <action android:name="com.dannylombardo.gpstracker.automation.STOP_DRIVE" />
+                <action android:name="com.dannylombardo.gpstracker.automation.MARK_LAST_DRIVE" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".garage.LeaveReminderReceiver"
             android:exported="false" />
