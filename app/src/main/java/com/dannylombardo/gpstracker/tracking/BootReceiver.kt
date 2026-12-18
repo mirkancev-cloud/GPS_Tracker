@@ -20,6 +20,7 @@ class BootReceiver : BroadcastReceiver() {
         // Alarms don't survive a reboot either: set Monday's weekly summary again.
         WeeklyDigestAlarm.schedule(context)
         com.dannylombardo.gpstracker.garage.SortReminderAlarm.schedule(context)
+        com.dannylombardo.gpstracker.garage.LeaveReminderAlarm.scheduleSoon(context)
         if (!TrackingPrefs.isAutoTrackEnabled(context)) return
 
         val pending = goAsync()

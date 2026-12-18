@@ -37,6 +37,8 @@ class GpsTrackerApp : Application() {
         // Monday's weekly summary; set again on every start in case it was lost.
         WeeklyDigestAlarm.schedule(this)
         com.dannylombardo.gpstracker.garage.SortReminderAlarm.schedule(this)
+        // The optional time-to-leave reminder (off by default).
+        com.dannylombardo.gpstracker.garage.LeaveReminderAlarm.scheduleSoon(this)
     }
 
     companion object {

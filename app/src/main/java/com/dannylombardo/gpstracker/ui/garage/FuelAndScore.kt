@@ -108,6 +108,8 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
                 )
             }
         }
+        // Shows nothing until the car has full tanks in both winter and summer.
+        garage?.let { g -> item { WinterFuelCard(g) } }
         garage?.let { g ->
             item { SectionTitle("Range", trailing = g.car.name) }
             item {

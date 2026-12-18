@@ -143,6 +143,10 @@
 
         <!-- The evening "drives to sort" reminder. -->
         <receiver
+            android:name=".garage.LeaveReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".garage.SortReminderReceiver"
             android:exported="false" />
 
