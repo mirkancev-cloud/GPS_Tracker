@@ -152,10 +152,12 @@ class RacingViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteRun(id: Long) {
         _page.value = null
         viewModelScope.launch { dao.deleteRun(id) }
+        com.dannylombardo.gpstracker.racing.RunPaths.delete(app, com.dannylombardo.gpstracker.racing.RunPaths.runKey(id))
     }
 
     fun deleteSession(id: Long) {
         _page.value = null
+        laps.value.filter { it.sessionId == id }.forEach { com.dannylombardo.gpstracker.racing.RunPaths.delete(app, com.dannylombardo.gpstracker.racing.RunPaths.lapKey(it.id)) }
         viewModelScope.launch {
             dao.deleteSessionLaps(id)
             dao.deleteSession(id)
