@@ -150,6 +150,9 @@ internal fun GarageScreen(
             item(key = "parked") { ParkedCard(spot, onOpenDrive = { onOpenTrip(spot.tripId) }) }
         }
 
+        onThisDayItem(vm, onOpenTrip)
+        garage?.let { g -> specCardItem(g) }
+
         garage?.let { g ->
             item(key = "mileage") {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

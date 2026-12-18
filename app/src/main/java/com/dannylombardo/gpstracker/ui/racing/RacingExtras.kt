@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
@@ -439,6 +440,7 @@ internal fun LazyListScope.runExtrasItems(run: RaceRun, title: String, mph: Bool
                 }
             }
             if (mine != null) CompareCard(mine, figures, mph)
+            if (mine != null) RunCardButton(mine, extras)
             ExportCard(
                 footer = "CSV has time, speed, g and distance ten times a second. GPX adds the position of every GPS fix.",
                 gpxKey = RunPaths.runKey(run.id),
@@ -484,6 +486,45 @@ private fun ExportCard(footer: String, gpxKey: String, baseName: String, onCsv: 
             TintedButton("CSV", icon = Icons.Rounded.IosShare, onClick = { csv.launch("$baseName.csv") }, modifier = Modifier.weight(1f))
             TintedButton("GPX", icon = Icons.Rounded.IosShare, enabled = hasPath, onClick = { gpx.launch("$baseName.gpx") }, modifier = Modifier.weight(1f))
         }
+    }
+}
+
+/** Shares the run as a picture with its time and the conditions it was set in. */
+@Composable
+private fun RunCardButton(mine: RunFigures, extras: RacingExtrasViewModel) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val cars by extras.cars.collectAsStateWithLifecycle()
+    val accent = MaterialTheme.apple.racing
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val content = com.dannylombardo.gpstracker.racing.RunCardContent.of(
+        mine.run,
+        mine.metrics,
+        cars.firstOrNull { it.id == mine.run.carId }?.name,
+        formatDate(mine.run.startedAt),
+        gpsGradeLabel(runGrade(SavedRun(mine.run, mine.metrics))),
+    ) ?: return
+    GlassCard {
+        Text("Verified run card", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "A picture of this run with its time, car, slope, rollout, GPS accuracy and update rate. No map or location.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(10.dp))
+        TintedButton(
+            "Share card",
+            icon = Icons.Rounded.IosShare,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                scope.launch {
+                    val intent = withContext(Dispatchers.IO) {
+                        val bitmap = com.dannylombardo.gpstracker.share.RunCard.render(content, accent.toArgb(), context.getString(com.dannylombardo.gpstracker.R.string.app_name))
+                        com.dannylombardo.gpstracker.share.DriveSharing.prepare(context, bitmap, "driven-run-${mine.run.id}.png")
+                    }
+                    context.startActivity(intent)
+                }
+            },
+        )
     }
 }
 

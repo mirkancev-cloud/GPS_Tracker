@@ -171,6 +171,30 @@ class RacingService : LifecycleService() {
         publish()
     }
 
+    private var autoPickTried = false
+
+    /**
+     * With no track chosen, the first good fix looks for one nearby: one of your saved
+     * tracks, else a bundled circuit, which is saved so its laps and best line up like any
+     * other. Set line still moves it. Tried once per session.
+     */
+    private fun autoPickTrack(fix: Fix) {
+        if (autoPickTried || track != null || (fix.accuracy ?: 0.0) > DragSession.MAX_ACCURACY) return
+        autoPickTried = true
+        lifecycleScope.launch {
+            val pick = TrackLibrary.pick(fix.lat, fix.lon, dao.tracks(), TrackLibrary.load(this@RacingService)) ?: return@launch
+            // A line set by hand while this was looking wins.
+            if (track != null) return@launch
+            when (pick) {
+                is TrackLibrary.Pick.Saved -> useTrack(pick.track)
+                is TrackLibrary.Pick.Bundled -> {
+                    val t = pick.entry.toTrack(System.currentTimeMillis())
+                    useTrack(t.copy(id = dao.insertTrack(t)))
+                }
+            }
+        }
+    }
+
     /** Drops the start/finish line (or a split) where the car is now. */
     private fun setLine(split: Boolean) {
         val fix = lastFix ?: return
@@ -254,7 +278,7 @@ class RacingService : LifecycleService() {
                 save(roll!!.def.id, result)
                 beep(ToneGenerator.TONE_PROP_BEEP2)
             }
-            RacingMode.Laps -> lapTimer?.onFix(fix)?.forEach { e ->
+            RacingMode.Laps -> (lapTimer ?: run { autoPickTrack(fix); null })?.onFix(fix)?.forEach { e ->
                 when (e) {
                     is LapTimer.Event.LapDone -> {
                         lapFlash = e.lap.number to e.best

@@ -1,0 +1,10 @@
+{
+  "note": "Start/finish lines are approximate (best known coordinates, wide gates, direction learned from the first crossing). Each is marked unverified: check on first visit and use Set line at the track to correct it. Sector splits are left empty until someone adds them on site.",
+  "tracks": [
+    { "id": "icar-mirabel", "name": "ICAR Mirabel", "lat": 45.6812, "lon": -74.0290, "bearing": null, "halfWidth": 40, "splits": [], "verified": false },
+    { "id": "calabogie", "name": "Calabogie Motorsports Park", "lat": 45.3007, "lon": -76.6722, "bearing": null, "halfWidth": 40, "splits": [], "verified": false },
+    { "id": "sanair", "name": "Sanair Super Speedway", "lat": 45.5275, "lon": -72.8872, "bearing": null, "halfWidth": 40, "splits": [], "verified": false },
+    { "id": "mont-tremblant", "name": "Circuit Mont-Tremblant", "lat": 46.1872, "lon": -74.6098, "bearing": null, "halfWidth": 40, "splits": [], "verified": false },
+    { "id": "gilles-villeneuve", "name": "Circuit Gilles-Villeneuve", "lat": 45.5006, "lon": -73.5228, "bearing": null, "halfWidth": 40, "splits": [], "verified": false }
+  ]
+}
