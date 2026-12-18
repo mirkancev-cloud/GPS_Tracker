@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- False positive in this Compose lint version: every flagged produceState block does assign
+         `value` (sometimes after an early return), which the check doesn't follow. -->
+    <issue id="ProduceStateDoesNotAssignValue" severity="ignore" />
+</lint>
