@@ -83,7 +83,7 @@ internal fun LazyListScope.onThisDayItem(vm: GarageViewModel, onOpenTrip: (Long)
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = { hidden = true }, modifier = Modifier.size(32.dp)) {
+                IconButton(onClick = { hidden = true }) {
                     Icon(Icons.Rounded.Close, contentDescription = "Hide", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -136,7 +136,7 @@ private fun SpecCardDialog(g: CarGarage, extras: SpecExtras, onSave: (SpecExtras
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (editing) "Edit car card" else "Car card", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = onClose) {
                         Icon(Icons.Rounded.Close, contentDescription = "Close", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

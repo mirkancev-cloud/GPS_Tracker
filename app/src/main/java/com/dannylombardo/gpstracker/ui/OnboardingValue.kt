@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -212,7 +213,7 @@ private fun PermissionPage(icon: ImageVector, title: String, body: String, point
             Text("Allowed", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.apple.green)
         }
     } else {
-        PrimaryButton("Allow $title", onClick = onAllow, enabled = enabled, modifier = Modifier.fillMaxWidth().height(52.dp))
+        PrimaryButton("Allow $title", onClick = onAllow, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp))
         Text(
             "You can say no and turn it on later in Settings.",
             style = MaterialTheme.typography.bodyMedium,

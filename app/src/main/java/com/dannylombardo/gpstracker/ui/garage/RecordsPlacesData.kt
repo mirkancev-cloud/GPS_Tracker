@@ -414,11 +414,12 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
     val odometerReadings by vm.odometerReadings.collectAsStateWithLifecycle()
     val dataCars by vm.cars.collectAsStateWithLifecycle()
     var showOdometer by remember { mutableStateOf(false) }
+    val shownCarId by vm.carId.collectAsStateWithLifecycle()
     if (showOdometer) {
         OdometerReadingsDialog(
             cars = dataCars,
             readings = odometerReadings,
-            defaultCarId = vm.carId.value,
+            defaultCarId = shownCarId,
             onAdd = { carId, time, km -> vm.addOdometerReading(carId, time, km) },
             onDelete = { vm.deleteOdometerReading(it) },
             onDismiss = { showOdometer = false },

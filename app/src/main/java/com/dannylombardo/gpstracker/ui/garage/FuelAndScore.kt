@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dannylombardo.gpstracker.garage.DriveAnalysis
@@ -231,7 +233,8 @@ private fun FuelGaugeBar(share: Double) {
 @Composable
 internal fun PriceChart(values: List<Double>, color: Color, modifier: Modifier) {
     val grid = MaterialTheme.colorScheme.outlineVariant
-    Canvas(modifier) {
+    val spoken = if (values.size < 2) "" else "Price chart: from ${formatPricePerLitre(values.first())} to ${formatPricePerLitre(values.last())}, lowest ${formatPricePerLitre(values.min())}, highest ${formatPricePerLitre(values.max())}"
+    Canvas(modifier.semantics { contentDescription = spoken }) {
         if (values.size < 2) return@Canvas
         val min = values.min()
         val max = values.max().let { if (it - min < 0.01) min + 0.01 else it }

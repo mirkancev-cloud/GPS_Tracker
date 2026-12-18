@@ -157,7 +157,7 @@ private fun WinterTireCard(reminder: WinterTires.Reminder, onDismiss: () -> Unit
                     color = MaterialTheme.apple.tertiaryLabel,
                 )
             }
-            IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+            IconButton(onClick = onDismiss) {
                 Icon(Icons.Rounded.Close, contentDescription = "Hide until next season", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

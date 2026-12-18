@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,6 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -99,10 +102,13 @@ internal fun OnboardingScreen(viewModel: MainViewModel) {
         Column(Modifier.fillMaxSize()) {
             // Progress dots, with a skip on the right.
             Row(
-                Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp).height(48.dp),
+                Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp).heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    Modifier.weight(1f).semantics { contentDescription = "Step ${step + 1} of ${lastStep + 1}" },
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     repeat(lastStep + 1) { index ->
                         val width by animateDpAsState(if (index == step) 24.dp else 8.dp, label = "dot")
                         val color by animateColorAsState(
@@ -170,7 +176,7 @@ internal fun OnboardingScreen(viewModel: MainViewModel) {
             PrimaryButton(
                 label,
                 onClick = next,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp).height(52.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp).heightIn(min = 52.dp),
             )
         }
     }

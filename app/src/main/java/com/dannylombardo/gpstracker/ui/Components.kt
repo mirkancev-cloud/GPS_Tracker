@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import java.util.Locale
@@ -82,7 +83,7 @@ internal fun BigNumber(
     style: TextStyle = MaterialTheme.typography.displayMedium,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier, verticalAlignment = Alignment.Bottom) {
+    Row(modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Bottom) {
         Text(value, style = style.tabular(), color = color)
         Text(
             unit,
@@ -102,7 +103,7 @@ internal fun StatTile(
     modifier: Modifier = Modifier,
     accent: Color = MaterialTheme.colorScheme.primary,
 ) {
-    GlassCard(modifier = modifier) {
+    GlassCard(modifier = modifier.semantics(mergeDescendants = true) {}) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(
                 Modifier.size(32.dp).background(accent.copy(alpha = 0.12f), MaterialTheme.shapes.small),

@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.DirectionsCar
@@ -186,7 +187,7 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                 TintedButton(
                                     "Allow",
                                     onClick = { askBluetooth.launch(Permissions.bluetoothPermissions) },
-                                    modifier = Modifier.height(36.dp),
+                                    modifier = Modifier.heightIn(min = 36.dp),
                                 )
                             }
                             AppSwitch(checked = carBluetooth, onCheckedChange = viewModel::setCarBluetooth)
@@ -223,7 +224,7 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                             TintedButton(
                                 "Allow",
                                 onClick = { BatteryOptimization.openExemptionScreen(context) },
-                                modifier = Modifier.height(36.dp),
+                                modifier = Modifier.heightIn(min = 36.dp),
                             )
                         }
                     },

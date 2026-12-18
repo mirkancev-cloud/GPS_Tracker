@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dannylombardo.gpstracker.racing.GpsStatus
 import com.dannylombardo.gpstracker.racing.KMH
@@ -104,7 +106,8 @@ internal fun RunChart(
     modifier: Modifier = Modifier,
 ) {
     if (trace.size < 2) return
-    Canvas(modifier) {
+    val spoken = "Speed chart: reaches ${formatSpeedIn(trace.maxOf { it.speed }, mph)} over ${String.format(Locale.getDefault(), "%.1f", trace.last().t)} seconds"
+    Canvas(modifier.semantics { contentDescription = spoken }) {
         val maxT = trace.last().t.coerceAtLeast(1.0)
         val top = speedValue(trace.maxOf { it.speed }, mph)
         val step = if (top > 150) 50.0 else if (top > 60) 20.0 else 10.0

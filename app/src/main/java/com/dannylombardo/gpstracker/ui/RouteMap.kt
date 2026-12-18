@@ -82,6 +82,8 @@ internal fun RouteMap(
     fullScreen: Boolean = false,
     /** Extra spots to mark on the map (photo radar sites along the route), as small ringed dots. */
     pins: List<LatLon> = emptyList(),
+    /** Off for maps that aren't one drive (the heatmap): no white casing under the line and no start and end dots. */
+    outline: Boolean = true,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -112,6 +114,7 @@ internal fun RouteMap(
                     marker = marker,
                     pins = pins,
                     dark = dark,
+                    outline = outline,
                     topInset = topInset,
                     bottomInset = bottomInset,
                 ),
@@ -126,6 +129,7 @@ private data class RouteMapState(
     val marker: MapMarker?,
     val pins: List<LatLon> = emptyList(),
     val dark: Boolean,
+    val outline: Boolean = true,
     val topInset: Int = 0,
     val bottomInset: Int = 0,
 )
@@ -225,9 +229,9 @@ private class RouteMapHolder(context: Context, startDark: Boolean) {
         val style = style ?: return
         if (drawnRoute != next.points to next.stretches) {
             drawnRoute = next.points to next.stretches
-            (style.getSource(SRC_ROUTE) as? GeoJsonSource)?.setGeoJson(lineFeatures(listOf(ColoredStretch(Color.Black, next.points))))
+            (style.getSource(SRC_ROUTE) as? GeoJsonSource)?.setGeoJson(lineFeatures(if (next.outline) listOf(ColoredStretch(Color.Black, next.points)) else emptyList()))
             (style.getSource(SRC_SPEED) as? GeoJsonSource)?.setGeoJson(lineFeatures(next.stretches))
-            (style.getSource(SRC_ENDS) as? GeoJsonSource)?.setGeoJson(endFeatures(next.points))
+            (style.getSource(SRC_ENDS) as? GeoJsonSource)?.setGeoJson(endFeatures(if (next.outline) next.points else emptyList()))
         }
         if (framedPoints != next.points) {
             framedPoints = next.points

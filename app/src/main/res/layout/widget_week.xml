@@ -44,7 +44,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-condensed"
             android:includeFontPadding="false"
-            android:text="0"
+            android:text="@string/widget_zero"
             android:textColor="#FFFFFFFF"
             android:textSize="36sp"
             android:textStyle="bold" />
@@ -54,7 +54,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:layout_marginBottom="4dp"
-            android:text="km"
+            android:text="@string/widget_km"
             android:textColor="#FFE10600"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -66,7 +66,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="0 drives"
+        android:text="@string/widget_zero_drives"
         android:textColor="#E6FFFFFF"
         android:textSize="12sp" />
 
@@ -76,7 +76,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="No fuel bought"
+        android:text="@string/widget_no_fuel"
         android:textColor="#B3FFFFFF"
         android:textSize="12sp" />
 </LinearLayout>

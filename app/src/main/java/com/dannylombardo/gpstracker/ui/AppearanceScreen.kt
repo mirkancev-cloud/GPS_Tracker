@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -195,7 +196,7 @@ private fun LivePreview() {
                 Text("Fill-up · 45.2 L", style = MaterialTheme.typography.titleMedium)
                 Text("7.4 L/100 km · \$0.11/km", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TintedButton("Open", onClick = {}, modifier = Modifier.height(36.dp))
+            TintedButton("Open", onClick = {}, modifier = Modifier.heightIn(min = 36.dp))
         }
     }
 }

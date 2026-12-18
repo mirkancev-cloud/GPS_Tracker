@@ -50,6 +50,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -542,7 +543,7 @@ private fun BinActions(label: String?, daysLeft: Int, onRestore: () -> Unit, onD
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        TintedButton("Restore", onClick = onRestore, icon = Icons.Rounded.Restore, modifier = Modifier.height(38.dp))
+        TintedButton("Restore", onClick = onRestore, icon = Icons.Rounded.Restore, modifier = Modifier.heightIn(min = 38.dp))
         Spacer(Modifier.width(8.dp))
         GlassIconButton(
             Icons.Outlined.DeleteForever,
