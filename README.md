@@ -447,6 +447,26 @@ On the **Racing** tab, on top of the performance meter and lap timer:
   chosen period with km driven, share of driving at night, hard brakes per 100 km and average
   score. It has no routes, places or addresses.
 
+## First run, widgets and money
+
+- **First run**: after the welcome, a sample plays by itself before anything is asked for: a drive
+  logging its route and kilometres, what it cost in fuel, and the Garage counting down an oil
+  change. Then each permission (Location, Physical activity, Location all the time) gets its own
+  screen saying in plain words what it's for, with **Not now** on each and **Skip** throughout.
+- **Widgets**: two small ones beside the Garage widget. **This week** shows kilometres, drives and
+  fuel spend; **Fuel** shows the active car's real L/100km and its last fill-up.
+- **Whole-car budget** (Garage → Fuel → Plan): a monthly budget per car covering fuel, upkeep and
+  its other expenses, with this month's spend against it. **Set aside for what's coming** spreads
+  known costs over the months until they're due: upkeep jobs at what they cost last time, and
+  yearly insurance or registration a year after the last bill.
+- **Warranty & coverage** (Garage → Upkeep): per car, items that end on a date, at an odometer
+  reading, or whichever comes first, counting down against the car's odometer. A reminder goes
+  out 30 days or 1,500 km before one ends and once when it has ended (with maintenance reminders
+  on). Kept on the phone; not in the backup file yet.
+- **Before you buy** (Garage tab): type a car's price, cash/loan/lease terms, insurance, yearly
+  distance, fuel type and consumption (started from your own car's numbers) to see its real cost
+  a month and per km, next to what your current car has cost. An estimate, not financial advice.
+
 ## Installing
 
 **[Download the latest APK](https://github.com/dannylombardo/GPS_Tracker/releases/latest/download/gps-tracker.apk)**

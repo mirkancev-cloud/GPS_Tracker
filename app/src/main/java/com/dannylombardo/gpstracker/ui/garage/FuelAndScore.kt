@@ -166,6 +166,7 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
             }
         }
         gasPriceItems(insights)
+        carBudgetItem(shownCar, garage?.car?.name)
         garage?.let { g ->
             val ranking = com.dannylombardo.gpstracker.garage.GradeCompare.rank(g.economy)
             item { SectionTitle("Stations and grades", trailing = g.car.name) }
