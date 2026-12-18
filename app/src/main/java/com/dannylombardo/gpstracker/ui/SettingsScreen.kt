@@ -268,6 +268,8 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 )
             }
 
+            SortReminderSettings()
+
             GroupedSection(
                 header = "Your data",
                 footer = "Deleted drives and fill-ups wait in Recently deleted for ${DriveBin.KEEP_DAYS} days.",

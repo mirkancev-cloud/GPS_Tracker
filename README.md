@@ -78,6 +78,10 @@ kilometres come to at the CRA's per-km allowance rates (73¢ for the first 5,000
 after). That figure is an estimate, not tax advice. Add each car's odometer reading at the start
 and end of the year yourself.
 
+Each evening (7:30 by default) one notification reminds you when today has drives not marked yet.
+Tapping it opens a short list of the last week's unmarked drives with **Business** and
+**Personal** buttons, one tap each. **Settings → Drives to sort** changes the time or turns it off.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back
