@@ -50,6 +50,10 @@ Tap any drive to open its page:
   highest GPS speed held across two readings in a row, so a single glitchy reading doesn't count),
   time moving and time stopped, and the average while moving.
 - A speed-over-time chart, which drops to zero at each stop.
+- **Hard braking**, when there was any: each hard brake with its time and speeds. They're counted
+  once per stop, braking from under 15 km/h is ignored, and so is a single stray GPS reading.
+  **Not a hard brake** waves one off (a pothole, a tunnel) and the drive's score is worked out
+  again without it.
 - **Who was driving?**, with **Me** and **Someone else**.
 - Any fill-up logged at a gas station stop on that drive.
 - A delete button, for a drive that should not be there at all (a bus ride, say).
