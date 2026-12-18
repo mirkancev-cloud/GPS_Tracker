@@ -28,7 +28,7 @@ enum class ColorTheme(
     val mono: Boolean = false,
     val neutralChroma: Double = 4.0,
 ) {
-    Racing("Racing red", 0xFFE10600, ThemeGroup.Classic),
+    Racing("Racing red", 0xFFE10600, ThemeGroup.Classic, neutralChroma = 3.0),
     Rosso("Rosso", 0xFFC8102E, ThemeGroup.Classic),
     Papaya("Papaya", 0xFFFF8000, ThemeGroup.Classic),
     Verde("Verde mantis", 0xFF6BBE1E, ThemeGroup.Classic),
@@ -179,10 +179,21 @@ internal data class HeroPalette(
     val carbon: List<Color>,
 )
 
+/** The deepest tone a headline card may start at and still carry small white text at 4.5:1. */
+internal const val HERO_MAX_TONE = 46
+
+/** Three steps of one colour, light enough to look like itself and dark enough for white text. */
+private fun heroRamp(argb: Int): List<Color> {
+    val lch = Tones.lch(argb)
+    val p = TonalPalette(lch.h, lch.c)
+    val base = minOf(lch.l, HERO_MAX_TONE.toDouble()).toInt().coerceAtLeast(22)
+    return listOf(c(p.tone(base)), c(p.tone(base - 9)), c(p.tone(base - 18)))
+}
+
 internal val DefaultHero = HeroPalette(
     drive = listOf(Color(0xFFD32F2F), Color(0xFFB71C1C), Color(0xFF8E0E12)),
-    fuel = listOf(Color(0xFFF57C00), Color(0xFFE65100), Color(0xFFBF360C)),
-    live = listOf(Color(0xFF2E9D57), Color(0xFF1B7A3F), Color(0xFF0F5A2C)),
+    fuel = heroRamp(0xFFF57C00.toInt()),
+    live = heroRamp(0xFF2E9D57.toInt()),
     carbon = listOf(Color(0xFF34343A), Color(0xFF232327), Color(0xFF17171A)),
 )
 
@@ -190,17 +201,35 @@ internal fun heroFor(theme: ColorTheme): HeroPalette {
     if (theme == ColorTheme.Racing) return DefaultHero
     val p = theme.palettes
     // Dark enough for white text, but a dark seed keeps its own depth.
-    val base = minOf(p.seedTone, 50.0).toInt().coerceAtLeast(22)
+    val base = minOf(p.seedTone, HERO_MAX_TONE.toDouble()).toInt().coerceAtLeast(22)
     val drive = listOf(c(p.vivid.tone(base)), c(p.vivid.tone(base - 9)), c(p.vivid.tone(base - 18)))
-    val fuel = if (theme.accent != null) {
-        val a = TonalPalette.of(theme.accent.toInt())
-        val t = minOf(Tones.lch(theme.accent.toInt()).l, 56.0).toInt()
-        listOf(c(a.tone(t)), c(a.tone(t - 9)), c(a.tone(t - 18)))
-    } else {
-        DefaultHero.fuel
-    }
+    val fuel = if (theme.accent != null) heroRamp(theme.accent.toInt()) else DefaultHero.fuel
     return DefaultHero.copy(drive = drive, fuel = fuel)
 }
+
+/** Headline cards in the wallpaper's own colour, when the scheme comes from the phone. */
+internal fun heroForSeed(argb: Int): HeroPalette = DefaultHero.copy(drive = heroRamp(argb))
+
+/** The surface, text and outline roles of [neutrals] under this scheme's own accent roles. */
+internal fun ColorScheme.withNeutralsOf(neutrals: ColorScheme): ColorScheme = copy(
+    background = neutrals.background,
+    onBackground = neutrals.onBackground,
+    surface = neutrals.surface,
+    onSurface = neutrals.onSurface,
+    surfaceVariant = neutrals.surfaceVariant,
+    onSurfaceVariant = neutrals.onSurfaceVariant,
+    outline = neutrals.outline,
+    outlineVariant = neutrals.outlineVariant,
+    inverseSurface = neutrals.inverseSurface,
+    inverseOnSurface = neutrals.inverseOnSurface,
+    surfaceDim = neutrals.surfaceDim,
+    surfaceBright = neutrals.surfaceBright,
+    surfaceContainerLowest = neutrals.surfaceContainerLowest,
+    surfaceContainerLow = neutrals.surfaceContainerLow,
+    surfaceContainer = neutrals.surfaceContainer,
+    surfaceContainerHigh = neutrals.surfaceContainerHigh,
+    surfaceContainerHighest = neutrals.surfaceContainerHighest,
+)
 
 /** The accent for gauge needles and route lines: the theme's colour at full strength. */
 internal fun racingAccentFor(theme: ColorTheme, dark: Boolean): Color? {

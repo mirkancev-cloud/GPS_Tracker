@@ -108,6 +108,7 @@ internal fun LiveRacingScreen(vm: RacingViewModel, onBack: () -> Unit) {
                 state?.let { GpsQualityChip(it.gps, Ink, Color.White.copy(alpha = 0.08f)) }
             }
             Spacer(Modifier.height(16.dp))
+            RacingLiveFeedback(state)
 
             val s = state
             if (s == null) {

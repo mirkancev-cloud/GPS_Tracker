@@ -75,6 +75,7 @@ fun GarageOverlay(vm: GarageViewModel, onOpenTrip: (Long) -> Unit) {
                 GaragePage.Lease -> LeaseScreen(vm, onBack = vm::close)
                 GaragePage.Costs -> CostsScreen(vm, onBack = vm::close)
                 GaragePage.Glovebox -> GloveboxScreen(vm, onBack = vm::close)
+                GaragePage.Privacy -> PrivacyScreen(vm, onBack = vm::close)
                 is GaragePage.Wrapped -> WrappedScreen(vm, p.period, onBack = vm::close)
             }
         }

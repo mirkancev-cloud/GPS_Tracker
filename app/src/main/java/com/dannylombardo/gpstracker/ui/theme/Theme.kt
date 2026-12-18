@@ -16,6 +16,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -84,7 +87,7 @@ private fun accents(dark: Boolean, scheme: ColorScheme) = if (dark) {
         fill = scheme.surfaceContainerHighest,
         separator = scheme.outlineVariant,
         secondaryLabel = scheme.onSurfaceVariant,
-        tertiaryLabel = scheme.outline,
+        tertiaryLabel = scheme.readableOutline(),
     )
 } else {
     AppleColors(
@@ -102,17 +105,21 @@ private fun accents(dark: Boolean, scheme: ColorScheme) = if (dark) {
         fill = scheme.surfaceContainerHighest,
         separator = scheme.outlineVariant,
         secondaryLabel = scheme.onSurfaceVariant,
-        tertiaryLabel = scheme.outline,
+        tertiaryLabel = scheme.readableOutline(),
     )
 }
 
 val LocalAppleColors = staticCompositionLocalOf { accents(false, RacingLight) }
 
+/** The faintest text colour: the outline role, nudged until it reads on a card at 4.5:1. */
+private fun ColorScheme.readableOutline(): Color =
+    Color(Tones.ensureContrast(outline.toArgb(), surfaceContainer.toArgb(), 4.5))
+
 /** Shorthand for the extra colours: `MaterialTheme.apple.green`. */
 val MaterialTheme.apple: AppleColors
     @Composable get() = LocalAppleColors.current
 
-private val RacingLight = lightColorScheme(
+private val RacingLightTuned = lightColorScheme(
     primary = Color(0xFFC00100),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDAD4),
@@ -151,7 +158,7 @@ private val RacingLight = lightColorScheme(
     surfaceContainerHighest = Color(0xFFF1DFDC),
 )
 
-private val RacingDark = darkColorScheme(
+private val RacingDarkTuned = darkColorScheme(
     primary = Color(0xFFFFB4A8),
     onPrimary = Color(0xFF690100),
     primaryContainer = Color(0xFF930100),
@@ -190,6 +197,14 @@ private val RacingDark = darkColorScheme(
     surfaceContainerHighest = Color(0xFF3D3231),
 )
 
+/*
+ * The default scheme: the hand-tuned racing-red accent roles above, on near-neutral
+ * surfaces from the tonal palette. The red is for emphasis (buttons, selection, the
+ * headline card); pages and cards stay quiet warm greys rather than pink.
+ */
+private val RacingLight = RacingLightTuned.withNeutralsOf(lightSchemeFor(ColorTheme.Racing))
+private val RacingDark = RacingDarkTuned.withNeutralsOf(darkSchemeFor(ColorTheme.Racing))
+
 /** Where a drive started and ended, on the map and in route previews. */
 object RouteColors {
     val start = Color(0xFF34A853)
@@ -218,18 +233,34 @@ object HeroColors {
 internal val LocalHeroPalette = staticCompositionLocalOf { DefaultHero }
 
 /*
- * The standard Material 3 type scale in the system font, with the big numbers and
- * headings a touch heavier so stats read at a glance.
+ * The standard Material 3 type scale in the system font, with three weights used
+ * consistently: semibold for the display numbers (weekly km, litres, scores), medium for
+ * headings, titles and labels, regular for body text. Display and headline sizes are set
+ * a little tighter, as large type wants, and use same-width digits so a number never
+ * jiggles as it counts. Body text gets a slightly taller line for easier reading.
  */
+private fun TextStyle.number(spacing: Float) =
+    copy(fontWeight = FontWeight.SemiBold, letterSpacing = spacing.em, fontFeatureSettings = "tnum")
+
+private fun TextStyle.heading() = copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum")
+
 private val AppTypography = Typography().let { base ->
     base.copy(
-        displayLarge = base.displayLarge.copy(fontWeight = FontWeight.Medium),
-        displayMedium = base.displayMedium.copy(fontWeight = FontWeight.Medium),
-        displaySmall = base.displaySmall.copy(fontWeight = FontWeight.Medium),
-        headlineLarge = base.headlineLarge.copy(fontWeight = FontWeight.Medium),
-        headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.Medium),
-        headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.Medium),
-        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.Medium),
+        displayLarge = base.displayLarge.number(-0.025f),
+        displayMedium = base.displayMedium.number(-0.02f),
+        displaySmall = base.displaySmall.number(-0.015f),
+        headlineLarge = base.headlineLarge.heading(),
+        headlineMedium = base.headlineMedium.heading(),
+        headlineSmall = base.headlineSmall.heading(),
+        titleLarge = base.titleLarge.heading(),
+        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.Medium, letterSpacing = 0.1.sp),
+        titleSmall = base.titleSmall.copy(fontWeight = FontWeight.Medium),
+        bodyLarge = base.bodyLarge.copy(letterSpacing = 0.15.sp),
+        bodyMedium = base.bodyMedium.copy(lineHeight = 21.sp, letterSpacing = 0.1.sp),
+        bodySmall = base.bodySmall.copy(lineHeight = 17.sp, letterSpacing = 0.2.sp),
+        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.Medium),
+        labelMedium = base.labelMedium.copy(fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp),
+        labelSmall = base.labelSmall.copy(fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp),
     )
 }
 
@@ -258,11 +289,16 @@ fun AppTheme(
     }
     val scheme = if (dark && appearance.pureBlack) base.pureBlack() else base
     val usesTheme = !(wallpaperColors && dynamicColorSupported)
-    val extra = accents(dark, scheme).let { a ->
-        val racing = if (usesTheme) racingAccentFor(theme, dark) else null
-        if (racing != null) a.copy(racing = racing) else a
+    // With wallpaper colours, the headline card and gauge needles take the wallpaper's colour too.
+    val extra = remember(scheme, dark, theme, usesTheme) {
+        accents(dark, scheme).let { a ->
+            val racing = if (usesTheme) racingAccentFor(theme, dark) else scheme.primary
+            if (racing != null) a.copy(racing = racing) else a
+        }
     }
-    val hero = if (usesTheme) remember(theme) { heroFor(theme) } else DefaultHero
+    val hero = remember(theme, usesTheme, scheme.primary) {
+        if (usesTheme) heroFor(theme) else heroForSeed(scheme.primary.toArgb())
+    }
     val typography = remember(appearance.headingFont, appearance.bodyFont) {
         typographyFor(AppTypography, appearance.headingFont, appearance.bodyFont)
     }

@@ -93,6 +93,8 @@ data class RunResult(
     val trace: List<TracePoint>,
     val duration: Double,
     val distance: Double,
+    /** The satellite fixes from launch on, so the run's path can be saved for GPX export. */
+    val fixes: List<Fix> = emptyList(),
 ) {
     fun metric(id: String): Metric? = metrics.firstOrNull { it.id == id }
 }
@@ -412,6 +414,7 @@ object RunAnalysis {
             trace = trace,
             duration = duration,
             distance = curve.dist[curve.size - 1] - d0,
+            fixes = runFixes,
         )
     }
 

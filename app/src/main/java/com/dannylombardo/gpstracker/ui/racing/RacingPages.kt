@@ -86,7 +86,7 @@ private fun RunScreen(vm: RacingViewModel, id: Long) {
     val title = when {
         r == null -> "Run"
         r.run.mode == "drag" -> "Run from a stop"
-        else -> "Roll-on " + (Metrics.def(r.run.mode)?.label ?: "")
+        else -> "Roll-on " + figureLabel(r.run.mode)
     }
     GarageList(
         title = title,
@@ -162,6 +162,7 @@ private fun RunScreen(vm: RacingViewModel, id: Long) {
                 }
             }
         }
+        runExtrasItems(r.run, title, mph)
         item(key = "quality") {
             GroupedSection(header = "Signal and conditions", footer = "Times use the receiver's Doppler speed, shaped between fixes by the accelerometer, with every crossing interpolated. Above 2% grade a run is helped or held back by the hill.") {
                 GroupedRow("GPS rate", value = String.format(Locale.getDefault(), "%.1f Hz", r.run.gpsHz))
@@ -256,6 +257,7 @@ private fun SessionScreen(vm: RacingViewModel, id: Long) {
                 }
             }
         }
+        sessionExportItem(s.session.id, s.track?.name ?: "Laps", s.laps)
         item(key = "laps-title") { SectionTitle("Laps") }
         items(s.laps, key = { "lap-${it.id}" }) { lap ->
             val isBest = lap.id == best?.id

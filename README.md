@@ -11,6 +11,9 @@ All data stays in an on-device database.
   into the trip distance. The route points are saved with the trip.
 - The drive ends 3 minutes after Android reports you left the vehicle, or after 10 minutes
   without moving if that report never comes. You can also end it from the notification.
+- While a drive records, its notification shows the distance, the time so far, the current speed
+  (or **stopped**) and the average and top speed, with an **End drive** button. It's only redrawn
+  when a number visibly changes, at most every 5 seconds, to spare the battery.
 - Trips under 500 m are dropped as false starts.
 
 ### Keeping tracking alive on Samsung, Xiaomi and similar phones
@@ -119,6 +122,12 @@ when all five are done, or when you tap **Dismiss**.
 When your very first automatically recorded drive is saved, one notification tells you its
 distance and time; tapping it opens the drive.
 
+**Work-hours autopilot** (**Settings → Work hours**, off by default): set your work days and
+hours (say Monday to Friday, 7:00 to 18:00; overnight shifts work too) and drives that start inside
+them are marked Business by themselves, all others Personal. Drives you already marked, and drives
+someone else drove, are never changed, and any drive can still be changed on its page. Trips added
+by hand aren't pre-marked.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back
@@ -211,6 +220,17 @@ Recently deleted keeps its photo until then). **Receipt photos are not in the ba
 backup copies the app's tables, not images, so a restored fill-up shows that its photo isn't on
 the phone.
 
+If a car's last two full-tank readings are both at least 10% worse than that car's own usual for
+the same time of year (the same months in earlier data, or its overall middle value when there
+isn't a year of history yet), its Garage page shows a card with cheap things to check first: tire
+pressure, air filter, spark plugs, oxygen sensor. **Dismiss** hides it until a later tank is still bad.
+
+## Ratings
+
+Copies installed from Google Play may show Google's rating card right after a good moment: a new
+personal record on the Hall of fame, closing a recap on its last card, or the first real L/100km.
+Never in the first 3 days, before 10 logged drives, or more than once in 90 days.
+
 ## Backup
 
 **Settings → Export & backup** saves everything (drives with their routes,
@@ -224,6 +244,15 @@ fill-ups, cars, the garage and racing data) to one file, and restores it on a ne
   automatic backup's time and has **Back up now**. If the folder is deleted, its storage removed or
   access lost, the page says so and a notification asks you to pick a folder again.
 - **Restore from a backup** replaces everything on the phone with the file's contents.
+
+## Privacy and deleting everything
+
+**Settings → Privacy & delete everything** says plainly what the app keeps (drives and routes,
+fill-ups, cars, places, maintenance, racing) with a count of each, that it all lives only on this
+phone plus the backups you chose to save, which permissions are in use and why, and the few things
+that leave the phone. **Delete everything** asks you to type DELETE, then wipes every database,
+setting and file of the app, turns off automatic backup and closes the app, which then opens like
+a fresh install. Backup files you saved yourself are not deleted.
 
 ## Cars
 
@@ -299,6 +328,43 @@ Worked out on the phone from what the app already records; nothing new is stored
   reminds you to book the swap from October 15 to November 30, and that you can swap back from
   March 16 to April 30. **×** hides it until the next season; **Garage → Upkeep → Winter tire
   reminder** turns it off. It is only a card in the app: no notification is scheduled.
+
+## Look and feel
+
+The app follows Material 3 in light and dark mode. **Settings > Theme & layout** picks a colour
+theme, fonts, text size, a layout (tab bar, card style, corners, spacing) and the designs of the
+main cards; **Wallpaper colours** (Android 12 and up) matches the app to your wallpaper, headline
+card included.
+
+Every colour theme is built from one seed colour into a full tonal scheme: pages and cards are
+quiet, near-neutral surfaces, and the theme colour is kept for emphasis (buttons, the selected
+tab, the headline card). Dark mode uses a near-black page with each card level a step lighter, or
+true black with **Pure black**. Text pairings are checked in the unit tests to meet 4.5:1
+contrast in every theme, and the faintest text is nudged until it does. Numbers use same-width
+digits so they don't jiggle as they change, cards grow and shrink smoothly, and the back gesture
+previews where it leads on Android 13 and up.
+
+## Racing extras
+
+On the **Racing** tab, on top of the performance meter and lap timer:
+
+- **Your own figures** (Live): add any speed range in km/h or mph (0-130, 50-80, or 90-0 for a
+  stop) or any distance in m, ft or miles. They're timed from each run's saved speed trace, so
+  they also appear on runs already saved, and a range can be timed on the move with **Time it**.
+- **Personal bests board** (Data): per car, the best of every figure and the best lap at every
+  track, each with a consistency score from the last 5 results (100 is identical every time).
+  When a run beats an earlier time in the same car, the live timer shows a **New personal best**
+  banner.
+- **Compare runs** (a run's page): pick a figure and up to two other runs that have it. The runs
+  are lined up from the figure's start and drawn as speed against time and against distance,
+  with each one's gap to the quickest at the finish, in seconds and metres.
+- **Export** (a run's or lap session's page): CSV (time, speed, g, distance) and GPX (time,
+  position, speed) through the system file picker. Positions are kept from this version on, in
+  small files beside the racing database, so older runs export to CSV only. These path files
+  are not part of the backup file yet.
+- **Haptics** (live timer): a light tick as the timer stages (stopped, then ready) and on each
+  lap, and a firm buzz when a launch is detected, on a best lap and on a new personal best.
+  They follow the phone's touch-feedback setting.
 
 ## Installing
 

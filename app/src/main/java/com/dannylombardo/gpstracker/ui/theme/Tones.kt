@@ -56,6 +56,36 @@ internal object Tones {
         return rgb(hue, lo, tone) ?: grey(tone)
     }
 
+    /** WCAG relative luminance of a colour, 0 (black) to 1 (white). */
+    fun luminance(argb: Int): Double =
+        0.2126 * linear((argb shr 16) and 0xFF) + 0.7152 * linear((argb shr 8) and 0xFF) + 0.0722 * linear(argb and 0xFF)
+
+    /** WCAG contrast ratio between two colours, 1 (the same) to 21 (black on white). */
+    fun contrast(a: Int, b: Int): Double {
+        val la = luminance(a)
+        val lb = luminance(b)
+        return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
+    }
+
+    /**
+     * [fg] as it is when it already reads on [bg] at [min] contrast (4.5 is the bar for
+     * text); otherwise the same hue moved darker or lighter, one tone at a time, until it does.
+     */
+    fun ensureContrast(fg: Int, bg: Int, min: Double = 4.5): Int {
+        if (contrast(fg, bg) >= min) return fg
+        val black = 0xFF000000.toInt()
+        val white = 0xFFFFFFFF.toInt()
+        val darker = contrast(black, bg) >= contrast(white, bg)
+        val c = lch(fg)
+        var tone = c.l
+        while (tone > 0.0 && tone < 100.0) {
+            tone += if (darker) -1.0 else 1.0
+            val candidate = argb(c.h, c.c, tone)
+            if (contrast(candidate, bg) >= min) return candidate
+        }
+        return if (darker) black else white
+    }
+
     private fun grey(tone: Double): Int = rgb(0.0, 0.0, tone) ?: 0xFF808080.toInt()
 
     /** The colour, or null when it falls outside what sRGB can show. */
