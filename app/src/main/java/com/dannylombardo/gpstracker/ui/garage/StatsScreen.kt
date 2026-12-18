@@ -68,6 +68,7 @@ internal fun StatsScreen(vm: GarageViewModel, listState: LazyListState, padding:
     val places by vm.places.collectAsStateWithLifecycle()
     val periods by vm.recapPeriods.collectAsStateWithLifecycle()
     val openRecords = { vm.open(GaragePage.Records) }
+    val (scoreTrend, safeStreak) = rememberDrivingInsights()
 
     LazyColumn(
         state = listState,
@@ -115,6 +116,7 @@ internal fun StatsScreen(vm: GarageViewModel, listState: LazyListState, padding:
             SectionTitle("Your driving", action = "Details", onAction = { vm.open(GaragePage.Score) })
         }
         item(key = "score") { ScorePreview(score, onClick = { vm.open(GaragePage.Score) }) }
+        drivingInsightItems(scoreTrend, safeStreak)
 
         summary?.takeIf { it.driveCount > 0 }?.let { f ->
             item(key = "facts-title") { SectionTitle("Fun facts") }

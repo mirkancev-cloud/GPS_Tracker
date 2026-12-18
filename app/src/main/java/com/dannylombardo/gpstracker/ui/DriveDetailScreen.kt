@@ -248,6 +248,7 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
                     } else {
                         Stats(trip, route?.profile, fuelCost)
                     }
+                    com.dannylombardo.gpstracker.ui.garage.DriveCo2Line(trip)
                     route?.profile?.takeIf { it.speeds.size >= 2 }?.let { profile ->
                         SpeedCard(
                             profile,

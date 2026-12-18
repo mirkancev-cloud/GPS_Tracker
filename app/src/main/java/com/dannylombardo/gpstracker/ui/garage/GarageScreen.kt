@@ -96,6 +96,7 @@ internal fun GarageScreen(
     val budget by vm.budget.collectAsStateWithLifecycle()
     val monthSpent by vm.monthSpent.collectAsStateWithLifecycle()
     val parked by vm.parked.collectAsStateWithLifecycle()
+    val insights = rememberGarageInsights(carId)
 
     LazyColumn(
         state = listState,
@@ -119,6 +120,8 @@ internal fun GarageScreen(
                 )
             }
         }
+
+        winterTireItem(insights)
 
         if (cars.size > 1) {
             item(key = "cars") { CarPicker(cars, carId, vm::pickCar) }
@@ -159,6 +162,7 @@ internal fun GarageScreen(
                 onClick = { vm.open(GaragePage.FuelPlanner) },
             )
         }
+        co2Item(insights)
         // Export & backup lives in Settings > Your data.
     }
 }
