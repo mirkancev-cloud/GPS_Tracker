@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -93,6 +95,22 @@ class InsightsViewModel(application: Application) : AndroidViewModel(application
     fun dismissWinterTires(reminder: WinterTires.Reminder) {
         WinterTirePrefs.setDismissedSeason(app, reminder.seasonKey)
         _winterDismissed.value = reminder.seasonKey
+    }
+
+    /** Saves the insurance-ready summary for [range] to [uri], then says how it went. */
+    fun exportInsuranceReport(range: com.dannylombardo.gpstracker.garage.PdfReport.Range, uri: android.net.Uri) {
+        viewModelScope.launch {
+            val message = try {
+                val summary = com.dannylombardo.gpstracker.garage.InsuranceReport.summarise(
+                    TripRepository.get(app).observeFinishedTrips().first(), insights.first(), range.from, range.until, zone,
+                )
+                com.dannylombardo.gpstracker.garage.InsuranceReportPdf.write(app, uri, range.title, summary)
+                "Summary saved"
+            } catch (e: Exception) {
+                e.message ?: "Something went wrong"
+            }
+            android.widget.Toast.makeText(app, message, android.widget.Toast.LENGTH_LONG).show()
+        }
     }
 
     fun setWinterEnabled(on: Boolean) {

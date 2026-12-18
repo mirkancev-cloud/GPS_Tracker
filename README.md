@@ -341,6 +341,25 @@ On the **Racing** tab, on top of the performance meter and lap timer:
   lap, and a firm buzz when a launch is detected, on a best lap and on a new personal best.
   They follow the phone's touch-feedback setting.
 
+## Tracks, cards and summaries
+
+- **Track library** (Racing → Track): ICAR Mirabel, Calabogie, Sanair, Circuit Mont-Tremblant and
+  Circuit Gilles-Villeneuve come with the app (`assets/tracks/quebec.json`). Starting lap timing
+  within 3 km of one picks it by itself; one of your own saved tracks nearby is picked first.
+  The bundled start/finish lines are approximate and unverified: check them on your first visit
+  and use **Set line** at the track to correct one. They have no sector splits yet; add them
+  on site with **Add split**.
+- **Verified run card** (a run's page): **Share card** makes a picture with the time, car, slope,
+  rollout, GPS accuracy, update rate and date. No map or location is on it.
+- **Car card** (Garage tab): plate, VIN, tire size, oil grade and capacity and wiper sizes in one
+  tap, offline, with **Share as text**. The extra details are kept on the phone and are not in
+  the backup file yet.
+- **On this day** (Garage tab): on days when you drove a year (or more) ago, a card shows that
+  day's longest drive and opens it. With less than a year of drives it uses a month ago.
+- **Insurance-ready summary** (Settings → Your data → Export & backup): a one-page PDF for the
+  chosen period with km driven, share of driving at night, hard brakes per 100 km and average
+  score. It has no routes, places or addresses.
+
 ## Installing
 
 **[Download the latest APK](https://github.com/dannylombardo/GPS_Tracker/releases/latest/download/gps-tracker.apk)**

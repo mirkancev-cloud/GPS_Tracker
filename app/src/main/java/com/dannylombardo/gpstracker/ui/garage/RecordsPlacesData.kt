@@ -509,6 +509,7 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit) {
                 )
             }
         }
+        item { InsuranceReportSection(ranges[pdfRange], stamp) }
         item {
             GroupedSection(
                 header = "Backup",
