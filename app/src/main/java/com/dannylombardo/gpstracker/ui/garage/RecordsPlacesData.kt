@@ -383,8 +383,10 @@ private fun AutoBackupSection(
 
 /** CSV and PDF exports, and backup and restore to a file. */
 @Composable
-internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit) {
+internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Long) -> Unit = {}) {
     val busy by vm.busy.collectAsStateWithLifecycle()
+    val completeness by vm.logbookCompleteness.collectAsStateWithLifecycle()
+    val routeSuggestion by vm.businessRouteSuggestion.collectAsStateWithLifecycle()
     var pdfRange by remember { mutableStateOf(0) }
     var confirmRestore by remember { mutableStateOf<android.net.Uri?>(null) }
     val today = LocalDate.now()
@@ -433,6 +435,20 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit) {
                     }
                 }
             }
+        }
+        routeSuggestion?.let { suggestion ->
+            item {
+                BusinessRouteCard(
+                    suggestion = suggestion,
+                    from = vm.placeNameAt(suggestion.route.startLat, suggestion.route.startLon, "the same start"),
+                    to = vm.placeNameAt(suggestion.route.endLat, suggestion.route.endLon, "the same destination"),
+                    onAccept = { vm.acceptBusinessRoute(suggestion) },
+                    onDecline = { vm.declineBusinessRoute(suggestion) },
+                )
+            }
+        }
+        completeness?.let { report ->
+            item { LogbookCompletenessSection(report, onOpenTrip = onOpenTrip, onOpenOdometer = { showOdometer = true }) }
         }
         item {
             GroupedSection(

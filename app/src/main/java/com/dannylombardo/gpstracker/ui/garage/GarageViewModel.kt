@@ -15,6 +15,9 @@ import com.dannylombardo.gpstracker.data.TripRepository
 import com.dannylombardo.gpstracker.garage.AutoBackup
 import com.dannylombardo.gpstracker.garage.AccountantPack
 import com.dannylombardo.gpstracker.garage.Backup
+import com.dannylombardo.gpstracker.garage.BusinessRoutes
+import com.dannylombardo.gpstracker.garage.BusinessRoutesStore
+import com.dannylombardo.gpstracker.garage.LogbookCompleteness
 import com.dannylombardo.gpstracker.garage.CarSpec
 import com.dannylombardo.gpstracker.garage.CsvExport
 import com.dannylombardo.gpstracker.garage.DriveAnalysis
@@ -81,6 +84,7 @@ sealed interface GaragePage {
     data object Costs : GaragePage
     data object Glovebox : GaragePage
     data object Privacy : GaragePage
+    data object MissedDrive : GaragePage
     data class Wrapped(val period: Recap.Period) : GaragePage
 }
 
@@ -596,6 +600,42 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
     fun autoBackupNow() = runFileJob("Backing up") { AutoBackup.runNow(app).message }
 
     fun turnOffAutoBackup() = AutoBackup.turnOff(app)
+
+    /** How complete this year's logbook is, for the check on the Data page. */
+    val logbookCompleteness: StateFlow<LogbookCompleteness.Report?> = combine(allTrips, cars, odometerReadings) { trips, cars, readings ->
+        LogbookCompleteness.check(LocalDate.now(zone).year, trips, cars, readings, zone)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val businessRouteAnswers = MutableStateFlow(0)
+
+    /** A regular business route to offer marking automatically (see [BusinessRoutes]), or null. */
+    val businessRouteSuggestion: StateFlow<BusinessRoutes.Suggestion?> = combine(allTrips, insightMap, businessRouteAnswers) { trips, insights, _ ->
+        val legs = trips.filter { it.deletedAt == null && it.endTime != null && it.countsAsMine }.mapNotNull { t ->
+            val i = insights[t.id] ?: return@mapNotNull null
+            BusinessRoutes.Leg(t.id, i.startLat ?: return@mapNotNull null, i.startLon ?: return@mapNotNull null, i.endLat ?: return@mapNotNull null, i.endLon ?: return@mapNotNull null, t.tripPurpose, t.purposeNote)
+        }
+        BusinessRoutes.suggestion(legs, BusinessRoutesStore.learned(app), BusinessRoutesStore.declined(app))
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** A saved place's name for a spot, or [fallback] when it isn't near one. */
+    fun placeNameAt(lat: Double, lon: Double, fallback: String): String =
+        places.value?.places.orEmpty()
+            .filter { it.kind != PlaceKind.OTHER || it.savedId != null }
+            .minByOrNull { DriveAnalysis.metersBetween(it.latitude, it.longitude, lat, lon) }
+            ?.takeIf { DriveAnalysis.metersBetween(it.latitude, it.longitude, lat, lon) <= Places.RADIUS_M }?.name ?: fallback
+
+    /** Learns the route and marks its earlier unmarked drives Business. */
+    fun acceptBusinessRoute(suggestion: BusinessRoutes.Suggestion) = viewModelScope.launch {
+        BusinessRoutesStore.learn(app, suggestion.route)
+        val repository = TripRepository.get(app)
+        suggestion.unmarkedTripIds.forEach { repository.setPurpose(it, com.dannylombardo.gpstracker.data.TripPurpose.BUSINESS, suggestion.route.note) }
+        businessRouteAnswers.value++
+    }
+
+    fun declineBusinessRoute(suggestion: BusinessRoutes.Suggestion) {
+        BusinessRoutesStore.decline(app, suggestion.route)
+        businessRouteAnswers.value++
+    }
 
     /** Wipes the app (see [PrivacyData.deleteEverything]); Android then closes it. */
     fun deleteEverything() = runFileJob("Deleting everything") {

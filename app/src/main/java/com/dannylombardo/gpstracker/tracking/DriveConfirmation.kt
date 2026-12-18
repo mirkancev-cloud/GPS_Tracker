@@ -14,6 +14,19 @@ import kotlin.math.max
  *
  * Every fix is kept, so once a drive is confirmed its route still starts where
  * the car actually set off, not where confirmation happened.
+ *
+ * Those two rules alone also pass a bike ride (20 to 25 km/h) and a jog with a couple of
+ * GPS speed spikes. So when only the motion sensors raised the alarm ([strict]), the
+ * movement must also look like a car, in one of these ways:
+ * - two fixes in a row at [carSpeed] or more (36 km/h, faster than people cycle for long),
+ * - three in a row at [briskSpeed] or more (29 km/h),
+ * - pulling away the way an engine does ([carAcceleration], which legs don't manage) while the
+ *   typical speed so far is above a walk, or
+ * - [longDisplacementMeters] covered at a car-like average, so a slow crawl in a traffic jam
+ *   is still recorded, just a little later.
+ * If the sensors say "on a bicycle" or "on foot" ([nonVehicleHint]), only clearly car-only
+ * speed ([hintedSpeed], 45 km/h) counts. A car's own Bluetooth connecting needs none of
+ * this: it is a car, so the two basic rules stand.
  */
 class DriveConfirmation(
     private val confirmSpeed: Float = 5.5f,
@@ -24,9 +37,22 @@ class DriveConfirmation(
     private val stillRadiusMeters: Double = 40.0,
     private val movingSpeed: Float = 2f,
     private val maxLeadInMillis: Long = 30_000,
+    private val strict: Boolean = false,
+    private val carSpeed: Float = 10f,
+    private val briskSpeed: Float = 8f,
+    private val hintedSpeed: Float = 12.5f,
+    private val carAcceleration: Double = 1.2,
+    private val longDisplacementMeters: Double = 1_500.0,
+    private val nonVehicleHint: () -> Boolean = { false },
 ) {
     private val fixes = mutableListOf<Fix>()
     private var fastInARow = 0
+    private var carFastInARow = 0
+    private var briskInARow = 0
+    private var hintedFastInARow = 0
+    private var pulledAwayLikeACar = false
+    private var vetoedByHint = false
+    private val speeds = mutableListOf<Float>()
 
     var isConfirmed: Boolean = false
         private set
@@ -45,15 +71,29 @@ class DriveConfirmation(
         } else {
             0
         }
-        if (fastInARow >= 2) isConfirmed = true
+        fun streak(count: Int, threshold: Float) =
+            if (speed != null && speed >= threshold && speed <= maxSpeedMetersPerSecond) count + 1 else 0
+        carFastInARow = streak(carFastInARow, carSpeed)
+        briskInARow = streak(briskInARow, briskSpeed)
+        hintedFastInARow = streak(hintedFastInARow, hintedSpeed)
+        if (speed != null && speed <= maxSpeedMetersPerSecond) speeds += speed
+        notePullAway(previous, fix)
 
         val start = fixes[startIndex()]
         val seconds = (fix.timeMillis - start.timeMillis) / 1000.0
         val away = TripDistanceTracker.distanceBetween(start, fix)
-        if (seconds > 0 && away >= minDisplacementMeters && away / seconds >= minAverageSpeed &&
-            away / seconds <= maxSpeedMetersPerSecond
-        ) {
-            isConfirmed = true
+        val carLikeAverage = seconds > 0 && away / seconds >= minAverageSpeed && away / seconds <= maxSpeedMetersPerSecond
+        val basic = fastInARow >= 2 || (away >= minDisplacementMeters && carLikeAverage)
+
+        isConfirmed = when {
+            !strict -> basic
+            nonVehicleHint() -> {
+                if (basic) vetoedByHint = true
+                hintedFastInARow >= 2
+            }
+            else -> carFastInARow >= 2 || briskInARow >= 3 ||
+                (basic && pulledAwayLikeACar && typicalSpeed() >= WALKING_PACE) ||
+                (away >= longDisplacementMeters && carLikeAverage)
         }
         return isConfirmed
     }
@@ -95,9 +135,41 @@ class DriveConfirmation(
         return route
     }
 
+    /** A speed gain only an engine gives, measured between fixes a few seconds apart so one noisy reading can't fake it. */
+    private fun notePullAway(previous: Fix?, fix: Fix) {
+        val before = previous?.speedMetersPerSecond ?: return
+        val after = fix.speedMetersPerSecond ?: return
+        val seconds = (fix.timeMillis - previous.timeMillis) / 1000.0
+        if (seconds < 2 || seconds > 10 || after > maxSpeedMetersPerSecond) return
+        if ((after - before) / seconds >= carAcceleration && after >= MIN_SPEED_AFTER_PULL_AWAY) pulledAwayLikeACar = true
+    }
+
+    /** The middle speed seen so far while moving: around 1.5 m/s on foot, 3 when running. */
+    private fun typicalSpeed(): Float {
+        val moving = speeds.filter { it >= 0.5f }.sorted()
+        return if (moving.isEmpty()) 0f else moving[moving.size / 2]
+    }
+
+    /** Why this possible drive hasn't been confirmed, in plain words, for the "missed drive" page. */
+    fun whyNotConfirmed(): NotConfirmed = when {
+        fixes.isEmpty() -> NotConfirmed.NO_GPS
+        vetoedByHint -> NotConfirmed.LOOKED_LIKE_CYCLING_OR_WALKING
+        speeds.none { it >= 2f } && TripDistanceTracker.distanceBetween(fixes.first(), fixes.last()) < stillRadiusMeters -> NotConfirmed.NEVER_MOVED
+        typicalSpeed() < WALKING_PACE -> NotConfirmed.WALKING_PACE
+        else -> NotConfirmed.NOT_CAR_LIKE
+    }
+
+    enum class NotConfirmed { NO_GPS, NEVER_MOVED, WALKING_PACE, LOOKED_LIKE_CYCLING_OR_WALKING, NOT_CAR_LIKE }
+
     private fun impliedSpeed(a: Fix, b: Fix): Double? {
         val seconds = (b.timeMillis - a.timeMillis) / 1000.0
         if (seconds <= 0 || seconds > 30) return null
         return TripDistanceTracker.distanceBetween(a, b) / seconds
+    }
+
+    private companion object {
+        /** Faster than anyone walks; a jog sits just under it. */
+        const val WALKING_PACE = 3f
+        const val MIN_SPEED_AFTER_PULL_AWAY = 4f
     }
 }

@@ -36,10 +36,19 @@ class ActivityTransitionReceiver : BroadcastReceiver() {
 
     /** A regular reading: starts a GPS check early when the sensors are fairly sure we're in a car. */
     private fun onReading(context: Context, intent: Intent) {
-        if (DriveState.isServiceRunning) return
         val result = ActivityRecognitionResult.extractResult(intent) ?: return
         val inVehicle = result.getActivityConfidence(DetectedActivity.IN_VEHICLE)
         val now = System.currentTimeMillis()
+        // Remembered so the GPS check can tell a bike ride or a walk from a drive.
+        ActivityHints.update(
+            ActivityHints.Reading(
+                timeMillis = now,
+                inVehicle = inVehicle,
+                onBicycle = result.getActivityConfidence(DetectedActivity.ON_BICYCLE),
+                onFoot = result.getActivityConfidence(DetectedActivity.ON_FOOT),
+            ),
+        )
+        if (DriveState.isServiceRunning) return
         if (DriveTrigger.shouldStartFromReading(inVehicle, now, TrackingPrefs.falseStartAt(context))) {
             DriveTrackingService.vehicleEntered(context, DriveTrigger.READING)
         }

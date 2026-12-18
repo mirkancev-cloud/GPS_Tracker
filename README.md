@@ -15,6 +15,18 @@ All data stays in an on-device database.
   (or **stopped**) and the average and top speed, with an **End drive** button. It's only redrawn
   when a number visibly changes, at most every 5 seconds, to spare the battery.
 - Trips under 500 m are dropped as false starts.
+- Walks, runs and bike rides aren't logged as drives. When only the motion sensors suggested a
+  drive, GPS must show car-like movement: 36 km/h held for two readings, 29 km/h for three,
+  pulling away the way an engine does, or 1.5 km covered at a car-like average (so a crawl in a
+  traffic jam still records, a little later). If the sensors say "bicycle" or "on foot", only 45 km/h
+  or more counts. A drive started by your car's Bluetooth skips these extra checks. A bus or a
+  ride in someone else's car still looks like a drive; answer **Someone else** when asked.
+- On winding roads the distance follows the bend instead of cutting straight across between GPS
+  readings. Straight roads and street corners are measured exactly as before.
+- **Settings → Tracking → Missed a drive?** explains in plain words what stopped the last drive
+  from being recorded (tracking off, a missing permission, battery restrictions, GPS never
+  confirming it and why) with a button for the fix, and lists the recent detection events. That
+  diary stays on the phone.
 
 ### Keeping tracking alive on Samsung, Xiaomi and similar phones
 
@@ -131,6 +143,16 @@ hours (say Monday to Friday, 7:00 to 18:00; overnight shifts work too) and drive
 them are marked Business by themselves, all others Personal. Drives you already marked, and drives
 someone else drove, are never changed, and any drive can still be changed on its page. Trips added
 by hand aren't pre-marked.
+
+**Regular business routes**: once the same trip (same start, same end, same direction) has been
+marked Business three times, the **Your data** page offers once to mark it Business by itself from
+then on, with the reason you usually type, and to mark the earlier unmarked drives on that route
+too. A learned route comes before the work-hours rule, and never changes a drive you marked.
+
+**Logbook check**: before you export, the **Your data** page shows what share of this year's
+drives have a purpose, how many business drives have no reason, and which cars used for business
+are missing a start-of-year or end-of-year odometer reading. Tap a row to jump to the first one
+to fix.
 
 ## Weekly overview
 

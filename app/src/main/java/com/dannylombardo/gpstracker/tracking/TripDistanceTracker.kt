@@ -20,6 +20,7 @@ data class Fix(
 /**
  * Turns a stream of GPS fixes into a trip distance, ignoring the noise that would
  * otherwise inflate it: inaccurate fixes, jitter while stopped, and impossible jumps.
+ * On bends it adds back what straight lines between fixes cut off (see [CurveCorrection]).
  * It also tracks when the car last moved, so a drive can be ended if Android never
  * reports that we left the vehicle, and the drive's top speed.
  */
@@ -56,6 +57,9 @@ class TripDistanceTracker(
     private var previousWasDriving = false
 
     private var lastCounted: Fix? = null
+
+    /** The counted fix before [lastCounted], so a bend in the road can be measured (see [CurveCorrection]). */
+    private var beforeLastCounted: Fix? = null
     private var anchor: Fix? = null
     private var previousSpeed: Double? = null
 
@@ -64,6 +68,7 @@ class TripDistanceTracker(
         this.distanceMeters = distanceMeters
         this.topSpeedMetersPerSecond = topSpeedMetersPerSecond
         lastCounted = lastFix
+        beforeLastCounted = null
         anchor = lastFix
         if (lastFix != null) {
             lastMovementMillis = max(lastMovementMillis, lastFix.timeMillis)
@@ -114,7 +119,9 @@ class TripDistanceTracker(
         }
 
         if (step < minStepMeters || isJitter(step)) return false
-        distanceMeters += step
+        // On a bend the straight line between fixes is shorter than the road.
+        distanceMeters += step * CurveCorrection.factor(beforeLastCounted, previous, fix)
+        beforeLastCounted = previous
         lastCounted = fix
         return true
     }
