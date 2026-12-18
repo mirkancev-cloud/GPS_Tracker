@@ -54,10 +54,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.garage.Maintenance
+import com.dannylombardo.gpstracker.garage.Parking
 import com.dannylombardo.gpstracker.garage.Recap
 import com.dannylombardo.gpstracker.ui.GlassCard
 import com.dannylombardo.gpstracker.ui.HeroCard
 import com.dannylombardo.gpstracker.ui.LargeTitle
+import com.dannylombardo.gpstracker.ui.ParkedCard
 import com.dannylombardo.gpstracker.ui.SectionTitle
 import com.dannylombardo.gpstracker.ui.formatConsumption
 import com.dannylombardo.gpstracker.ui.formatMoney
@@ -81,13 +83,19 @@ internal object GarageColors {
 
 /** The Garage tab: your car, its mileage, upkeep and running costs, and your data. Fun stats live on the Stats tab. */
 @Composable
-internal fun GarageScreen(vm: GarageViewModel, listState: LazyListState, padding: PaddingValues) {
+internal fun GarageScreen(
+    vm: GarageViewModel,
+    listState: LazyListState,
+    padding: PaddingValues,
+    onOpenTrip: (Long) -> Unit = {},
+) {
     val cars by vm.cars.collectAsStateWithLifecycle()
     val carId by vm.carId.collectAsStateWithLifecycle()
     val garage by vm.garage.collectAsStateWithLifecycle()
     val live by vm.live.collectAsStateWithLifecycle()
     val budget by vm.budget.collectAsStateWithLifecycle()
     val monthSpent by vm.monthSpent.collectAsStateWithLifecycle()
+    val parked by vm.parked.collectAsStateWithLifecycle()
 
     LazyColumn(
         state = listState,
@@ -120,6 +128,11 @@ internal fun GarageScreen(vm: GarageViewModel, listState: LazyListState, padding
             item(key = "car") {
                 CarCard(g, onEdit = { vm.open(GaragePage.Spec) })
             }
+        }
+
+        // Checked against the clock here too, since nothing may have changed for days.
+        parked?.takeIf { System.currentTimeMillis() - it.endedAt <= Parking.MAX_AGE_MILLIS }?.let { spot ->
+            item(key = "parked") { ParkedCard(spot, onOpenDrive = { onOpenTrip(spot.tripId) }) }
         }
 
         garage?.let { g ->

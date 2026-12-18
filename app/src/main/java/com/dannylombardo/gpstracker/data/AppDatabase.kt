@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Trip::class, RoutePoint::class, FuelUp::class, Car::class], version = 10, exportSchema = true)
+@Database(entities = [Trip::class, RoutePoint::class, FuelUp::class, Car::class], version = 11, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tripDao(): TripDao
 
@@ -111,6 +111,13 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Adds an optional receipt photo to fill-ups: the name of its file in the app's private storage. */
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE fuel_ups ADD COLUMN receiptFile TEXT")
+            }
+        }
+
         /** 8 Dec 2026, 18:47 UTC: when "Someone else" started meaning someone else in your car. */
         const val NOT_MY_CAR_CUTOFF = 1796755620000L
 
@@ -131,7 +138,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "gps_tracker.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
                     .addCallback(seedFirstCar)
                     .build().also { instance = it }
             }

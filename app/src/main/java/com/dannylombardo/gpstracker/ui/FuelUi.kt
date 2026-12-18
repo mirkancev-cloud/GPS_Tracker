@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.data.FuelEconomy
 import com.dannylombardo.gpstracker.data.FuelUp
+import com.dannylombardo.gpstracker.data.Receipts
 import com.dannylombardo.gpstracker.ui.theme.apple
 import com.dannylombardo.gpstracker.ui.theme.tabular
 import java.util.Calendar
@@ -79,6 +80,18 @@ internal fun FuelUpSheet(
 ) {
     // Keeps the last form on screen while it slides away.
     var shown by remember { mutableStateOf(draft) }
+    // A receipt photo added since the sheet opened and not saved yet. Closing without
+    // saving, or picking another photo, throws its file away.
+    val context = LocalContext.current
+    var unsavedReceipt by remember { mutableStateOf<String?>(null) }
+    fun discardUnsaved() {
+        Receipts.delete(context, unsavedReceipt)
+        unsavedReceipt = null
+    }
+    val dismiss = {
+        discardUnsaved()
+        onDismiss()
+    }
     if (draft != null) shown = draft
     val visible = draft != null
     val scrim by animateFloatAsState(if (visible) 0.4f else 0f, tween(300), label = "scrim")
@@ -88,7 +101,7 @@ internal fun FuelUpSheet(
             Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = scrim))
-                .pointerInput(Unit) { detectTapGestures { onDismiss() } },
+                .pointerInput(Unit) { detectTapGestures { dismiss() } },
         )
     }
     AnimatedVisibility(
@@ -98,9 +111,27 @@ internal fun FuelUpSheet(
         modifier = Modifier.fillMaxSize(),
     ) {
         val current = shown ?: return@AnimatedVisibility
-        BackHandler(enabled = visible, onBack = onDismiss)
+        BackHandler(enabled = visible, onBack = dismiss)
         Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 12.dp), contentAlignment = Alignment.BottomCenter) {
-            FuelUpForm(current, stats, cars, onSave, onDelete, onDismiss)
+            FuelUpForm(
+                current,
+                stats,
+                cars,
+                onSave = {
+                    unsavedReceipt = null
+                    onSave(it)
+                },
+                onDelete = {
+                    discardUnsaved()
+                    onDelete()
+                },
+                onDismiss = dismiss,
+                onReceiptAdded = {
+                    discardUnsaved()
+                    unsavedReceipt = it
+                },
+                onReceiptRemoved = { if (it == unsavedReceipt) discardUnsaved() },
+            )
         }
     }
 }
@@ -113,6 +144,8 @@ private fun FuelUpForm(
     onSave: (FuelUp) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
+    onReceiptAdded: (String) -> Unit,
+    onReceiptRemoved: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val isNew = draft.id == 0L
@@ -122,6 +155,7 @@ private fun FuelUpForm(
     var fullTank by remember(draft) { mutableStateOf(draft.isFullTank) }
     var time by remember(draft) { mutableLongStateOf(draft.time) }
     var carId by remember(draft) { mutableStateOf(draft.carId) }
+    var receipt by remember(draft) { mutableStateOf(draft.receiptFile) }
 
     val litres = parseNumber(litresText)?.takeIf { it > 0 }
     val price = parseNumber(priceText)?.takeIf { it > 0 }
@@ -137,6 +171,7 @@ private fun FuelUpForm(
                     isFullTank = fullTank,
                     stationName = station.trim().ifEmpty { null },
                     carId = carId,
+                    receiptFile = receipt,
                 ),
             )
         }
@@ -223,6 +258,18 @@ private fun FuelUpForm(
                     showChevron = true,
                 )
             }
+
+            ReceiptSection(
+                receipt = receipt,
+                onAdded = {
+                    onReceiptAdded(it)
+                    receipt = it
+                },
+                onRemove = {
+                    receipt?.let(onReceiptRemoved)
+                    receipt = null
+                },
+            )
 
             if (!isNew) {
                 GroupedSection {

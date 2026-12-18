@@ -73,6 +73,11 @@ through earlier weeks: kilometres driven, a bar for each day, number of drives, 
 wheel, average and top speed, money spent on fuel and litres bought. Below it are that week's
 drives, grouped by day, each with a small outline of its route.
 
+Every Monday morning (8:00, local time) a notification sums up the week before, like
+**Last week: 312 km, 9 drives, $58 on fuel**. Only your own drives count, fuel is left out for a
+week without fill-ups, and nothing is sent for a week without drives. Tap it to open the app.
+Turn it off in **Settings → Notifications → Weekly summary**.
+
 ## Fill-ups and real L/100km
 
 When a drive ends, the app looks at where the car sat still (the end of the drive, plus any
@@ -88,6 +93,15 @@ tank. Drives marked as someone else's are left out of that distance. The first f
 starts the count, so the number appears after your second full fill-up. The **Fuel** tab shows
 the overall average and every fill-up by month, and each fill-up shows the L/100km of the stretch
 it closed. Tap a fill-up to edit or delete it.
+
+Each fill-up can keep a photo of its receipt: in the fill-up form, **Choose photo** picks one
+from the gallery (Android's photo picker, no storage permission needed) and **Take photo** opens
+the camera. The photo is shrunk to 1600 pixels on its long side and saved in the app's private
+storage. The form shows a thumbnail; tap it to see the receipt full screen and pinch to zoom.
+**Remove receipt** deletes the photo, and so does deleting the fill-up for good (a fill-up in
+Recently deleted keeps its photo until then). **Receipt photos are not in the backup file**: the
+backup copies the app's tables, not images, so a restored fill-up shows that its photo isn't on
+the phone.
 
 ## Cars
 
@@ -107,6 +121,22 @@ all-time kilometres, drives, L/100km and fuel spend, plus all cars together.
   last car can't be deleted.
 
 The app follows the phone's light or dark mode.
+
+## Where did I park?
+
+The **Garage** tab shows a **Parked here** card with where your car's latest drive ended, on the
+same map as a drive's page, when the drive ended, and a **Directions** button that opens Google
+Maps (or the browser) with directions back to it. Tap the map to open that drive. The card is
+hidden while a drive is being recorded and once the last drive ended more than 3 days ago. Trips
+added by hand and drives marked **Not my car** don't move the spot.
+
+## Report a problem
+
+If the app crashes, it saves a short report on the phone: the error, the app version, the
+Android version and the phone model (no drives or places). The newest five are kept.
+**Settings → Report a problem** shows when the last crash happened, **Send report** hands it
+to the share sheet so you choose where it goes (email, a chat), and **Clear** deletes the
+reports. Nothing is sent anywhere on its own.
 
 ## Installing
 

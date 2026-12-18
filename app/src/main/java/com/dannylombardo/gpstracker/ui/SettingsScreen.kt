@@ -18,6 +18,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Share
+import android.content.Intent
+import com.dannylombardo.gpstracker.CrashLog
+import com.dannylombardo.gpstracker.garage.WeeklyDigestAlarm
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Garage
 import androidx.compose.material.icons.rounded.Info
@@ -210,6 +216,31 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 )
             }
 
+            var weeklySummary by remember(context) { mutableStateOf(WeeklyDigestAlarm.isEnabled(context)) }
+            GroupedSection(
+                header = "Notifications",
+                footer = "Monday morning: last week's kilometres, drives and fuel spend. Skipped for a week without drives.",
+            ) {
+                GroupedRow(
+                    "Weekly summary",
+                    icon = Icons.Rounded.CalendarMonth,
+                    iconColor = MaterialTheme.apple.indigo,
+                    onClick = {
+                        weeklySummary = !weeklySummary
+                        WeeklyDigestAlarm.setEnabled(context, weeklySummary)
+                    },
+                    trailing = {
+                        AppSwitch(
+                            checked = weeklySummary,
+                            onCheckedChange = {
+                                weeklySummary = it
+                                WeeklyDigestAlarm.setEnabled(context, it)
+                            },
+                        )
+                    },
+                )
+            }
+
             GroupedSection(
                 header = "Your data",
                 footer = "Deleted drives and fill-ups wait in Recently deleted for ${DriveBin.KEEP_DAYS} days.",
@@ -243,6 +274,8 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 )
             }
 
+            ReportProblemSection()
+
             GroupedSection(header = "About") {
                 GroupedRow(
                     "Privacy",
@@ -258,6 +291,72 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     value = version ?: "–",
                 )
             }
+        }
+    }
+}
+
+/**
+ * Settings > Report a problem: when the app has crashed, the time of the latest crash, a
+ * button that hands its report to the share sheet (email, chat, wherever you choose) and
+ * one that clears the reports. Nothing is ever sent without you picking where it goes.
+ */
+@Composable
+private fun ReportProblemSection() {
+    val context = LocalContext.current
+    var latest by remember(context) { mutableStateOf(CrashLog.latest(context)) }
+    val count = remember(latest) { CrashLog.count(context) }
+    GroupedSection(
+        header = "Report a problem",
+        footer = if (latest == null) {
+            "If the app ever crashes, a report is saved here on your phone for you to send."
+        } else {
+            "The report has the error, the app version, the Android version and the phone model. No drives or places."
+        },
+    ) {
+        val entry = latest
+        if (entry == null) {
+            GroupedRow(
+                "No crashes recorded",
+                icon = Icons.Rounded.BugReport,
+                iconColor = MaterialTheme.apple.green,
+            )
+            return@GroupedSection
+        }
+        GroupedRow(
+            "Last crash",
+            icon = Icons.Rounded.BugReport,
+            iconColor = MaterialTheme.apple.red,
+            subtitle = if (count > 1) "$count reports saved" else null,
+            value = "${formatShortDate(localDateOf(entry.time))}, ${formatTime(entry.time)}",
+        )
+        Row(
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PrimaryButton(
+                "Send report",
+                icon = Icons.Rounded.Share,
+                onClick = {
+                    val text = runCatching { entry.file.readText() }.getOrNull()
+                    if (text == null) {
+                        latest = CrashLog.latest(context)
+                        return@PrimaryButton
+                    }
+                    val send = Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_SUBJECT, "Driven crash report")
+                        // Share sheets cap how much text they carry; a stack trace is far below this.
+                        .putExtra(Intent.EXTRA_TEXT, text.take(100_000))
+                    context.startActivity(Intent.createChooser(send, "Send crash report"))
+                },
+            )
+            TintedButton(
+                "Clear",
+                onClick = {
+                    CrashLog.clear(context)
+                    latest = null
+                },
+            )
         }
     }
 }

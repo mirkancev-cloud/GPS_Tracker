@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only folder shared with other apps: the camera writes a receipt photo here,
+     then the app shrinks it into its private receipts folder and empties this one. -->
+<paths>
+    <cache-path name="camera" path="camera/" />
+</paths>

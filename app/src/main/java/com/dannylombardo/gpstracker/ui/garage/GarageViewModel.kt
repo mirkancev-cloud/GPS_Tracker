@@ -26,6 +26,7 @@ import com.dannylombardo.gpstracker.garage.GarageWidget
 import com.dannylombardo.gpstracker.garage.Maintenance
 import com.dannylombardo.gpstracker.garage.MaintenanceItem
 import com.dannylombardo.gpstracker.garage.MaintenanceLog
+import com.dannylombardo.gpstracker.garage.Parking
 import com.dannylombardo.gpstracker.garage.PdfReport
 import com.dannylombardo.gpstracker.garage.PlaceKind
 import com.dannylombardo.gpstracker.garage.Places
@@ -47,6 +48,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -152,6 +154,28 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
             maintenanceSpent = logs.filter { it.carId == car.id }.sumOf { it.cost ?: 0.0 },
             mileage = com.dannylombardo.gpstracker.garage.Mileage.of(carTrips, zone, LocalDate.now(zone)),
         )
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /**
+     * Where the Garage's car was left: the end of its latest recorded drive, from the drive's
+     * analysis or, until that's done, its last GPS point. Null while driving or once it's old.
+     */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val parked: StateFlow<Parking.Spot?> = combine(
+        allTrips,
+        carId,
+        insightMap,
+        live.map { it != null }.distinctUntilChanged(),
+    ) { trips, id, insights, recording ->
+        Parking.lastDrive(trips, id, System.currentTimeMillis(), recording)?.let { it to insights[it.id] }
+    }.mapLatest { found ->
+        val (trip, insight) = found ?: return@mapLatest null
+        val end = trip.endTime ?: return@mapLatest null
+        if (insight?.endLat != null && insight.endLon != null) {
+            Parking.Spot(trip.id, insight.endLat, insight.endLon, end)
+        } else {
+            TripRepository.get(app).lastPoint(trip.id)?.let { Parking.Spot(trip.id, it.latitude, it.longitude, end) }
+        }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val _budgetAmount = MutableStateFlow(GaragePrefs.monthlyBudget(application))

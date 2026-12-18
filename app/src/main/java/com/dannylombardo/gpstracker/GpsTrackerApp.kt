@@ -3,12 +3,15 @@ package com.dannylombardo.gpstracker
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import com.dannylombardo.gpstracker.garage.WeeklyDigestAlarm
 import com.dannylombardo.gpstracker.tracking.IdleTailFix
 
 class GpsTrackerApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // First, so a crash anywhere after this leaves a report in Settings > Report a problem.
+        CrashLog.install(this)
         val tracking = NotificationChannel(
             CHANNEL_TRACKING,
             getString(R.string.channel_tracking_name),
@@ -28,6 +31,8 @@ class GpsTrackerApp : Application() {
             .createNotificationChannels(listOf(tracking, driverCheck, fuel))
         // Older drives still include the idle time after the car stopped; cut it off once.
         IdleTailFix.runOnce(this)
+        // Monday's weekly summary; set again on every start in case it was lost.
+        WeeklyDigestAlarm.schedule(this)
     }
 
     companion object {

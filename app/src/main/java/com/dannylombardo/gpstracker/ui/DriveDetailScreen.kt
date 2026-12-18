@@ -480,7 +480,7 @@ private fun SpeedLegend(modifier: Modifier = Modifier) {
 
 /** OpenStreetMap's licence asks for this credit wherever its map is shown. */
 @Composable
-private fun MapAttribution(modifier: Modifier = Modifier) {
+internal fun MapAttribution(modifier: Modifier = Modifier) {
     Text(
         MAP_ATTRIBUTION,
         style = MaterialTheme.typography.labelSmall,
