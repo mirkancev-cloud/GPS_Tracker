@@ -18,6 +18,11 @@ import com.dannylombardo.gpstracker.garage.Backup
 import com.dannylombardo.gpstracker.garage.BusinessRoutes
 import com.dannylombardo.gpstracker.garage.BusinessRoutesStore
 import com.dannylombardo.gpstracker.garage.LogbookCompleteness
+import com.dannylombardo.gpstracker.garage.RoadTrip
+import com.dannylombardo.gpstracker.garage.RoadTripStore
+import com.dannylombardo.gpstracker.garage.RoadTrips
+import com.dannylombardo.gpstracker.garage.RouteLegs
+import com.dannylombardo.gpstracker.garage.RouteRecords
 import com.dannylombardo.gpstracker.garage.CarSpec
 import com.dannylombardo.gpstracker.garage.CsvExport
 import com.dannylombardo.gpstracker.garage.DriveAnalysis
@@ -85,6 +90,9 @@ sealed interface GaragePage {
     data object Glovebox : GaragePage
     data object Privacy : GaragePage
     data object MissedDrive : GaragePage
+    data object Routes : GaragePage
+    data object RoadTrips : GaragePage
+    data class RoadTripDetail(val id: Long) : GaragePage
     data class Wrapped(val period: Recap.Period) : GaragePage
 }
 
@@ -600,6 +608,28 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
     fun autoBackupNow() = runFileJob("Backing up") { AutoBackup.runNow(app).message }
 
     fun turnOffAutoBackup() = AutoBackup.turnOff(app)
+
+    /** Routes driven three times or more, most driven first (see [RouteRecords]). */
+    val routes: StateFlow<List<RouteRecords.Route>> = combine(allTrips, insightMap) { trips, insights ->
+        RouteRecords.routes(RouteLegs.from(trips, insights))
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val _roadTrips = MutableStateFlow(RoadTripStore.all(application))
+
+    /** Named road trips, newest first. */
+    val roadTrips: StateFlow<List<RoadTrip>> = _roadTrips.asStateFlow()
+
+    fun addRoadTrip(name: String, from: LocalDate, to: LocalDate) {
+        val roadTrip = RoadTrips.create(System.currentTimeMillis(), name, from, to) ?: return
+        RoadTripStore.add(app, roadTrip)
+        _roadTrips.value = RoadTripStore.all(app)
+        _page.value = GaragePage.RoadTripDetail(roadTrip.id)
+    }
+
+    fun deleteRoadTrip(id: Long) {
+        RoadTripStore.delete(app, id)
+        _roadTrips.value = RoadTripStore.all(app)
+    }
 
     /** How complete this year's logbook is, for the check on the Data page. */
     val logbookCompleteness: StateFlow<LogbookCompleteness.Report?> = combine(allTrips, cars, odometerReadings) { trips, cars, readings ->

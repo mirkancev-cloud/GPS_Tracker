@@ -154,6 +154,24 @@ drives have a purpose, how many business drives have no reason, and which cars u
 are missing a start-of-year or end-of-year odometer reading. Tap a row to jump to the first one
 to fix.
 
+## Regular routes, road trips and phone use
+
+- **Your routes** (Garage → Routes and trips): every route you've driven three times or more
+  (same start, same end, same direction) with its usual and shortest door-to-door time. A drive on
+  such a route shows **This drive / Usual / Shortest** on its page. Only time is compared, never
+  speed, and the wording is neutral: traffic and lights make the difference.
+- **Time to leave** (on the Your routes page, off by default): when you leave on the same route at
+  about the same time of day, a notification comes 10 minutes before that time on the days you
+  usually go, with how long the drive usually takes. At most one a day, none if you're already driving.
+- **Road trips** (Garage → Routes and trips): tap **New**, name it and pick the first and last
+  day. Every drive in those days is shown on one map with the total distance, driving time, stops
+  and fuel cost. **Share a summary** makes a picture (each drive's ends cut off) and a line of text.
+  A road trip is only a name and two dates; deleting it leaves its drives alone.
+- **Phone use**: during a recorded drive the app counts how often the screen was turned on or
+  unlocked while the car was moving (not at a standstill). It needs no permission and sees nothing
+  of what's on the screen. The count is on the drive's page; a switch there lets it take up to 10
+  points off the score shown with it. Off by default, and the stored score is never changed.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back
@@ -250,6 +268,10 @@ If a car's last two full-tank readings are both at least 10% worse than that car
 the same time of year (the same months in earlier data, or its overall middle value when there
 isn't a year of history yet), its Garage page shows a card with cheap things to check first: tire
 pressure, air filter, spark plugs, oxygen sensor. **Dismiss** hides it until a later tank is still bad.
+
+Once a car has at least two full-tank readings in winter (December to March) and two in summer
+(June to September), the **Fuel plan** page shows its **winter fuel penalty**: both real L/100km
+figures, the extra litres and dollars in a typical winter month, and why cold weather does it.
 
 ## Ratings
 

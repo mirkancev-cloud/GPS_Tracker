@@ -186,6 +186,13 @@ internal fun GarageScreen(
             )
         }
         co2Item(insights)
+        item(key = "routes-and-trips") {
+            com.dannylombardo.gpstracker.ui.GroupedSection(header = "Routes and trips") {
+                com.dannylombardo.gpstracker.ui.GroupedRow("Your routes", subtitle = "Usual and shortest times on routes you repeat", showChevron = true, onClick = { vm.open(GaragePage.Routes) })
+                com.dannylombardo.gpstracker.ui.RowDivider(16.dp)
+                com.dannylombardo.gpstracker.ui.GroupedRow("Road trips", subtitle = "Several days of driving as one trip", showChevron = true, onClick = { vm.open(GaragePage.RoadTrips) })
+            }
+        }
         item(key = "owning-title") { SectionTitle("Owning it") }
         item(key = "owning") { OwningRows(vm) }
         // Export & backup lives in Settings > Your data.
