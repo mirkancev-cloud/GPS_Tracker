@@ -36,6 +36,10 @@ Tap any drive to open its page:
 - **Who was driving?**, with **Me** and **Someone else**.
 - Any fill-up logged at a gas station stop on that drive.
 - A delete button, for a drive that should not be there at all (a bus ride, say).
+- A share button that makes a picture of the drive for sending or posting: the route line on a
+  dark card (no map, no street or place names), the distance, the time, the drive score and the
+  date. To keep home and work private, about 300 m is cut off both ends of the route before it's
+  drawn, and drives too short for that show no route at all.
 
 ## Trips added by hand
 
