@@ -62,6 +62,7 @@ object PrivacyFacts {
     val leavesThePhone: List<String> = listOf(
         "The coordinates of a drive's stops go to OpenStreetMap's Overpass servers to spot gas stations (off in Settings → Fuel).",
         "Map tiles are loaded for the area a route covers, and place searches and planned routes for trips you add by hand go to OpenStreetMap services.",
+        "Only if you turn on the speed-limit check: a thinned copy of each drive's route coordinates goes to the same Overpass servers.",
         "Backups go only to the file or folder you choose.",
     )
 }

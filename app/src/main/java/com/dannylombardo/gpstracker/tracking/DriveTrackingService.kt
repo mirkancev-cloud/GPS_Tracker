@@ -296,6 +296,7 @@ class DriveTrackingService : LifecycleService() {
         tripStartTime = repository.trip(id)?.startTime ?: startTime
         recentSpeeds = emptyList()
         DriveState.setActiveTrip(id)
+        Automation.announce(this, AutomationCommands.DRIVE_STARTED)
         publishLive(null, null)
     }
 
@@ -451,6 +452,8 @@ class DriveTrackingService : LifecycleService() {
             phoneUse?.stop(this, if (kept) id else null)
             phoneUse = null
             if (kept) DriverCheck.ask(this, id, distance)
+            // For Tasker and the like; carries no drive data.
+            if (kept) Automation.announce(this, AutomationCommands.DRIVE_ENDED)
             // The very first recorded drive gets its own "it worked" notification.
             if (kept) runCatching { FirstDrive.celebrateIfFirst(this, id) }
             // Optional "check the back seat" nudge (off unless turned on in Settings).
@@ -462,6 +465,8 @@ class DriveTrackingService : LifecycleService() {
             DriveState.setLive(null)
             // Even a drive too short to keep may have been a hop to the gas station.
             checkForGasStation(if (kept) id else null, route)
+            // Optional (off by default): posted limits along the route, for the drive's page.
+            if (kept) runCatching { SpeedLimitChecks.check(this, id) }.onFailure { Log.w(TAG, "Speed-limit check failed", it) }
             if (kept) {
                 // Score the drive, update the widget, and check for maintenance, fuel and budget nudges.
                 val carId = writeLock.withLock { repository.trip(id)?.carId }

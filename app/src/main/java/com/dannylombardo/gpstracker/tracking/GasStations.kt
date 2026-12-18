@@ -1,11 +1,6 @@
 package com.dannylombardo.gpstracker.tracking
 
-import android.util.Log
 import com.dannylombardo.gpstracker.tracking.TripDistanceTracker.Companion.distanceBetween
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
 import java.util.Locale
 
 data class GasStation(val name: String?, val latitude: Double, val longitude: Double)
@@ -21,13 +16,9 @@ data class StationVisit(val stop: Stop, val station: GasStation)
  * giving up. If both fail the stops wait in [StationChecks]' queue for a later try.
  */
 object GasStations {
-    private const val TAG = "GasStations"
 
-    /** The main Overpass server first, then a public mirror with the same data. */
-    internal val endpoints = listOf(
-        "https://overpass-api.de/api/interpreter",
-        "https://overpass.kumi.systems/api/interpreter",
-    )
+    /** The servers tried, in order (see [Overpass]). */
+    internal val endpoints get() = Overpass.endpoints
 
     /** How far from a station's mapped point the car can be parked and still count as being there. */
     const val MATCH_RADIUS_METERS = 80.0
@@ -38,42 +29,7 @@ object GasStations {
      */
     fun fetchNear(stops: List<Stop>): List<GasStation>? {
         if (stops.isEmpty()) return emptyList()
-        val query = query(stops)
-        for (endpoint in endpoints) {
-            fetchFrom(endpoint, query)?.let { return it }
-        }
-        return null
-    }
-
-    // Short timeouts so both servers together stay under a minute: Overpass itself gives up
-    // after 15 seconds ([timeout:15] in the query), so a healthy server answers well within them.
-    private fun fetchFrom(endpoint: String, query: String): List<GasStation>? {
-        val connection = try {
-            URL(endpoint).openConnection() as HttpURLConnection
-        } catch (e: IOException) {
-            Log.w(TAG, "Couldn't reach $endpoint", e)
-            return null
-        }
-        return try {
-            connection.requestMethod = "POST"
-            connection.connectTimeout = 8_000
-            connection.readTimeout = 17_000
-            connection.doOutput = true
-            connection.setRequestProperty("User-Agent", "GPS-Tracker-Android/1.0 (personal drive log)")
-            connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-            val body = "data=" + URLEncoder.encode(query, "UTF-8")
-            connection.outputStream.use { it.write(body.toByteArray()) }
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                Log.w(TAG, "$endpoint answered ${connection.responseCode}")
-                return null
-            }
-            parseCsv(connection.inputStream.bufferedReader().use { it.readText() })
-        } catch (e: IOException) {
-            Log.w(TAG, "Gas station lookup at $endpoint failed", e)
-            null
-        } finally {
-            connection.disconnect()
-        }
+        return Overpass.post(query(stops))?.let(::parseCsv)
     }
 
     /**
