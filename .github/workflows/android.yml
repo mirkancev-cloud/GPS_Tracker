@@ -36,15 +36,34 @@ jobs:
           name: room-schema
           path: app/schemas/
 
+      # The release key lives only in the repo's secrets (Settings > Secrets and variables >
+      # Actions): DRIVEN_KEYSTORE_BASE64 (the .jks file, base64-encoded), DRIVEN_KEYSTORE_PASSWORD,
+      # DRIVEN_KEY_ALIAS and DRIVEN_KEY_PASSWORD. Without them, nothing is published.
+      - name: Release APK signed with the private key
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          DRIVEN_KEYSTORE_BASE64: ${{ secrets.DRIVEN_KEYSTORE_BASE64 }}
+          DRIVEN_KEYSTORE_PASSWORD: ${{ secrets.DRIVEN_KEYSTORE_PASSWORD }}
+          DRIVEN_KEY_ALIAS: ${{ secrets.DRIVEN_KEY_ALIAS }}
+          DRIVEN_KEY_PASSWORD: ${{ secrets.DRIVEN_KEY_PASSWORD }}
+        run: |
+          if [ -z "$DRIVEN_KEYSTORE_BASE64" ]; then
+            echo "::warning::No release key in the repo secrets; skipping the release APK."
+            exit 0
+          fi
+          echo "$DRIVEN_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          DRIVEN_KEYSTORE_FILE="$RUNNER_TEMP/release.jks" ./gradlew --no-daemon assembleRelease
+          rm -f "$RUNNER_TEMP/release.jks"
+
       # Each main build replaces the "latest" release, so this link always serves the newest APK
       # as a plain file that downloads without a GitHub sign-in:
       # https://github.com/dannylombardo/GPS_Tracker/releases/latest/download/gps-tracker.apk
       - name: Publish APK to latest release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && hashFiles('app/build/outputs/apk/release/app-release.apk') != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk gps-tracker.apk
+          cp app/build/outputs/apk/release/app-release.apk gps-tracker.apk
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest gps-tracker.apk \
             --title "Driven (latest build)" \

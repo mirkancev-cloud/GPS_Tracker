@@ -307,7 +307,8 @@ private fun BluetoothStep(permissions: PermissionState, onChanged: () -> Unit, c
     StepHeader(
         Icons.Rounded.Bluetooth,
         "Connect to your car",
-        "Optional: if your car has Bluetooth, drives can start the moment your phone connects to it.",
+        "Recommended: if your car has Bluetooth, drives start the moment your phone connects to it. " +
+            "Without it, the motion sensors can take a minute or two to notice a drive, so its start can be missed.",
     )
     if (permissions.bluetooth) {
         LaunchedEffect(Unit) { onChanged() }

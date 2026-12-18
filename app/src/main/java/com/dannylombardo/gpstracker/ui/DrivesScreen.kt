@@ -110,6 +110,8 @@ internal fun DrivesScreen(viewModel: MainViewModel, listState: LazyListState, pa
     val weekByCar by viewModel.weekByCar.collectAsStateWithLifecycle()
     val trips by viewModel.trips.collectAsStateWithLifecycle()
     val everyone by viewModel.everyoneWeek.collectAsStateWithLifecycle()
+    val carBluetooth by viewModel.carBluetooth.collectAsStateWithLifecycle()
+    val bluetoothTipDismissed by viewModel.bluetoothTipDismissed.collectAsStateWithLifecycle()
     // Car names only earn their space when several cars share one list.
     val showCarNames = cars.size > 1 && viewedCarId == null
     val carNames = cars.associate { it.id to it.name }
@@ -129,6 +131,10 @@ internal fun DrivesScreen(viewModel: MainViewModel, listState: LazyListState, pa
         item { ScreenHeader("Drives", formatDayAndDate(System.currentTimeMillis())) }
         if (!permissions.canAutoTrack) {
             item { SetupCard(permissions, onChanged = viewModel::refresh) }
+        } else if (!permissions.bluetooth && carBluetooth && !bluetoothTipDismissed && activeTrip == null) {
+            // Motion sensors can take a minute or two to notice a drive, so its start is lost.
+            // Car Bluetooth starts the check the moment the phone connects, so offer it once.
+            item { BluetoothTipCard(onChanged = viewModel::refresh, onDismiss = viewModel::dismissBluetoothTip) }
         }
         item {
             val trip = activeTrip
@@ -659,6 +665,33 @@ private fun TrackingCard(
                 enabled = canAutoTrack,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+    }
+}
+
+@Composable
+private fun BluetoothTipCard(onChanged: () -> Unit, onDismiss: () -> Unit) {
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        onChanged()
+    }
+    GlassCard(contentPadding = PaddingValues(20.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text("Catch the start of every drive", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "The phone's motion sensors can take a minute or two to notice you're driving, so the " +
+                    "first part of a drive can be missed. Allow Nearby devices and drives start the " +
+                    "moment your phone connects to your car's Bluetooth.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PrimaryButton(
+                    "Allow",
+                    onClick = { request.launch(Permissions.bluetoothPermissions) },
+                    modifier = Modifier.weight(1f),
+                )
+                TintedButton("Not now", onClick = onDismiss, modifier = Modifier.weight(1f))
+            }
         }
     }
 }

@@ -16,26 +16,46 @@ android {
         targetSdk = 35
         versionCode = 9
         versionName = "0.9.0"
-        // The map library ships native code; phones are ARM, x86_64 is for the emulator.
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
+    // The release key is never stored in the repo. CI passes it in through GitHub secrets
+    // (see .github/workflows/android.yml); on a computer, set the same four values in
+    // ~/.gradle/gradle.properties or as environment variables. Without them, release builds
+    // are signed with the standard local debug key, which is fine for testing on your own devices.
+    val releaseKeystore = providers.gradleProperty("DRIVEN_KEYSTORE_FILE")
+        .orElse(providers.environmentVariable("DRIVEN_KEYSTORE_FILE")).orNull
+    fun secret(name: String) = providers.gradleProperty(name).orElse(providers.environmentVariable(name)).orNull
+
     signingConfigs {
-        // A fixed debug key checked into the repo, so every APK built by CI can be
-        // installed over the previous one without wiping the trip database.
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = secret("DRIVEN_KEYSTORE_PASSWORD")
+                keyAlias = secret("DRIVEN_KEY_ALIAS")
+                keyPassword = secret("DRIVEN_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        debug {
+            // The map library ships native code; phones are ARM, x86_64 is for the emulator.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         }
+        release {
+            // Strips unused code and resources: the shipped APK drops from ~100 MB to ~20 MB.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Phones only: the emulator's x86_64 copy of the map library is left out.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+
+    packaging {
+        // Store the map library compressed, so the download is about half the size.
+        jniLibs { useLegacyPackaging = true }
     }
 
     compileOptions {

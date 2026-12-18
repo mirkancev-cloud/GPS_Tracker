@@ -12,6 +12,7 @@ object TrackingPrefs {
     private const val KEY_VIEWED_CAR = "viewed_car"
     private const val KEY_FALSE_START_AT = "false_start_at"
     private const val KEY_CAR_BLUETOOTH = "car_bluetooth"
+    private const val KEY_BLUETOOTH_TIP_DISMISSED = "bluetooth_tip_dismissed"
 
     fun isAutoTrackEnabled(context: Context): Boolean =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY_AUTO_TRACK, false)
@@ -34,6 +35,14 @@ object TrackingPrefs {
 
     fun setCarBluetoothEnabled(context: Context, enabled: Boolean) {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit { putBoolean(KEY_CAR_BLUETOOTH, enabled) }
+    }
+
+    /** The Drives tab's "start drives sooner with car Bluetooth" tip was dismissed. */
+    fun isBluetoothTipDismissed(context: Context): Boolean =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY_BLUETOOTH_TIP_DISMISSED, false)
+
+    fun setBluetoothTipDismissed(context: Context) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit { putBoolean(KEY_BLUETOOTH_TIP_DISMISSED, true) }
     }
 
     /** The car new drives go to, or null if none was picked yet. */

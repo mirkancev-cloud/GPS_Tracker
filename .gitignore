@@ -8,3 +8,7 @@ build/
 .externalNativeBuild/
 .cxx/
 .kotlin/
+
+# Signing keys never go in the repo.
+*.jks
+*.keystore

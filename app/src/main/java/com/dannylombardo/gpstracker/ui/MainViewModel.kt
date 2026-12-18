@@ -309,6 +309,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _carBluetooth = MutableStateFlow(TrackingPrefs.isCarBluetoothEnabled(application))
     val carBluetooth: StateFlow<Boolean> = _carBluetooth.asStateFlow()
 
+    private val _bluetoothTipDismissed = MutableStateFlow(TrackingPrefs.isBluetoothTipDismissed(application))
+
+    /** The Drives tab's tip to let car Bluetooth start drives was dismissed. */
+    val bluetoothTipDismissed: StateFlow<Boolean> = _bluetoothTipDismissed.asStateFlow()
+
     private val _pairedDevices = MutableStateFlow<List<PairedDevice>>(emptyList())
 
     /** Bluetooth devices paired with the phone, car stereos first, for "Pick your cars". */
@@ -692,6 +697,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun savePickedCarDevices(picked: Map<String, Long?>) {
         CarBluetoothDevices.setPicked(app, picked)
         _pickedCarDevices.value = picked
+    }
+
+    fun dismissBluetoothTip() {
+        TrackingPrefs.setBluetoothTipDismissed(app)
+        _bluetoothTipDismissed.value = true
     }
 
     fun setCarBluetooth(enabled: Boolean) {

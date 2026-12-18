@@ -103,9 +103,12 @@ Protect may warn that the app isn't from the Play Store (tap **More details → 
 
 Every merge to `main` rebuilds the APK and replaces it on the
 [latest release](https://github.com/dannylombardo/GPS_Tracker/releases/latest), so the link above
-always gets the newest version. To update, download and install it again. The debug signing key
-is checked in at `app/debug.keystore`, so newer builds install over older ones without losing
-data.
+always gets the newest version. To update, download and install it again. Every released APK is
+signed with the same private release key, kept in the repo's GitHub secrets (never in the code),
+so newer builds install over older ones without losing data.
+
+The published APK is a release build (code and resources shrunk, phone CPUs only), about a fifth
+the size of the old debug build.
 
 Pull request builds aren't released. Their APK is attached to the workflow run under
 **Actions → Android build → Artifacts → gps-tracker-debug-apk**, which needs a GitHub sign-in
@@ -118,3 +121,20 @@ which is handy for testing.
 ## Building locally
 
 Open the project in Android Studio, or run `./gradlew assembleDebug` with the Android SDK installed.
+The debug build also includes the x86_64 map library, so it runs on the Android emulator.
+
+To build a release APK signed with the real key, set `DRIVEN_KEYSTORE_FILE`,
+`DRIVEN_KEYSTORE_PASSWORD`, `DRIVEN_KEY_ALIAS` and `DRIVEN_KEY_PASSWORD` (in
+`~/.gradle/gradle.properties` or as environment variables) and run `./gradlew assembleRelease`.
+Without them, `assembleRelease` signs with your local debug key, which is fine for testing.
+
+### Release key setup (once)
+
+1. Make a key: `keytool -genkeypair -v -keystore driven-release.jks -alias driven -keyalg RSA -keysize 4096 -validity 10000`.
+   Keep the file and its passwords somewhere safe and private: losing them means no more updates.
+2. In GitHub, open **Settings → Secrets and variables → Actions** and add `DRIVEN_KEYSTORE_BASE64`
+   (the output of `base64 -w0 driven-release.jks`), `DRIVEN_KEYSTORE_PASSWORD`, `DRIVEN_KEY_ALIAS`
+   and `DRIVEN_KEY_PASSWORD`.
+3. Phones that installed an APK signed with the old, public debug key can't update to one signed
+   with the new key. Back up from the app first (Settings → Your data), uninstall, install the new APK,
+   then restore.
