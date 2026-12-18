@@ -88,6 +88,15 @@ not marked yet), and, when every car's drives are listed, a car. The matching dr
 week-by-week list, with how many there are and how far they add up to. **Clear**, or Back, shows
 everything again.
 
+## Quick Settings tile and shortcuts
+
+- **Quick Settings tile**: add the **Drive** tile from the phone's Quick Settings edit screen. It
+  lights up while a drive is being recorded; tap it to start a drive, or to end the one going.
+  Android doesn't let an app in the background switch location tracking on, so the tap opens the
+  app, which starts or ends the drive straight away. Without location access, the app opens on
+  the Drives tab to ask for it.
+- **App icon shortcuts**: long-press the app icon for **Start/end drive** and **Add fill-up**.
+
 ## Fill-ups and real L/100km
 
 When a drive ends, the app looks at where the car sat still (the end of the drive, plus any

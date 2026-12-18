@@ -29,7 +29,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // On recreation (e.g. rotation) the view model still has any open fill-up form or drive.
-        if (savedInstanceState == null) handle(intent)
+        if (savedInstanceState == null) {
+            handle(intent)
+            // Long-press shortcuts on the app icon; republished so they follow the picked icon.
+            AppShortcuts.publish(this)
+        }
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val wallpaperColors by viewModel.wallpaperColors.collectAsStateWithLifecycle()
@@ -56,13 +60,15 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    /** Opens the fill-up form or a drive's page when we were launched from one of our notifications. */
+    /** Opens the fill-up form or a drive's page when we were launched from one of our notifications, the tile or a shortcut. */
     private fun handle(intent: Intent?) {
         if (intent == null || (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
         FuelPrompt.draftFrom(intent)?.let(viewModel::openFuelUp)
         intent.getLongExtra(EXTRA_OPEN_TRIP_ID, -1).takeIf { it >= 0 }?.let(viewModel::openTrip)
         garageViewModel.handleOpen(intent.getStringExtra(GarageIntents.EXTRA_OPEN))
         racingViewModel.handleOpen(intent.getBooleanExtra(RacingService.EXTRA_OPEN_RACING, false))
+        // The Quick Settings tile and the app icon's shortcuts.
+        AppShortcuts.handle(this, intent, viewModel)
     }
 
     companion object {
