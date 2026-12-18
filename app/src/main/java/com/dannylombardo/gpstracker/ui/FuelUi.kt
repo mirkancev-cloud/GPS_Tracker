@@ -159,6 +159,8 @@ private fun FuelUpForm(
     var receipt by remember(draft) { mutableStateOf(draft.receiptFile) }
     var grade by remember(draft) { mutableStateOf(draft.fuelGrade) }
     var missedBefore by remember(draft) { mutableStateOf(draft.missedBefore) }
+    // In Quebec, a new fill-up at a listed station starts from its posted price (still editable).
+    GasPricePrefill(draft, grade, priceText.isEmpty()) { priceText = it }
     // A photo of the pump read into the form, and which fields it filled (until edited).
     var scan by remember(draft) { mutableStateOf<PumpScan?>(null) }
     var receiptBeforeScan by remember(draft) { mutableStateOf(draft.receiptFile) }

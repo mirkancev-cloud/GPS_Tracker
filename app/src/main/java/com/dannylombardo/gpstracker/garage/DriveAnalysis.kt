@@ -20,7 +20,7 @@ import kotlin.math.sqrt
  */
 object DriveAnalysis {
     /** Bump when the maths changes so saved results are worked out again. */
-    const val VERSION = 1
+    const val VERSION = 2
 
     /** Harder than this (m/s², about 0.36 g) counts as a hard brake. */
     const val HARD_BRAKE = 3.5
@@ -28,19 +28,81 @@ object DriveAnalysis {
     /** Harder than this (about 0.31 g) counts as hard acceleration. */
     const val HARD_ACCEL = 3.0
 
+    /** Braking that starts below this (km/h) is parking-lot stuff, not a hard brake. */
+    const val MIN_BRAKE_KMH = 15.0
+
+    /** After a hard brake, the speed has to climb back this much (km/h) before another can count. */
+    private const val REARM_KMH = 10.0
+
     private const val MAX_GAP_MS = 6_000L
     private const val MAX_ACCURACY_M = 40f
     private const val KMH = 3.6
 
     data class Sample(val time: Long, val speed: Double)
 
-    fun analyse(trip: Trip, points: List<RoutePoint>, zone: ZoneId): DriveInsight {
+    /** One hard brake: when it began and the speeds (km/h) either side of the harsh reading. */
+    data class BrakeEvent(val time: Long, val fromKmh: Double, val toKmh: Double)
+
+    /**
+     * The hard brakes in a drive, one per stop. A reading counts when the speed drops
+     * faster than [HARD_BRAKE], except:
+     * - braking from under [MIN_BRAKE_KMH], where GPS speed is too jumpy to judge;
+     * - a single odd reading: one that dips and is back up at the very next fix, or one
+     *   that jumped up just before "dropping" back, which is the GPS, not the brake pedal;
+     * - more harsh readings in the same slow-down: nothing new counts until the car has
+     *   picked up at least [REARM_KMH] again.
+     */
+    fun hardBrakeEvents(samples: List<Sample>): List<BrakeEvent> {
+        val events = ArrayList<BrakeEvent>()
+        var armed = true
+        var lowest = 0.0
+        for (i in 1 until samples.size) {
+            val a = samples[i - 1]
+            val b = samples[i]
+            val dt = b.time - a.time
+            if (dt <= 0) continue
+            if (!armed) {
+                lowest = minOf(lowest, b.speed)
+                if (b.speed * KMH >= lowest * KMH + REARM_KMH) armed = true
+            }
+            if (dt > MAX_GAP_MS) continue
+            val accel = (b.speed - a.speed) / (dt / 1000.0)
+            if (accel > -HARD_BRAKE || a.speed * KMH < MIN_BRAKE_KMH) continue
+            if (!armed || isSpike(samples, i)) continue
+            events += BrakeEvent(a.time, a.speed * KMH, b.speed * KMH)
+            armed = false
+            lowest = b.speed
+        }
+        return events
+    }
+
+    /** Whether the drop into sample [i] is one stray reading rather than the car slowing. */
+    private fun isSpike(samples: List<Sample>, i: Int): Boolean {
+        val a = samples[i - 1]
+        val b = samples[i]
+        val drop = a.speed - b.speed
+        // Dipped, then straight back up to nearly where it was.
+        val next = samples.getOrNull(i + 1)
+        if (next != null && next.time - b.time <= MAX_GAP_MS && next.speed >= a.speed - drop * 0.3) return true
+        // Jumped up out of nowhere, then "braked" back down to where it had been.
+        val before = samples.getOrNull(i - 2)
+        if (before != null && a.time - before.time in 1..MAX_GAP_MS) {
+            val jump = a.speed - before.speed
+            if (jump >= drop * 0.7 && jump / ((a.time - before.time) / 1000.0) >= HARD_ACCEL) return true
+        }
+        return false
+    }
+
+    /**
+     * [dismissedBrakes] holds the start times of hard brakes the driver said weren't (a
+     * pothole, a GPS hiccup in a tunnel): they're left out of the count and the score.
+     */
+    fun analyse(trip: Trip, points: List<RoutePoint>, zone: ZoneId, dismissedBrakes: Set<Long> = emptySet()): DriveInsight {
         val first = points.firstOrNull()
         val last = points.lastOrNull()
         val samples = samples(points)
-        var brakes = 0
+        val brakes = hardBrakeEvents(samples).count { it.time !in dismissedBrakes }
         var accels = 0
-        var inBrake = false
         var inAccel = false
         var over120 = 0L
         var night = 0L
@@ -56,19 +118,12 @@ object DriveAnalysis {
             if (midHour >= 22 || midHour < 5) night += counted
             if ((a.speed + b.speed) / 2 * KMH > 120) over120 += counted
             if (dt > MAX_GAP_MS) {
-                inBrake = false
                 inAccel = false
                 continue
             }
             val accel = (b.speed - a.speed) / (dt / 1000.0)
             if (accel > 0) peakAccel = maxOf(peakAccel ?: 0.0, accel)
             if (accel < 0) peakBrake = maxOf(peakBrake ?: 0.0, -accel)
-            if (accel <= -HARD_BRAKE) {
-                if (!inBrake) brakes++
-                inBrake = true
-            } else {
-                inBrake = false
-            }
             if (accel >= HARD_ACCEL) {
                 if (!inAccel) accels++
                 inAccel = true

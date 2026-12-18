@@ -263,6 +263,7 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
                     if (per100 != null && lastPrice != null && trip.countsForCar && trip.distanceMeters > 0) {
                         SplitCostCard(trip.id, trip.distanceMeters, per100, lastPrice)
                     }
+                    if (!trip.isManual) HardBrakesCard(trip)
                     DriverCard(trip, onAnswer = { viewModel.setDriver(trip.id, it) })
                     if (trip.notMyCar) NotDrivingReasonCard(trip)
                     if (trip.countsAsMine) {

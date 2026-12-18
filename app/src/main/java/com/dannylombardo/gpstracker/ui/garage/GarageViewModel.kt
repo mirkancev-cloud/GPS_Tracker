@@ -163,7 +163,7 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
             trackedKm = carTrips.sumOf { it.distanceMeters } / 1000,
             driveCount = carTrips.size,
             economy = economy,
-            range = FuelPlan.range(spec?.fuelTankLitres, economy.averageLitresPer100Km, economy.distanceSinceLastFullMeters?.div(1000)),
+            range = FuelPlan.range(spec?.fuelTankLitres, economy.averageLitresPer100Km, economy.distanceSinceLastFullMeters?.div(1000), FuelPlan.litresAddedSinceLastFull(economy.fuelUps)),
             maintenance = Maintenance.statuses(items.filter { it.carId == car.id }, trips, now, zone),
             maintenanceSpent = logs.filter { it.carId == car.id }.sumOf { it.cost ?: 0.0 },
             mileage = com.dannylombardo.gpstracker.garage.Mileage.of(carTrips, zone, LocalDate.now(zone)),

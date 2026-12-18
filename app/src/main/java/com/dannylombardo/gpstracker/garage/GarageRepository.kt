@@ -80,7 +80,7 @@ class GarageRepository private constructor(context: Context) {
             todo.chunked(20).forEach { batch ->
                 val results = batch.mapNotNull { trip ->
                     try {
-                        DriveAnalysis.analyse(trip, tripDao.routePoints(trip.id), zone)
+                        DriveAnalysis.analyse(trip, tripDao.routePoints(trip.id), zone, DismissedBrakes.forTrip(app, trip.id))
                     } catch (e: Exception) {
                         Log.w(TAG, "Couldn't analyse drive ${trip.id}", e)
                         null

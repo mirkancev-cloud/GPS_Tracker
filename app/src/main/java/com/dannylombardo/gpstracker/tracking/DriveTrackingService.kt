@@ -434,6 +434,8 @@ class DriveTrackingService : LifecycleService() {
             if (kept) DriverCheck.ask(this, id, distance)
             // The very first recorded drive gets its own "it worked" notification.
             if (kept) runCatching { FirstDrive.celebrateIfFirst(this, id) }
+            // Optional "check the back seat" nudge (off unless turned on in Settings).
+            RearSeatCheck.afterDrive(this, kept, System.currentTimeMillis() - tripStartTime)
             // Work-hours autopilot: pre-marks the drive Business or Personal if that's switched on.
             if (kept) WorkHoursAutopilot.apply(this, id)
             DriveState.setLive(null)

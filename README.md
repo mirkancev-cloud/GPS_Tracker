@@ -53,6 +53,10 @@ Tap any drive to open its page:
   highest GPS speed held across two readings in a row, so a single glitchy reading doesn't count),
   time moving and time stopped, and the average while moving.
 - A speed-over-time chart, which drops to zero at each stop.
+- **Hard braking**, when there was any: each hard brake with its time and speeds. They're counted
+  once per stop, braking from under 15 km/h is ignored, and so is a single stray GPS reading.
+  **Not a hard brake** waves one off (a pothole, a tunnel) and the drive's score is worked out
+  again without it.
 - **Who was driving?**, with **Me** and **Someone else**.
 - Any fill-up logged at a gas station stop on that drive.
 - A delete button, for a drive that should not be there at all (a bus ride, say).
@@ -245,6 +249,42 @@ fill-ups, cars, the garage and racing data) to one file, and restores it on a ne
   access lost, the page says so and a notification asks you to pick a folder again.
 - **Restore from a backup** replaces everything on the phone with the file's contents.
 
+## Gas prices nearby (Quebec)
+
+In Quebec, the **Fuel** tab lists the stations within 10 km of where the car was last parked,
+cheapest first for the fuel your car takes, with **Updated HH:MM**. The prices come from the open
+file the Régie de l'énergie publishes (regieessencequebec.ca). Driven is not affiliated with the
+Government of Quebec, and prices may have changed since the file was made.
+
+- Your phone downloads the file straight from the Régie, only while a fuel screen is open and at
+  most once an hour (an unchanged file isn't downloaded again). Your location is never sent: the
+  same file is downloaded by everyone and the nearby stations are worked out on the phone.
+- Prices more than 3 hours old are greyed with a note; more than a day old, they're hidden.
+- A new fill-up logged at a listed station starts with that station's posted price. Check it
+  against the pump; it can be changed like any other field.
+- **Settings → Gas prices nearby** turns it off.
+
+## What will a trip cost?
+
+**What will a trip cost?** on the Fuel tab: search a destination and the road distance from where
+the car was last parked is priced at your car's real L/100km and the price you last paid, one way
+or round trip. It uses the same OpenStreetMap search and router as trips added by hand, and needs
+two full-tank fill-ups first so there's a real L/100km to go on.
+
+## Fuel gauge and range
+
+The **Garage** shows a virtual fuel gauge: about how many litres are left and how far that goes,
+worked out from your last full fill-up, the tank's size and your real L/100km since (partial
+fill-ups are added back in). It turns red under 15% of a tank. The tank size comes from the car's
+spec sheet; if it isn't there, the Garage asks for it once. It's an estimate, and the car's own
+gauge has the final say.
+
+## Rear-seat check
+
+**Settings → Rear-seat check** (off by default) sends a notification when a drive ends, to check
+the back seat for a child, a pet or anything left behind. It's only a reminder: it comes when the
+app decides the drive has ended, which can be a few minutes after you park, and not at all if the
+drive wasn't recorded. Never rely on it.
 ## Privacy and deleting everything
 
 **Settings → Privacy & delete everything** says plainly what the app keeps (drives and routes,

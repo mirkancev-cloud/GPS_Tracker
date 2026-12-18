@@ -38,6 +38,58 @@ class DriveAnalysisTest {
         assertTrue(insight.peakBrakeMs2!! > 3.5)
     }
 
+    private fun brakes(vararg kmh: Double, stepSec: Int = 2) =
+        DriveAnalysis.hardBrakeEvents(kmh.mapIndexed { i, v -> DriveAnalysis.Sample(noon + i * stepSec * 1000L, v / 3.6) })
+
+    @Test
+    fun twoSeparateStopsAreTwoBrakes() {
+        // Slam, pull away past the re-arm speed, slam again.
+        val events = brakes(80.0, 80.0, 50.0, 20.0, 20.0, 45.0, 70.0, 70.0, 40.0, 10.0)
+        assertEquals(2, events.size)
+        assertEquals(80.0, events[0].fromKmh, 0.01)
+        assertEquals(50.0, events[0].toKmh, 0.01)
+        assertEquals(noon + 2_000L, events[0].time)
+    }
+
+    @Test
+    fun oneLongSlowDownWithAPauseIsStillOneBrake() {
+        // Harsh, easing for a reading, harsh again without ever speeding back up.
+        assertEquals(1, brakes(100.0, 70.0, 66.0, 38.0, 10.0, 10.0).size)
+    }
+
+    @Test
+    fun brakingFromWalkingPaceDoesNotCount() {
+        // 14 km/h to a stop in a second is abrupt on paper and nothing in a parking lot.
+        assertEquals(0, brakes(14.0, 14.0, 0.0, 0.0, stepSec = 1).size)
+    }
+
+    @Test
+    fun aSingleStrayReadingIsNotABrake() {
+        // One fix reads 30 in the middle of a steady 70: the GPS, not the pedal.
+        assertEquals(0, brakes(70.0, 70.0, 30.0, 70.0, 70.0).size)
+        // One fix reads 110 in a steady 60, then "drops" back.
+        assertEquals(0, brakes(60.0, 60.0, 110.0, 60.0, 60.0).size)
+        // But a real brake followed by pulling away gently still counts.
+        assertEquals(1, brakes(70.0, 70.0, 40.0, 45.0, 55.0).size)
+    }
+
+    @Test
+    fun dismissedBrakesLeaveTheCountAndLiftTheScore() {
+        val speeds = listOf(80.0, 80.0, 80.0, 55.0, 25.0, 0.0, 0.0, 30.0, 50.0, 60.0, 60.0)
+        val points = speeds.mapIndexed { i, v -> point(i * 2, v) }
+        // A long drive, so one event more or less shows in the score: on a short one the
+        // penalty for events is already at its cap from the hard pull-away alone.
+        val trip = Trip(id = 1, startTime = noon, endTime = noon + 22_000, distanceMeters = 50_000.0)
+        val counted = DriveAnalysis.analyse(trip, points, zone)
+        val event = DriveAnalysis.hardBrakeEvents(DriveAnalysis.samples(points)).single()
+        val dismissed = DriveAnalysis.analyse(trip, points, zone, dismissedBrakes = setOf(event.time))
+        assertEquals(1, counted.hardBrakes)
+        assertEquals(0, dismissed.hardBrakes)
+        assertTrue(dismissed.score!! > counted.score!!)
+        // The hardest braking measured is a fact about the drive either way.
+        assertEquals(counted.peakBrakeMs2!!, dismissed.peakBrakeMs2!!, 1e-9)
+    }
+
     @Test
     fun zeroToHundredIsInterpolated() {
         // From a stop, +10 km/h per second: 100 at 10 s.
