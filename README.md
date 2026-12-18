@@ -313,6 +313,16 @@ Government of Quebec, and prices may have changed since the file was made.
   prices, never a forecast.
 - **Settings → Gas prices nearby** turns it off.
 
+## Snow-removal reminder
+
+On the Garage's **Parked here** card, **Snow removal reminder** takes the day and time the
+operation starts on that street, read off the orange signs or the city's notice, and reminds you
+30 minutes, 1 hour or 2 hours before. If the car moves first (a newer drive ends), the reminder is
+dropped by itself. The app does not look the operation up: Montréal's snow-removal data is only
+given out against a token requested from the city, and nothing a phone could read was found for
+other cities, so the time is yours to enter. The reminder can arrive a few minutes late when the
+phone is asleep.
+
 ## Photo radar sites (Quebec)
 
 Off by default. **Settings → Photo radar sites** marks, on a drive's map, the fixed photo radar and
