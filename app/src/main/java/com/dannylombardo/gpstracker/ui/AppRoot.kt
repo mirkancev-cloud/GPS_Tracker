@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.data.FuelCheck
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -271,6 +272,7 @@ fun AppRoot(viewModel: MainViewModel, garage: GarageViewModel, racing: RacingVie
         }
         }
 
+        val economyForCheck by viewModel.economyByCar.collectAsStateWithLifecycle()
         // The fill-up form slides up as a sheet over whatever page is showing.
         FuelUpSheet(
             draft = fuelDraft,
@@ -279,6 +281,7 @@ fun AppRoot(viewModel: MainViewModel, garage: GarageViewModel, racing: RacingVie
             onSave = viewModel::saveFuelUp,
             onDelete = { fuelDraft?.let { viewModel.moveFuelUpToBin(it.id) } },
             onDismiss = viewModel::closeFuelUp,
+            suspect = fuelDraft?.let { d -> d.carId?.let { economyForCheck[it] }?.let { FuelCheck.suspects(it)[d.id] } },
         )
 
         // A trip typed in by hand slides up the same way.

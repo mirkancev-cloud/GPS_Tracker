@@ -550,7 +550,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repository.purgeExpired(now)
             fuelRepository.purgeExpired(now)
             // Receipt photos left behind by a deleted car or a restored backup.
-            val inUse = fuelRepository.receiptsInUse()
+            val papers = com.dannylombardo.gpstracker.data.AppDatabase.get(app).ownershipDao().gloveboxes().flatMap { it.photoFiles }
+            val inUse = fuelRepository.receiptsInUse() + papers
             withContext(Dispatchers.IO) { Receipts.sweep(app, inUse, now) }
         }
     }

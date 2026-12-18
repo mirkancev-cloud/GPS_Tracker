@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Trip::class, RoutePoint::class, FuelUp::class, Car::class, OdometerReading::class], version = 12, exportSchema = true)
+@Database(entities = [Trip::class, RoutePoint::class, FuelUp::class, Car::class, OdometerReading::class, CarLease::class, CarExpense::class, Glovebox::class], version = 13, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tripDao(): TripDao
 
@@ -16,6 +16,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun carDao(): CarDao
 
     abstract fun odometerDao(): OdometerDao
+
+    abstract fun ownershipDao(): OwnershipDao
 
     companion object {
         /** Adds top speed and the "who was driving?" answer to trips. */
@@ -143,6 +145,31 @@ abstract class AppDatabase : RoomDatabase() {
                 "`km` REAL NOT NULL)",
         )
 
+        /**
+         * The third wave in one step: "missed a fill-up before this" on fill-ups, and the
+         * lease, running-cost and glovebox tables. Existing rows are untouched.
+         */
+        val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (sql in MIGRATION_12_13_SQL) db.execSQL(sql)
+            }
+        }
+
+        /** The statements of [MIGRATION_12_13], kept apart so a test can check them against the entities. */
+        val MIGRATION_12_13_SQL = listOf(
+            "ALTER TABLE fuel_ups ADD COLUMN missedBefore INTEGER NOT NULL DEFAULT 0",
+            "CREATE TABLE IF NOT EXISTS `car_leases` (" +
+                "`carId` INTEGER NOT NULL, `startTime` INTEGER NOT NULL, `endTime` INTEGER NOT NULL, " +
+                "`yearlyKm` REAL NOT NULL, `feePerKm` REAL NOT NULL, `kmAtStart` REAL NOT NULL, PRIMARY KEY(`carId`))",
+            "CREATE TABLE IF NOT EXISTS `car_expenses` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `carId` INTEGER NOT NULL, `category` TEXT NOT NULL, " +
+                "`amount` REAL NOT NULL, `time` INTEGER NOT NULL, `monthly` INTEGER NOT NULL, `endTime` INTEGER, `note` TEXT)",
+            "CREATE TABLE IF NOT EXISTS `glovebox` (" +
+                "`carId` INTEGER NOT NULL, `insurer` TEXT, `policyNumber` TEXT, `insuranceRenewal` INTEGER, " +
+                "`registrationExpiry` INTEGER, `licenceExpiry` INTEGER, `roadsideNumber` TEXT, `photos` TEXT, " +
+                "`reminded` TEXT, PRIMARY KEY(`carId`))",
+        )
+
         /** 8 Dec 2026, 18:47 UTC: when "Someone else" started meaning someone else in your car. */
         const val NOT_MY_CAR_CUTOFF = 1796755620000L
 
@@ -163,7 +190,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "gps_tracker.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
                     .addCallback(seedFirstCar)
                     .build().also { instance = it }
             }

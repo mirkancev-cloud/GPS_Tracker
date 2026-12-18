@@ -61,6 +61,12 @@ Tap any drive to open its page:
   date. To keep home and work private, about 300 m is cut off both ends of the route before it's
   drawn, and drives too short for that show no route at all.
 
+**Fix this drive.** When a short stop split one journey into two drives, **Join with the drive
+before/after** makes them one (same car, up to 45 minutes apart). When two journeys were recorded
+as one, **Split at the … stop** cuts it at a stop of two minutes or more. Distance, route, purpose,
+tolls and fill-ups carry over. The original drives go to Recently deleted, so to undo, delete the
+new drive and restore them.
+
 ## Trips added by hand
 
 For a drive the phone didn't record (someone else had the car, say), tap **+** on the **Drives**
@@ -191,6 +197,11 @@ filled fields are marked **Read from photo — check** until you edit or save th
 reliable is found the fields stay empty. The photo is kept as the receipt unless you untick
 **Keep photo as receipt**.
 
+If a tank's L/100km is more than 35% off the car's usual (after three measured tanks), the Fuel
+tab says **A fill-up looks off**. Open it and tap **It was a part fill** or **Missed one before**;
+a missed fill-up makes L/100km start counting again from that fill-up instead of giving a wrong
+number. Every logged fill-up also has a **Missed a fill-up before this** switch.
+
 Each fill-up has a **Fuel** grade (Regular, Mid, Premium, Diesel); a new one starts with the
 grade the car got last time. **Garage → Fuel → Plan** ranks the stations and grades you've used by
 what they really cost per 100 km in that car: each full-tank stretch is credited to the full tank
@@ -269,6 +280,20 @@ same map as a drive's page, when the drive ended, and a **Directions** button th
 Maps (or the browser) with directions back to it. Tap the map to open that drive. The card is
 hidden while a drive is being recorded and once the last drive ended more than 3 days ago. Trips
 added by hand and drives marked **Not my car** don't move the spot.
+
+## Owning it: lease, true cost, glovebox
+
+At the bottom of the **Garage** tab, per car:
+
+- **Lease kilometres**: enter the lease's start and end, the yearly allowance and the fee per extra
+  km. It shows how far over or under an even pace you are, where you'll finish at the pace so far,
+  the overage bill that would bring, and the km a day that would land exactly on the allowance.
+- **True cost**: add insurance, registration, car payments, parking, washes, tickets and other
+  costs, one-off or every month. With fuel from your fill-ups and maintenance from the upkeep log
+  it gives the cost per month and per km over the last 12 months.
+- **Glovebox**: insurer, policy number and renewal date, registration and driver's licence expiry,
+  the roadside assistance number, and photos of the papers (stored like receipt photos: private,
+  and not in the backup file). You're reminded 30 days and 7 days before each date.
 
 ## Report a problem
 

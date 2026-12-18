@@ -27,6 +27,11 @@ data class FuelUp(
     val deletedAt: Long? = null,
     val receiptFile: String? = null,
     val grade: String? = null,
+    /**
+     * A fill-up before this one was never logged, so the stretch ending here can't be
+     * measured: consumption starts counting again from this fill-up.
+     */
+    @androidx.room.ColumnInfo(defaultValue = "0") val missedBefore: Boolean = false,
 ) {
     val totalCost: Double get() = litres * pricePerLitre
 

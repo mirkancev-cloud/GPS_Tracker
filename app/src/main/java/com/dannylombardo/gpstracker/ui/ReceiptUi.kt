@@ -209,7 +209,7 @@ private fun ReceiptPreview(name: String, onOpen: () -> Unit) {
 
 /** The receipt full screen on black, pinch to zoom and drag to read the small print, double-tap to reset. */
 @Composable
-private fun ReceiptViewer(name: String, onClose: () -> Unit) {
+internal fun ReceiptViewer(name: String, onClose: () -> Unit) {
     val context = LocalContext.current
     val loaded by produceState<LoadedReceipt?>(null, name) {
         value = LoadedReceipt(Receipts.load(context, name, maxEdge = Receipts.MAX_EDGE * 2)?.asImageBitmap())

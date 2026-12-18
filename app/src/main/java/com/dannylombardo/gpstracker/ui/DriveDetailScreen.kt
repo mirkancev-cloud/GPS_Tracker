@@ -275,6 +275,7 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
                     if (cars.size > 1 && trip.countsForCar) {
                         CarCard(cars, trip.carId, onPick = { viewModel.setTripCar(trip.id, it) })
                     }
+                    if (trip.deletedAt == null && !trip.isManual) DriveEditCard(trip, viewModel)
                     if (fuelUps.isNotEmpty()) {
                         SectionTitle("Filled up on this drive")
                         fuelUps.forEach { fuelUp ->

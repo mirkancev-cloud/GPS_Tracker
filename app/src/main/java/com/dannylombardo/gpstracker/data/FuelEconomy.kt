@@ -112,9 +112,12 @@ object FuelEconomy {
                 millisSincePrevious = before?.let { fuelUp.time - it.time },
                 interval = null,
             )
-            if (lastFull == null) {
-                // Nothing to measure from until the first full tank.
-                if (fuelUp.isFullTank) lastFull = fuelUp
+            if (lastFull == null || fuelUp.missedBefore) {
+                // Nothing to measure from until the first full tank; and after a fill-up
+                // that was never logged, the litres in between are unknown, so start again.
+                lastFull = fuelUp.takeIf { it.isFullTank }
+                litresSinceFull = 0.0
+                costSinceFull = 0.0
                 continue
             }
             litresSinceFull += fuelUp.litres
