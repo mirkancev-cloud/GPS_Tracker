@@ -86,6 +86,7 @@ class DriveTrackingService : LifecycleService() {
     private var notifiedShown: LiveNotification.Shown? = null
     private var notifiedAt = 0L
     private var notificationTicker: Job? = null
+    private var phoneUse: PhoneUseWatcher? = null
     private var tripStartTime = 0L
     private var recentSpeeds: List<Pair<Long, Float>> = emptyList()
     private var locationActive = false
@@ -273,6 +274,9 @@ class DriveTrackingService : LifecycleService() {
     private suspend fun beginTrip(startTime: Long) {
         val now = System.currentTimeMillis()
         val newTracker = TripDistanceTracker(startTimeMillis = startTime)
+        // Counts phone pickups while the car moves; needs no permission (see PhoneUseWatcher).
+        phoneUse?.stop(this, null)
+        phoneUse = PhoneUseWatcher.start(this)
         val id = writeLock.withLock {
             val resumable = repository.findResumableTrip(now, RESUME_WINDOW_MS)
             repository.closeAbandonedTrips(exceptTripId = resumable?.id, minDistanceMeters = MIN_TRIP_METERS)
@@ -444,6 +448,8 @@ class DriveTrackingService : LifecycleService() {
             val (kept, route) = writeLock.withLock {
                 repository.finishRecordedTrip(id, distance, topSpeed, MIN_TRIP_METERS, System.currentTimeMillis(), endAt)
             }
+            phoneUse?.stop(this, if (kept) id else null)
+            phoneUse = null
             if (kept) DriverCheck.ask(this, id, distance)
             // The very first recorded drive gets its own "it worked" notification.
             if (kept) runCatching { FirstDrive.celebrateIfFirst(this, id) }
@@ -503,6 +509,8 @@ class DriveTrackingService : LifecycleService() {
     override fun onDestroy() {
         locationClient.removeLocationUpdates(locationCallback)
         locationActive = false
+        phoneUse?.stop(this, null)
+        phoneUse = null
         DriveState.isServiceRunning = false
         DriveState.setActiveTrip(null)
         DriveState.setLive(null)
