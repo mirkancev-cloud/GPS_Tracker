@@ -295,6 +295,9 @@ fun AppRoot(viewModel: MainViewModel, garage: GarageViewModel, racing: RacingVie
             },
         )
 
+        // The quick "business or personal?" list from the evening reminder.
+        SortDrivesSheet(viewModel)
+
         // The Garage's own pages (live dash, upkeep, recaps...) slide in over everything.
         GarageOverlay(garage, onOpenTrip = viewModel::openTrip)
 

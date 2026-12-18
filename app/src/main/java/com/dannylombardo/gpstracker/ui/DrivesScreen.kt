@@ -144,6 +144,8 @@ internal fun DrivesScreen(viewModel: MainViewModel, listState: LazyListState, pa
             item { BluetoothTipCard(onChanged = viewModel::refresh, onDismiss = viewModel::dismissBluetoothTip) }
         }
         item {
+            // First-week checklist; draws nothing once done or dismissed.
+            if (permissions.canAutoTrack) SetupChecklistCard(viewModel, Modifier.padding(bottom = 12.dp))
             val trip = activeTrip
             if (trip != null) {
                 LiveDriveCard(

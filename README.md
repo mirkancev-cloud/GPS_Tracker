@@ -28,6 +28,15 @@ Drives marked as someone else's stay in the list but are left out of your totals
 ignore the question, the drive counts as yours; you can answer (or change your answer) any
 time on the drive's page. Tapping the notification itself opens that page.
 
+### I wasn't driving
+
+The phone can't tell a bus, a train, a rideshare or a friend's car from your own. Tap **Not my
+car** on the notification and a second one asks what kind of trip it was (**Passenger**,
+**Rideshare** or **Bus**; **Train** is on the drive's page). On **All drives**, the crossed-out
+bus button in the top bar marks several at once: tick the trips, pick the reason, done. These
+trips stay in the list but count towards nothing: not your totals, score, records, fuel economy
+or the business logbook. The reason is a label kept on this phone; it isn't part of a backup.
+
 ## A drive's page
 
 Tap any drive to open its page:
@@ -90,6 +99,20 @@ readings**; the logbook uses the one closest to New Year, from mid-December to t
 last year with the business logbook, that year's fill-ups and maintenance as spreadsheets, and
 the receipt photos of that year's fill-ups, named by date and station.
 
+Each evening (7:30 by default) one notification reminds you when today has drives not marked yet.
+Tapping it opens a short list of the last week's unmarked drives with **Business** and
+**Personal** buttons, one tap each. **Settings → Drives to sort** changes the time or turns it off.
+
+## Getting started
+
+For the first days the **Drives** tab shows a **Finish setting up** card with a progress bar: name
+your car, let Driven run in the background (the battery exemption), pick your car's Bluetooth, log
+a first fill-up and sort a first drive. Each line opens the place to do it. The card goes away
+when all five are done, or when you tap **Dismiss**.
+
+When your very first automatically recorded drive is saved, one notification tells you its
+distance and time; tapping it opens the drive.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back
@@ -120,7 +143,8 @@ everything again.
   Android doesn't let an app in the background switch location tracking on, so the tap opens the
   app, which starts or ends the drive straight away. Without location access, the app opens on
   the Drives tab to ask for it.
-- **App icon shortcuts**: long-press the app icon for **Start/end drive** and **Add fill-up**.
+- **App icon shortcuts**: long-press the app icon for **Start/end drive**, **Snap the pump** (a new
+  fill-up with the camera already open on the pump's display) and **Add fill-up**.
 
 ## Fill-ups and real L/100km
 

@@ -36,6 +36,7 @@ class GpsTrackerApp : Application() {
         AutoBackup.ensureScheduled(this)
         // Monday's weekly summary; set again on every start in case it was lost.
         WeeklyDigestAlarm.schedule(this)
+        com.dannylombardo.gpstracker.garage.SortReminderAlarm.schedule(this)
     }
 
     companion object {

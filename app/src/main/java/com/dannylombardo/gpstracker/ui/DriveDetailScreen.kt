@@ -264,6 +264,7 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
                         SplitCostCard(trip.id, trip.distanceMeters, per100, lastPrice)
                     }
                     DriverCard(trip, onAnswer = { viewModel.setDriver(trip.id, it) })
+                    if (trip.notMyCar) NotDrivingReasonCard(trip)
                     if (trip.countsAsMine) {
                         PurposeCard(
                             trip,

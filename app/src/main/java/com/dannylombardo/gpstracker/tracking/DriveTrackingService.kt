@@ -422,6 +422,8 @@ class DriveTrackingService : LifecycleService() {
                 repository.finishRecordedTrip(id, distance, topSpeed, MIN_TRIP_METERS, System.currentTimeMillis(), endAt)
             }
             if (kept) DriverCheck.ask(this, id, distance)
+            // The very first recorded drive gets its own "it worked" notification.
+            if (kept) runCatching { FirstDrive.celebrateIfFirst(this, id) }
             DriveState.setLive(null)
             // Even a drive too short to keep may have been a hop to the gas station.
             checkForGasStation(if (kept) id else null, route)
