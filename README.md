@@ -98,6 +98,9 @@ your car, let Driven run in the background (the battery exemption), pick your ca
 a first fill-up and sort a first drive. Each line opens the place to do it. The card goes away
 when all five are done, or when you tap **Dismiss**.
 
+When your very first automatically recorded drive is saved, one notification tells you its
+distance and time; tapping it opens the drive.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back
