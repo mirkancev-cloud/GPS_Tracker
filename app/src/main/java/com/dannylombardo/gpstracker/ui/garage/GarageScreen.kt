@@ -194,6 +194,7 @@ internal fun GarageScreen(
             }
         }
         garage?.let { g -> beforeYouBuyItem(g) }
+        heatmapItem()
         item(key = "owning-title") { SectionTitle("Owning it") }
         item(key = "owning") { OwningRows(vm) }
         item(key = "more") { MoreRows(vm) }
