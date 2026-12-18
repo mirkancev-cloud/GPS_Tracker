@@ -103,6 +103,11 @@ internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padd
             item(key = "stats") { FuelStatsSection(shownEconomy) }
         }
 
+        // Quebec pump prices near the car (draws nothing elsewhere or when off).
+        item(key = "gas-prices") {
+            GasPricesCard(shownCarId, fuelUps, Modifier.padding(bottom = 12.dp))
+        }
+
         val thisMonth = YearMonth.now()
         val monthFuelUps = fuelUps.filter { YearMonth.from(localDateOf(it.time)) == thisMonth }
         item(key = "month") {

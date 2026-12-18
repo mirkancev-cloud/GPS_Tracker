@@ -214,6 +214,21 @@ fill-ups, cars, the garage and racing data) to one file, and restores it on a ne
   access lost, the page says so and a notification asks you to pick a folder again.
 - **Restore from a backup** replaces everything on the phone with the file's contents.
 
+## Gas prices nearby (Quebec)
+
+In Quebec, the **Fuel** tab lists the stations within 10 km of where the car was last parked,
+cheapest first for the fuel your car takes, with **Updated HH:MM**. The prices come from the open
+file the Régie de l'énergie publishes (regieessencequebec.ca). Driven is not affiliated with the
+Government of Quebec, and prices may have changed since the file was made.
+
+- Your phone downloads the file straight from the Régie, only while a fuel screen is open and at
+  most once an hour (an unchanged file isn't downloaded again). Your location is never sent: the
+  same file is downloaded by everyone and the nearby stations are worked out on the phone.
+- Prices more than 3 hours old are greyed with a note; more than a day old, they're hidden.
+- A new fill-up logged at a listed station starts with that station's posted price. Check it
+  against the pump; it can be changed like any other field.
+- **Settings → Gas prices nearby** turns it off.
+
 ## Cars
 
 Every drive and fill-up belongs to a car. The app starts with one car, **My car**, which holds
