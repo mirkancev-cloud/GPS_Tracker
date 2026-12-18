@@ -272,6 +272,8 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
             GasPricesSettings()
 
+            RearSeatSettings()
+
             GroupedSection(
                 header = "Your data",
                 footer = "Deleted drives and fill-ups wait in Recently deleted for ${DriveBin.KEEP_DAYS} days.",

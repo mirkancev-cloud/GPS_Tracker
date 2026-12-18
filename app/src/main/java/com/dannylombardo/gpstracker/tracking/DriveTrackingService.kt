@@ -424,6 +424,8 @@ class DriveTrackingService : LifecycleService() {
             if (kept) DriverCheck.ask(this, id, distance)
             // The very first recorded drive gets its own "it worked" notification.
             if (kept) runCatching { FirstDrive.celebrateIfFirst(this, id) }
+            // Optional "check the back seat" nudge (off unless turned on in Settings).
+            RearSeatCheck.afterDrive(this, kept, System.currentTimeMillis() - tripStartTime)
             DriveState.setLive(null)
             // Even a drive too short to keep may have been a hop to the gas station.
             checkForGasStation(if (kept) id else null, route)

@@ -240,6 +240,21 @@ the car was last parked is priced at your car's real L/100km and the price you l
 or round trip. It uses the same OpenStreetMap search and router as trips added by hand, and needs
 two full-tank fill-ups first so there's a real L/100km to go on.
 
+## Fuel gauge and range
+
+The **Garage** shows a virtual fuel gauge: about how many litres are left and how far that goes,
+worked out from your last full fill-up, the tank's size and your real L/100km since (partial
+fill-ups are added back in). It turns red under 15% of a tank. The tank size comes from the car's
+spec sheet; if it isn't there, the Garage asks for it once. It's an estimate, and the car's own
+gauge has the final say.
+
+## Rear-seat check
+
+**Settings → Rear-seat check** (off by default) sends a notification when a drive ends, to check
+the back seat for a child, a pet or anything left behind. It's only a reminder: it comes when the
+app decides the drive has ended, which can be a few minutes after you park, and not at all if the
+drive wasn't recorded. Never rely on it.
+
 ## Cars
 
 Every drive and fill-up belongs to a car. The app starts with one car, **My car**, which holds
