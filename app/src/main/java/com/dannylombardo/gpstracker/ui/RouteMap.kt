@@ -80,6 +80,8 @@ internal fun RouteMap(
     stretches: List<ColoredStretch>? = null,
     marker: MapMarker? = null,
     fullScreen: Boolean = false,
+    /** Extra spots to mark on the map (photo radar sites along the route), as small ringed dots. */
+    pins: List<LatLon> = emptyList(),
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -108,6 +110,7 @@ internal fun RouteMap(
                     points = points,
                     stretches = stretches ?: listOf(ColoredStretch(routeColor, points)),
                     marker = marker,
+                    pins = pins,
                     dark = dark,
                     topInset = topInset,
                     bottomInset = bottomInset,
@@ -121,6 +124,7 @@ private data class RouteMapState(
     val points: List<LatLon>,
     val stretches: List<ColoredStretch>,
     val marker: MapMarker?,
+    val pins: List<LatLon> = emptyList(),
     val dark: Boolean,
     val topInset: Int = 0,
     val bottomInset: Int = 0,
@@ -141,6 +145,7 @@ private class RouteMapHolder(context: Context, startDark: Boolean) {
     private var state: RouteMapState? = null
     private var drawnRoute: Pair<List<LatLon>, List<ColoredStretch>>? = null
     private var drawnMarker: MapMarker? = null
+    private var drawnPins: List<LatLon>? = null
     private var framedPoints: List<LatLon>? = null
     private var mapState = Lifecycle.State.INITIALIZED
 
@@ -203,6 +208,7 @@ private class RouteMapHolder(context: Context, startDark: Boolean) {
             style = null
             drawnRoute = null
             drawnMarker = null
+            drawnPins = null
             val file = if (next.dark) "dark" else "light"
             val (shield, stretchX, stretchY, content) = shieldImage(next.dark)
             val builder = Style.Builder()
@@ -231,6 +237,12 @@ private class RouteMapHolder(context: Context, startDark: Boolean) {
             drawnMarker = next.marker
             showMarker(map, style, next.marker, next.dark)
         }
+        if (drawnPins != next.pins) {
+            drawnPins = next.pins
+            (style.getSource(SRC_PINS) as? GeoJsonSource)?.setGeoJson(
+                """{"type":"FeatureCollection","features":[${next.pins.joinToString(",") { pointJson(it) }}]}""",
+            )
+        }
     }
 
     private fun addRouteLayers(style: Style, dark: Boolean) {
@@ -238,6 +250,7 @@ private class RouteMapHolder(context: Context, startDark: Boolean) {
         style.addSource(GeoJsonSource(SRC_ROUTE, empty))
         style.addSource(GeoJsonSource(SRC_SPEED, empty))
         style.addSource(GeoJsonSource(SRC_ENDS, empty))
+        style.addSource(GeoJsonSource(SRC_PINS, empty))
         style.addSource(GeoJsonSource(SRC_MARKER, empty))
 
         // Widths in dp, growing a little as you zoom in, like a navigation route.
@@ -297,6 +310,15 @@ private class RouteMapHolder(context: Context, startDark: Boolean) {
         for (layer in listOf(shadow, casing, speed, endShadow, endRing)) {
             if (below != null) style.addLayerBelow(layer, below) else style.addLayer(layer)
         }
+        // Extra spots (photo radar sites): a violet dot with a white ring, over the route.
+        style.addLayer(
+            CircleLayer(LYR_PINS, SRC_PINS).withProperties(
+                PropertyFactory.circleRadius(6f),
+                PropertyFactory.circleColor("#7C4DFF"),
+                PropertyFactory.circleStrokeColor("#FFFFFF"),
+                PropertyFactory.circleStrokeWidth(2.5f),
+            ),
+        )
         // The picked spot sits on top of everything, labels included.
         style.addLayer(markerPin)
     }
@@ -444,6 +466,8 @@ private class RouteMapHolder(context: Context, startDark: Boolean) {
         const val SRC_SPEED = "drive-speed"
         const val SRC_ENDS = "drive-ends"
         const val SRC_MARKER = "drive-marker"
+        const val SRC_PINS = "drive-pins"
+        const val LYR_PINS = "drive-pins"
         const val LYR_SHADOW = "drive-route-shadow"
         const val LYR_CASING = "drive-route-casing"
         const val LYR_SPEED = "drive-route-speed"

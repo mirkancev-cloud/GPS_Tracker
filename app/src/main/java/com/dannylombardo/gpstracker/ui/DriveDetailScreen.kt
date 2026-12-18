@@ -306,6 +306,8 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
 private fun MapPreview(trip: Trip, route: RouteData?, selectedTime: Long?, onSelect: (Long) -> Unit, onExpand: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         MapBox(trip.id, route, selectedTime, onExpand, isManual = trip.isManual)
+        // Photo radar sites the drive passed, when that's turned on (Quebec).
+        if (!trip.isManual) RadarSitesNote(rememberRadarSites(route?.points), Modifier.padding(horizontal = 4.dp))
         if (route != null && route.canScrub) {
             DriveSlider(route.profile, selectedTime, onSelect)
         }
@@ -343,6 +345,7 @@ private fun MapBox(tripId: Long, route: RouteData?, selectedTime: Long?, onExpan
                     modifier = Modifier.fillMaxSize(),
                     stretches = route.stretches,
                     marker = route.markerAt(selectedTime),
+                    pins = rememberRadarSites(route.points).map { LatLon(it.latitude, it.longitude) },
                 )
                 // Keeps the preview still while the page scrolls; a tap opens the full map.
                 Box(Modifier.matchParentSize().clickable(onClick = onExpand))
@@ -372,6 +375,7 @@ private fun FullScreenMap(route: RouteData, selectedTime: Long?, onSelect: (Long
             modifier = Modifier.fillMaxSize(),
             stretches = route.stretches,
             marker = route.markerAt(selectedTime),
+            pins = rememberRadarSites(route.points).map { LatLon(it.latitude, it.longitude) },
             fullScreen = true,
         )
         if (route.fixes.isNotEmpty()) SpeedLegend(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp))

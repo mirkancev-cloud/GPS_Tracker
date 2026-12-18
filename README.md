@@ -313,6 +313,22 @@ Government of Quebec, and prices may have changed since the file was made.
   prices, never a forecast.
 - **Settings → Gas prices nearby** turns it off.
 
+## Photo radar sites (Quebec)
+
+Off by default. **Settings → Photo radar sites** marks, on a drive's map, the fixed photo radar and
+red-light camera sites the drive passed (violet dots, with their descriptions under the map).
+**Heads-up while driving**, a second switch, sends a notification when a drive being recorded comes
+within about 600 m of one. The sites come from the list the ministère des Transports et de la
+Mobilité durable publishes on Données Québec (CC BY 4.0); Driven is not affiliated with the
+Government of Quebec.
+
+- The phone downloads the list itself from the ministry's public map service, only from a drive's
+  page or when the switch is turned on, about once a week. Nothing about you is sent. If the
+  server refuses, the app stops asking.
+- Only the permanent, signposted sites are used. The list's mobile radar zones are left out, the
+  list can be incomplete or out of date, and the heads-up doesn't know which direction a site
+  watches, so it's a reminder to check your speed and nothing more.
+
 ## What will a trip cost?
 
 **What will a trip cost?** on the Fuel tab: search a destination and the road distance from where
