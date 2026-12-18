@@ -42,7 +42,7 @@
         android:fontFamily="sans-serif-condensed"
         android:gravity="bottom"
         android:includeFontPadding="false"
-        android:text="–"
+        android:text="@string/widget_dash"
         android:textColor="#FFFFFFFF"
         android:textSize="36sp"
         android:textStyle="bold" />
@@ -53,7 +53,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="L/100km"
+        android:text="@string/widget_l100"
         android:textColor="#FFE10600"
         android:textSize="12sp"
         android:textStyle="bold" />
@@ -64,7 +64,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="2"
-        android:text="No fill-ups yet"
+        android:text="@string/widget_no_fills"
         android:textColor="#B3FFFFFF"
         android:textSize="12sp" />
 </LinearLayout>

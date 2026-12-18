@@ -10,6 +10,17 @@
     <string name="widget_fuel_description">Your real L/100km and last fill-up</string>
     <string name="widget_this_week">THIS WEEK</string>
     <string name="widget_fuel">FUEL</string>
+    <string name="widget_dash">–</string>
+    <string name="widget_l100">L/100km</string>
+    <string name="widget_no_fills">No fill-ups yet</string>
+    <string name="widget_zero_km">0.0</string>
+    <string name="widget_zero">0</string>
+    <string name="widget_km">km</string>
+    <string name="widget_no_drives">No drives yet</string>
+    <string name="widget_no_last">Last drive: none yet</string>
+    <string name="widget_zero_drives">0 drives</string>
+    <string name="widget_no_fuel">No fuel bought</string>
+    <string name="widget_bars_description">Kilometres for each day this week</string>
     <string name="widget_description">This week\'s kilometres and your last drive</string>
     <string name="tile_drive_label">Drive</string>
 </resources>

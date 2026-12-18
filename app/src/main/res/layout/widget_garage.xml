@@ -25,7 +25,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:letterSpacing="0.18"
-            android:text="THIS WEEK"
+            android:text="@string/widget_this_week"
             android:textColor="#B3FFFFFF"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -34,6 +34,8 @@
             android:layout_width="16dp"
             android:layout_height="16dp"
             android:alpha="0.6"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
             android:src="@drawable/ic_car" />
     </LinearLayout>
 
@@ -62,7 +64,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-condensed"
                     android:includeFontPadding="false"
-                    android:text="0.0"
+                    android:text="@string/widget_zero_km"
                     android:textColor="#FFFFFFFF"
                     android:textSize="40sp"
                     android:textStyle="bold" />
@@ -72,7 +74,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_marginBottom="5dp"
-                    android:text="km"
+                    android:text="@string/widget_km"
                     android:textColor="#FFE10600"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -82,13 +84,14 @@
                 android:id="@+id/widget_week_detail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="No drives yet"
+                android:text="@string/widget_no_drives"
                 android:textColor="#B3FFFFFF"
                 android:textSize="12sp" />
         </LinearLayout>
 
         <ImageView
             android:id="@+id/widget_bars"
+            android:contentDescription="@string/widget_bars_description"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_marginStart="12dp"
@@ -109,7 +112,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Last drive: none yet"
+        android:text="@string/widget_no_last"
         android:textColor="#E6FFFFFF"
         android:textSize="12sp" />
 </LinearLayout>

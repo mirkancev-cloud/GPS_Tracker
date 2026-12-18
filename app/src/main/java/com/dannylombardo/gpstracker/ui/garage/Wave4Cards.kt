@@ -375,8 +375,8 @@ private fun BeforeYouBuyDialog(g: CarGarage, onClose: () -> Unit) {
     val now by remember(g.car.id) { vm.currentCost(g.car.id) }.collectAsStateWithLifecycle(initialValue = null)
     // Prefilled from this car where the app knows: how far it goes, what it burns and what fuel last cost.
     val lastPrice = g.economy.fuelUps.maxByOrNull { it.time }?.pricePerLitre
-    var paying by rememberSaveable { mutableStateOf(1) }
-    var fuelKind by rememberSaveable { mutableStateOf(0) }
+    var paying by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(1) }
+    var fuelKind by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     var price by rememberSaveable { mutableStateOf("") }
     var down by rememberSaveable { mutableStateOf("") }
     var rate by rememberSaveable { mutableStateOf("") }

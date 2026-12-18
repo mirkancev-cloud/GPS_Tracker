@@ -248,7 +248,7 @@ internal fun LazyListScope.customRunItems(vm: RacingViewModel) {
     item(key = "custom-runs") {
         val extras: RacingExtrasViewModel = viewModel()
         val customs by extras.customs.collectAsStateWithLifecycle()
-        var kind by rememberSaveable { mutableStateOf(0) }
+        var kind by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
         var from by rememberSaveable { mutableStateOf("") }
         var to by rememberSaveable { mutableStateOf("") }
         var speedUnit by rememberSaveable { mutableStateOf(CustomRun.KMH_UNIT) }
