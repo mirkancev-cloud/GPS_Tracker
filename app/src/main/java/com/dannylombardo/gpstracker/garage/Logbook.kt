@@ -93,7 +93,17 @@ object Logbook {
      * The logbook as a spreadsheet: one row per business drive, then each car's totals.
      * [placeOf] names where a drive started and ended ("Home", "Client site", or coordinates).
      */
-    fun csv(y: Year, cars: List<Car>, zone: ZoneId, placeOf: (Trip) -> Pair<String?, String?>): String {
+    /**
+     * Whether the logbook is written in miles. In Canada it's always kilometres, which is
+     * what the CRA asks for, whatever units the app shows; elsewhere it follows the app.
+     */
+    fun inMiles(country: String, units: com.dannylombardo.gpstracker.data.UnitSystem): Boolean =
+        !country.equals("CA", ignoreCase = true) && units.usesMiles
+
+    fun csv(y: Year, cars: List<Car>, zone: ZoneId, miles: Boolean = false, placeOf: (Trip) -> Pair<String?, String?>): String {
+        // Kilometres as stored, or miles for a logbook kept outside Canada.
+        val unit = if (miles) "mi" else "km"
+        fun dist(km: Double) = if (miles) km / com.dannylombardo.gpstracker.data.Units.KM_PER_MILE else km
         val names = cars.associate { it.id to it.name }
         val date = DateTimeFormatter.ofPattern("yyyy-MM-dd")
         val time = DateTimeFormatter.ofPattern("HH:mm")
@@ -101,7 +111,7 @@ object Logbook {
         fun row(vararg cells: String?) = cells.joinToString(",") { CsvExport.escape(it) }
         val lines = mutableListOf(
             row("Business logbook ${y.year}"),
-            row("Date", "Start", "End", "Car", "From", "To", "Reason", "Distance (km)", "Tolls", "Parking"),
+            row("Date", "Start", "End", "Car", "From", "To", "Reason", "Distance ($unit)", "Tolls", "Parking"),
         )
         y.businessTrips.forEach { t ->
             val s = Instant.ofEpochMilli(t.startTime).atZone(zone)
@@ -109,7 +119,7 @@ object Logbook {
             val (from, to) = placeOf(t)
             lines += row(
                 date.format(s), time.format(s), time.format(e), t.carId?.let { names[it] },
-                from, to, t.purposeNote, num(t.distanceMeters / 1000, 2),
+                from, to, t.purposeNote, num(dist(t.distanceMeters / 1000), 2),
                 t.tollCost?.let { num(it, 2) }, t.parkingCost?.let { num(it, 2) },
             )
         }
@@ -118,13 +128,13 @@ object Logbook {
         }
         lines += ""
         lines += row(
-            "Car", "Total km", "Business km", "Business use (%)",
-            "Odometer 1 Jan", "Odometer 31 Dec", "Km by odometer",
+            "Car", "Total $unit", "Business $unit", "Business use (%)",
+            "Odometer 1 Jan", "Odometer 31 Dec", "${if (miles) "Miles" else "Km"} by odometer",
         )
         y.cars.forEach { c ->
             lines += row(
-                c.car?.name ?: "No car", num(c.totalKm), num(c.businessKm), num(c.businessShare * 100),
-                c.odometerStart?.let { num(it, 0) }, c.odometerEnd?.let { num(it, 0) }, c.odometerKm?.let { num(it, 0) },
+                c.car?.name ?: "No car", num(dist(c.totalKm)), num(dist(c.businessKm)), num(c.businessShare * 100),
+                c.odometerStart?.let { num(dist(it), 0) }, c.odometerEnd?.let { num(dist(it), 0) }, c.odometerKm?.let { num(dist(it), 0) },
             )
         }
         lines += ""
@@ -139,6 +149,7 @@ object Logbook {
                 String.format(Locale.US, "$%.2f", y.tolls + y.parking),
             )
         }
+        if (!miles) lines += row("Distances are in kilometres, the unit the Canada Revenue Agency asks for, whatever units the app shows.")
         val missing = y.cars.filter { it.odometerKm == null }.map { it.car?.name ?: "No car" }
         lines += row(
             if (missing.isEmpty()) {

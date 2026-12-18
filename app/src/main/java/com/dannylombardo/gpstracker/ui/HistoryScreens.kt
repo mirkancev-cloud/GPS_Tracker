@@ -194,7 +194,7 @@ private fun WeekHeader(
         title = title,
         detail = "$drives · ${formatDuration(week.drivingMillis, zero = "0 min")}$others",
         value = kmNumber(week.distanceMeters),
-        unit = "km",
+        unit = distanceUnit(),
         open = open,
         onToggle = onToggle,
         modifier = modifier,

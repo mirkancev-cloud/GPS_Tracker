@@ -496,6 +496,8 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
                 }
             }
         }
+        // Import from other apps, bookkeeping layouts and the full open-format export.
+        item { DataTransferSections() }
         item {
             GroupedSection(header = "Spreadsheets", footer = "Opens in Excel, Google Sheets or Numbers. Handy for mileage claims and expenses.") {
                 GroupedRow("Drives", icon = Icons.Rounded.TableChart, iconColor = MaterialTheme.apple.blue, subtitle = "Date, car, driver, km, time, speeds, score", showChevron = true, onClick = { drives.launch("drives-$stamp.csv") })

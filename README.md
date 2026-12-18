@@ -338,6 +338,63 @@ that leave the phone. **Delete everything** asks you to type DELETE, then wipes 
 setting and file of the app, turns off automatic backup and closes the app, which then opens like
 a fresh install. Backup files you saved yourself are not deleted.
 
+## Importing from other apps
+
+**Settings → Your data → Import from another app** reads a CSV file exported by another app, or
+any spreadsheet saved as CSV. The app guesses whose file it is and which column is which from the
+column titles, and shows how many drives or fill-ups it will add before saving anything. You can
+change the source, the units (kilometres or miles, litres or US gallons), whether dates are day
+first, and which column feeds each field; that's how a spreadsheet of your own is matched up.
+Anything already in the app is skipped (a drive starting within two minutes with the same
+distance; a fill-up within twelve hours with the same litres). Imported drives come in as trips
+added by hand: they have no route, and are marked as driven by you.
+
+The column layouts below were written from each app's documented export, not tested against real
+exported files, so treat all four as best effort and check the preview:
+
+- **MileIQ** (drives): `START_DATE*`, `END_DATE*`, `CATEGORY*`, `START*`, `STOP*`, `MILES*`, `PURPOSE`, `NOTES`; miles, month-first dates.
+- **Driversnote** (drives): `Date`, `Start time`, `End time`, `From`, `To`, `Distance (km)` or miles, `Purpose`, `Note`.
+- **Fuelly** (fill-ups): `fuelup_date`, `gallons` or `litres`, `price` (per gallon or litre), `partial_fuelup`, `brand`.
+- **Drivvo** (fill-ups): the `##Refuelling` part of its file: `Date`, `Volume`, `Price / L`, `Total cost`, `Full tank`, `Gas station`.
+
+## Open-format export and bookkeeping files
+
+Also under **Your data**:
+
+- **Export everything** saves one ZIP with every database table as a CSV file (as stored: metric,
+  times in milliseconds since 1970 UTC) and each recorded drive's route as a GPX track. It can be
+  read without Driven. Receipt photos aren't in it; the backup has those.
+- **QuickBooks mileage** saves a year's business drives in the trip layout QuickBooks' mileage
+  import reads, which is the one MileIQ exports (`START_DATE*`, `END_DATE*`, `CATEGORY*`, `START*`,
+  `STOP*`, `MILES*`, `MILES_VALUE`, `PARKING`, `TOLLS`, `TOTAL`, `VEHICLE`, `PURPOSE`, `NOTES`,
+  dates as MM/DD/YYYY HH:mm). The distance is in kilometres in Canada, with a note in each row,
+  and in miles elsewhere when miles are picked.
+- **Wave expenses** saves `Date`, `Description`, `Amount` for Wave's transaction import: one
+  expense line per business drive, valued at the CRA per-km rate, plus its tolls and parking.
+
+Both bookkeeping files are best effort: neither tool publishes a fixed format, so check the first
+import before relying on it.
+
+## Motorcycles, snowmobiles and ATVs
+
+On the **Cars** page, a car's ⋮ menu sets what it is: **Car or truck**, **Motorcycle**,
+**Snowmobile** or **ATV or side-by-side**. That changes its icon there and what upkeep it starts
+with: a motorcycle gets its chain instead of tire rotation, cabin filter and wipers; a snowmobile
+gets its track, ski runners and chaincase oil and no tire or brake jobs; an ATV gets air filter
+cleaning and a driveline check. The winter tire reminder only shows for cars and trucks. Pick the
+type before opening the vehicle's upkeep page for the first time: a list already started isn't
+changed. Drives, fill-ups and fuel economy work the same for every type.
+
+## Units and currency
+
+**Settings → Units and currency** switches every screen between kilometres with L/100km, miles
+with mpg (US gallons), and miles with mpg (UK gallons, fuel still in litres), and sets the currency
+sign ($, €, £, ₺, CHF or your own). Only the display changes: everything is stored in metric and
+money is never converted. Still metric for now: typing in a fill-up (litres, price per litre), a
+hand-typed trip and the odometer (kilometres), the live dash, the PDF report, the recap and the
+notifications. The business logbook stays in kilometres in Canada, with a note saying so, because
+that's what the CRA asks for; in other regions it follows the unit picked.
+
 ## Cars
 
 Every drive and fill-up belongs to a car. The app starts with one car, **My car**, which holds

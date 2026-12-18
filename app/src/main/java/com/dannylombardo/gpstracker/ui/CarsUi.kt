@@ -273,7 +273,7 @@ private fun AllCarsCard(totals: CarStats.Totals, carCount: Int) {
                 style = MaterialTheme.typography.titleMedium,
                 color = onHero,
             )
-            BigNumber(kmNumber(totals.distanceMeters), "km", color = onHero, style = MaterialTheme.typography.displayMedium)
+            BigNumber(kmNumber(totals.distanceMeters), distanceUnit(), color = onHero, style = MaterialTheme.typography.displayMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HeroStat("Drives", totals.driveCount.toString(), onHero, Modifier.weight(1f))
                 HeroStat("Spent on fuel", formatMoney(totals.moneySpent), onHero, Modifier.weight(1f))
@@ -297,7 +297,7 @@ private fun CarCard(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(
-                    Icons.Rounded.DirectionsCar,
+                    rememberVehicleType(overview.car.id).icon,
                     container = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.apple.fill,
                     content = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -326,6 +326,8 @@ private fun CarCard(
                                 onRename()
                             },
                         )
+                        // Car, motorcycle, snowmobile or ATV: changes the icon and the upkeep list.
+                        VehicleTypeMenuItems(overview.car.id, onPicked = { menu = false })
                         if (canDelete) {
                             DropdownMenuItem(
                                 text = { Text("Delete") },

@@ -327,7 +327,7 @@ internal fun plainNumber(value: Double?): String =
 
 internal fun formatSeconds(millis: Long): String = String.format(Locale.getDefault(), "%.1f s", millis / 1000.0)
 
-internal fun formatKmWhole(km: Double): String = String.format(Locale.getDefault(), "%,.0f km", km)
+internal fun formatKmWhole(km: Double): String = String.format(Locale.getDefault(), "%,.0f %s", com.dannylombardo.gpstracker.data.Units.distance(km * 1000), com.dannylombardo.gpstracker.data.Units.distanceUnit())
 
 internal fun shortDate(millis: Long): String =
     com.dannylombardo.gpstracker.ui.formatShortDate(com.dannylombardo.gpstracker.ui.localDateOf(millis))

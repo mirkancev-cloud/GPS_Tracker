@@ -228,7 +228,7 @@ internal fun CountingKm(
     once: String? = null,
 ) {
     val enabled = LocalCountUp.current
-    val target = (meters / 1000).toFloat()
+    val target = com.dannylombardo.gpstracker.data.Units.distance(meters).toFloat()
     val shown = remember {
         val intro = enabled && (once == null || once !in CountUpOnce.played)
         Animatable(if (intro) 0f else target)
@@ -242,7 +242,7 @@ internal fun CountingKm(
         if (once != null && target > 0f) CountUpOnce.played += once
         shown.animateTo(target, tween(durationMillis = 900, easing = Motion.EmphasizedDecelerate))
     }
-    BigNumber(String.format(Locale.getDefault(), "%.1f", shown.value), "km", color = color, style = style, modifier = modifier)
+    BigNumber(String.format(Locale.getDefault(), "%.1f", shown.value), distanceUnit(), color = color, style = style, modifier = modifier)
 }
 
 /** A round frosted arrow button for the coloured headline cards. */

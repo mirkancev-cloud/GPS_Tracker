@@ -493,7 +493,7 @@ private fun ClassicDriveRow(trip: Trip, carName: String?, viewModel: MainViewMod
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(kmNumber(trip.distanceMeters), style = MaterialTheme.typography.titleLarge.tabular())
-                Text("km", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(distanceUnit(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -612,7 +612,7 @@ private fun LiveDriveCard(trip: Trip, cars: List<Car>, car: Car?, onPickCar: (Lo
                 Spacer(Modifier.width(8.dp))
                 Text("Recording a drive", style = MaterialTheme.typography.titleMedium, color = onHero)
             }
-            BigNumber(kmNumber(trip.distanceMeters), "km", color = onHero)
+            BigNumber(kmNumber(trip.distanceMeters), distanceUnit(), color = onHero)
             Text(
                 "Since ${formatTime(trip.startTime)} · ${formatDuration(now - trip.startTime)}",
                 style = MaterialTheme.typography.bodyMedium,

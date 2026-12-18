@@ -280,6 +280,8 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 )
             }
 
+            UnitsSettings()
+
             SortReminderSettings()
 
             GasPricesSettings()

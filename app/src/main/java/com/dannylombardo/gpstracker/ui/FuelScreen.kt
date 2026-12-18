@@ -251,7 +251,7 @@ private fun GaugeEconomy(average: Double, stretches: Int, onHero: Color) {
             value = average.toFloat(),
             max = top,
             valueText = consumptionNumber(average),
-            unit = "L/100km",
+            unit = consumptionUnit(),
             zones = listOf(
                 GaugeZone(0f, 7f, Color(0xFF7CFFB2).copy(alpha = 0.85f)),
                 GaugeZone(7f, 11f, Color.White.copy(alpha = 0.55f)),
@@ -264,7 +264,7 @@ private fun GaugeEconomy(average: Double, stretches: Int, onHero: Color) {
         )
         Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Real economy", style = MaterialTheme.typography.labelMedium, color = onHero.copy(alpha = 0.8f))
-            BigNumber(consumptionNumber(average), "L", color = onHero, style = MaterialTheme.typography.displaySmall)
+            BigNumber(consumptionNumber(average), if (consumptionUnit() == "mpg") "mpg" else "L", color = onHero, style = MaterialTheme.typography.displaySmall)
             Text(
                 "Measured over $stretches full " + if (stretches == 1) "tank" else "tanks",
                 style = MaterialTheme.typography.bodySmall,
@@ -286,7 +286,7 @@ private fun verdict(average: Double): Pair<String, Color> = when {
 private fun BigNumberEconomy(average: Double, stretches: Int, onHero: Color) {
     val (word, tone) = verdict(average)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        BigNumber(consumptionNumber(average), "L/100km", color = onHero, style = MaterialTheme.typography.displayLarge)
+        BigNumber(consumptionNumber(average), consumptionUnit(), color = onHero, style = MaterialTheme.typography.displayLarge)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier
@@ -315,7 +315,7 @@ private fun MeterEconomy(average: Double, stretches: Int, onHero: Color) {
     val (word, _) = verdict(average)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            BigNumber(consumptionNumber(average), "L/100km", color = onHero, style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
+            BigNumber(consumptionNumber(average), consumptionUnit(), color = onHero, style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
             Text(word, style = MaterialTheme.typography.titleMedium, color = onHero, modifier = Modifier.padding(bottom = 6.dp))
         }
         Canvas(Modifier.fillMaxWidth().height(28.dp)) {
@@ -379,7 +379,7 @@ private fun AllCarsEconomyCard(cars: List<Car>, economyByCar: Map<Long, FuelEcon
                         }
                     }
                     if (average != null) {
-                        BigNumber(consumptionNumber(average), "L/100km", color = onHero, style = MaterialTheme.typography.headlineLarge)
+                        BigNumber(consumptionNumber(average), consumptionUnit(), color = onHero, style = MaterialTheme.typography.headlineLarge)
                     } else {
                         Text(
                             "Needs 2 full tanks",

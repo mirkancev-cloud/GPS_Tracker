@@ -624,7 +624,7 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
         val readings = odometerReadings.value
         return withContext(Dispatchers.Default) {
             val y = Logbook.year(year, allTrips.value, cars, zone, readings)
-            Logbook.csv(y, cars, zone) { t ->
+            Logbook.csv(y, cars, zone, miles = Logbook.inMiles(java.util.Locale.getDefault().country, com.dannylombardo.gpstracker.data.Units.system)) { t ->
                 if (t.isManual) {
                     t.fromPlace to t.toPlace
                 } else {

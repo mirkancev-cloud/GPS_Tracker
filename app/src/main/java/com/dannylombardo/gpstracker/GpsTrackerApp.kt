@@ -35,6 +35,8 @@ class GpsTrackerApp : Application() {
         // Puts the weekly backup job back if it went missing (cheap when it's already there).
         AutoBackup.ensureScheduled(this)
         // Monday's weekly summary; set again on every start in case it was lost.
+        // Units and currency picked in Settings, before any screen formats a number.
+        com.dannylombardo.gpstracker.data.UnitPrefs.load(this)
         WeeklyDigestAlarm.schedule(this)
         com.dannylombardo.gpstracker.garage.SortReminderAlarm.schedule(this)
         // The optional time-to-leave reminder (off by default).
