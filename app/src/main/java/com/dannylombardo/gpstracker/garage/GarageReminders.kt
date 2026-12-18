@@ -31,6 +31,7 @@ object GarageReminders {
     private const val ID_BUDGET = 7_200
     private const val ID_MAINTENANCE_BASE = 7_300
     private const val ID_GLOVEBOX_BASE = 7_900
+    private const val ID_WARRANTY_BASE = 8_300
 
     /** How few kilometres left counts as low. */
     const val LOW_RANGE_KM = 80.0
@@ -56,6 +57,7 @@ object GarageReminders {
         if (carId != null) checkLowFuel(context, carId, trips, fuelUps)
         checkBudget(context, fuelUps)
         checkGlovebox(context)
+        checkWarranties(context, trips)
         GarageWidget.updateAll(context)
     }
 
@@ -76,6 +78,25 @@ object GarageReminders {
             val marks = (box.reminded?.split(',').orEmpty() + due.map { it.second }).filter { it.isNotBlank() }.takeLast(20)
             dao.saveGlovebox(box.copy(reminded = marks.joinToString(",")))
         }
+    }
+
+    /** Warranties about to end (30 days or 1,500 km out) and ones that just ended, once each. */
+    suspend fun checkWarranties(context: Context, trips: List<com.dannylombardo.gpstracker.data.Trip>) {
+        if (!GaragePrefs.maintenanceReminder(context)) return
+        val items = WarrantyPrefs.load(context)
+        if (items.isEmpty()) return
+        val cars = AppDatabase.get(context).carDao().all().associate { it.id to it.name }
+        val dao = GarageDatabase.get(context).dao()
+        val today = LocalDate.now()
+        var changed = false
+        val updated = items.map { item ->
+            val odometer = Maintenance.odometerKm(dao.spec(item.carId), trips, item.carId)
+            val (mark, title, text) = Warranty.reminder(Warranty.status(item, odometer, today), cars[item.carId]) ?: return@map item
+            notify(context, ID_WARRANTY_BASE + (item.id % 500).toInt(), title, text)
+            changed = true
+            item.copy(reminded = item.reminded + mark)
+        }
+        if (changed) WarrantyPrefs.save(context, updated)
     }
 
     suspend fun checkMaintenance(context: Context, trips: List<com.dannylombardo.gpstracker.data.Trip>) {

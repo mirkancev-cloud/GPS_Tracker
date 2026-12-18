@@ -125,6 +125,30 @@
                 android:resource="@xml/widget_garage_info" />
         </receiver>
 
+        <receiver
+            android:name=".garage.WeekWidget"
+            android:exported="false"
+            android:label="@string/widget_week_description">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_week_info" />
+        </receiver>
+
+        <receiver
+            android:name=".garage.FuelWidget"
+            android:exported="false"
+            android:label="@string/widget_fuel_description">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_fuel_info" />
+        </receiver>
+
         <!-- Has Google Play services fetch the text recognition model at install, so the
              first "Scan pump display" doesn't have to wait for it. -->
         <meta-data

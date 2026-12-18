@@ -519,7 +519,7 @@ private fun RunCardButton(mine: RunFigures, extras: RacingExtrasViewModel) {
                 scope.launch {
                     val intent = withContext(Dispatchers.IO) {
                         val bitmap = com.dannylombardo.gpstracker.share.RunCard.render(content, accent.toArgb(), context.getString(com.dannylombardo.gpstracker.R.string.app_name))
-                        com.dannylombardo.gpstracker.share.DriveSharing.prepare(context, bitmap, "driven-run-${mine.run.id}.png")
+                        com.dannylombardo.gpstracker.share.DriveSharing.prepare(context, bitmap, "driven-run-${mine.run.id}.png", title = "Share run card")
                     }
                     context.startActivity(intent)
                 }

@@ -203,6 +203,7 @@ internal fun MaintenanceScreen(vm: GarageViewModel, onBack: () -> Unit) {
                 }
             }
         }
+        warrantyItem(g.car.id, g.odometerKm)
         winterTireSettingItem(insights)
     }
 

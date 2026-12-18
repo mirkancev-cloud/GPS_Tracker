@@ -193,6 +193,7 @@ internal fun GarageScreen(
                 com.dannylombardo.gpstracker.ui.GroupedRow("Road trips", subtitle = "Several days of driving as one trip", showChevron = true, onClick = { vm.open(GaragePage.RoadTrips) })
             }
         }
+        garage?.let { g -> beforeYouBuyItem(g) }
         item(key = "owning-title") { SectionTitle("Owning it") }
         item(key = "owning") { OwningRows(vm) }
         item(key = "more") { MoreRows(vm) }

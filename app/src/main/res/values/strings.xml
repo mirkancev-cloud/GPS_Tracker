@@ -6,6 +6,10 @@
     <string name="channel_driver_check_description">Asks after each drive whether you were the driver</string>
     <string name="channel_fuel_name">Fill-ups</string>
     <string name="channel_fuel_description">Offers to log a fill-up after a drive stops at a gas station</string>
+    <string name="widget_week_description">This week\'s kilometres, drives and fuel spend</string>
+    <string name="widget_fuel_description">Your real L/100km and last fill-up</string>
+    <string name="widget_this_week">THIS WEEK</string>
+    <string name="widget_fuel">FUEL</string>
     <string name="widget_description">This week\'s kilometres and your last drive</string>
     <string name="tile_drive_label">Drive</string>
 </resources>

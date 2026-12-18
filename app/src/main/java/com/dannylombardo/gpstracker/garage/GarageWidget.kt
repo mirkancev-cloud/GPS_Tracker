@@ -49,6 +49,8 @@ class GarageWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, GarageWidget::class.java))
             if (ids.isNotEmpty()) render(context, manager, ids)
+            // The two small widgets redraw whenever this one does.
+            runCatching { MoreWidgets.updateAll(context) }
         }
 
         /** Fire-and-forget version for places that aren't in a coroutine. */
