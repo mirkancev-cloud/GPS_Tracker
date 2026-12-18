@@ -91,6 +91,13 @@ Each evening (7:30 by default) one notification reminds you when today has drive
 Tapping it opens a short list of the last week's unmarked drives with **Business** and
 **Personal** buttons, one tap each. **Settings → Drives to sort** changes the time or turns it off.
 
+## Getting started
+
+For the first days the **Drives** tab shows a **Finish setting up** card with a progress bar: name
+your car, let Driven run in the background (the battery exemption), pick your car's Bluetooth, log
+a first fill-up and sort a first drive. Each line opens the place to do it. The card goes away
+when all five are done, or when you tap **Dismiss**.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back
