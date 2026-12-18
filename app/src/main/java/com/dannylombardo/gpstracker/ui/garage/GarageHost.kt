@@ -71,7 +71,7 @@ fun GarageOverlay(vm: GarageViewModel, onOpenTrip: (Long) -> Unit) {
                 GaragePage.Score -> ScoreScreen(vm, onBack = vm::close, onOpenTrip = openTrip)
                 GaragePage.Records -> RecordsScreen(vm, onBack = vm::close, onOpenTrip = openTrip)
                 GaragePage.Places -> PlacesScreen(vm, onBack = vm::close)
-                GaragePage.Data -> DataScreen(vm, onBack = vm::close)
+                GaragePage.Data -> DataScreen(vm, onBack = vm::close, onOpenTrip = openTrip)
                 GaragePage.MissedDrive -> MissedDriveScreen(onBack = vm::close)
                 GaragePage.Privacy -> PrivacyScreen(vm, onBack = vm::close)
                 is GaragePage.Wrapped -> WrappedScreen(vm, p.period, onBack = vm::close)
