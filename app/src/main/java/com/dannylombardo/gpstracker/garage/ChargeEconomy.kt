@@ -8,8 +8,9 @@ import java.time.ZoneId
 /**
  * Real electricity use, measured the way fuel is: charge to full, drive, charge to full
  * again, and the kWh put in since (part charges included) are what the driving in between
- * used. For a plug-in hybrid the distance includes the kilometres driven on gas, so its
- * figure is electricity per 100 km of all driving, not of electric driving alone.
+ * used. A plug-in hybrid also drives on gas: the kilometres its fill-ups account for, at the
+ * gas-only consumption you give it, are taken off first ([gasKmFromFuel]), and until you
+ * give that number no kWh/100km is shown for it rather than a misleading one.
  *
  * Winter and summer are compared once there's a measured stretch in each, because cold
  * weather is the biggest swing in an electric car's range.
@@ -40,7 +41,12 @@ object ChargeEconomy {
     /** A home charge's cost at the car's home rate; null when no rate is set. */
     fun homeCost(kwh: Double, homeRate: Double?): Double? = homeRate?.let { kwh * it }
 
-    fun summarise(charges: List<Charge>, trips: List<Trip>): Summary {
+    /**
+     * [gasKm] says how many of the kilometres in a stretch of time were driven on gas (a
+     * plug-in hybrid's fill-ups over its gas-only consumption); they're taken off, so the
+     * figure is electricity per 100 km driven on electricity. Leave it out for an electric car.
+     */
+    fun summarise(charges: List<Charge>, trips: List<Trip>, gasKm: ((from: Long, until: Long) -> Double)? = null): Summary {
         val sorted = charges.sortedWith(compareBy({ it.time }, { it.id }))
         val driven = trips.filter { it.endTime != null && it.deletedAt == null && it.countsForCar }
         val stretches = mutableListOf<Stretch>()
@@ -56,7 +62,8 @@ object ChargeEconomy {
             kwh += c.kwh
             cost += c.cost
             if (c.isFull) {
-                val meters = driven.filter { it.startTime >= from.time && it.startTime < c.time }.sumOf { it.distanceMeters }
+                val all = driven.filter { it.startTime >= from.time && it.startTime < c.time }.sumOf { it.distanceMeters }
+                val meters = (all - (gasKm?.invoke(from.time, c.time) ?: 0.0) * 1000).coerceAtLeast(0.0)
                 stretches += Stretch(c.id, c.time, kwh, cost, meters)
                 lastFull = c
                 kwh = 0.0
@@ -64,6 +71,15 @@ object ChargeEconomy {
             }
         }
         return Summary(stretches, sorted)
+    }
+
+    /**
+     * The kilometres a plug-in hybrid drove on gas in a stretch: the litres bought in it over
+     * its gas-only L/100km. Fuel is bought before it's burned, so over one short stretch this
+     * is rough; over several it evens out.
+     */
+    fun gasKmFromFuel(fuelUps: List<com.dannylombardo.gpstracker.data.FuelUp>, gasLitresPer100: Double): (Long, Long) -> Double = { from, until ->
+        fuelUps.filter { it.deletedAt == null && it.time >= from && it.time < until }.sumOf { it.litres } / gasLitresPer100 * 100
     }
 
     enum class Season { WINTER, SUMMER }

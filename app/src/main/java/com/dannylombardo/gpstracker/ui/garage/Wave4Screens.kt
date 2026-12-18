@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.rounded.AttachMoney
 import androidx.compose.material.icons.rounded.EvStation
 import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.TireRepair
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -86,6 +87,15 @@ internal fun MoreRows(vm: GarageViewModel) {
         )
         RowDivider()
         GroupedRow(
+            "Recall check",
+            icon = Icons.Rounded.Warning,
+            iconColor = MaterialTheme.apple.red,
+            subtitle = "Transport Canada's recall list for this model",
+            showChevron = true,
+            onClick = { vm.open(GaragePage.Recalls) },
+        )
+        RowDivider()
+        GroupedRow(
             "Drivers",
             icon = Icons.Rounded.People,
             iconColor = MaterialTheme.apple.indigo,
@@ -106,6 +116,9 @@ internal fun EnergyScreen(vm: GarageViewModel, onBack: () -> Unit) {
     var cost by remember { mutableStateOf("") }
     var atHome by remember { mutableStateOf(true) }
     var full by remember { mutableStateOf(true) }
+    // The charge being corrected, when one was tapped in the list.
+    var editing by remember { mutableStateOf<Charge?>(null) }
+    var gasOnly by remember(c?.id) { mutableStateOf(plainNumber(c?.let { vm.phevGasLitresPer100(it.id) })) }
 
     GarageList(title = "Energy and charging", subtitle = c?.name, onBack = onBack) {
         if (c == null) return@GarageList
@@ -141,11 +154,25 @@ internal fun EnergyScreen(vm: GarageViewModel, onBack: () -> Unit) {
                                 "${((seasons.first / seasons.second - 1) * 100).toInt()}% more in the cold."
                             s.kwhPer100Km == null -> "Charge to full twice and the real kWh/100km shows here, measured between full charges."
                             else -> "Winter and summer are compared once each has a measured stretch." +
-                                if (c.power.burnsFuel) " For a plug-in hybrid this is electricity per 100 km of all driving." else ""
+                                if (c.power.burnsFuel) " Gas kilometres are taken off using the gas-only figure below." else ""
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            }
+        }
+        if (c.power.burnsFuel) {
+            item {
+                GroupedSection(
+                    header = "On gas alone",
+                    footer = "A plug-in hybrid's L/100km when the battery is empty (the maker's hybrid-mode figure works). " +
+                        "With it, the kilometres your fill-ups account for are taken off, so kWh/100km is for electric driving only. Without it, none is shown.",
+                ) {
+                    InputRow("Gas-only consumption", gasOnly, {
+                        gasOnly = it
+                        vm.setPhevGasLitresPer100(c.id, parseNumber(it)?.takeIf { v -> v > 0 })
+                    }, "6.5", unit = "L/100km", number = true)
                 }
             }
         }
@@ -162,7 +189,7 @@ internal fun EnergyScreen(vm: GarageViewModel, onBack: () -> Unit) {
             val homeCost = energy?.takeIf { atHome }?.let { ChargeEconomy.homeCost(it, c.homeRate) }
             val paid = parseNumber(cost)?.takeIf { it >= 0 } ?: homeCost
             GroupedSection(
-                header = "Log a charge",
+                header = if (editing != null) "Change this charge" else "Log a charge",
                 footer = if (homeCost != null && cost.isBlank()) "Cost at your home rate: ${formatMoney(homeCost)}" else null,
             ) {
                 InputRow("Energy", kwh, { kwh = it }, "0.0", unit = "kWh", number = true)
@@ -171,21 +198,32 @@ internal fun EnergyScreen(vm: GarageViewModel, onBack: () -> Unit) {
                 GroupedRow("Charged to full", subtitle = "Turn off for a part charge", trailing = { AppSwitch(full, { full = it }) })
             }
             Spacer(Modifier.height(12.dp))
-            PrimaryButton(
-                "Add charge",
-                enabled = energy != null && paid != null,
-                onClick = {
-                    if (energy != null && paid != null) {
-                        vm.addCharge(Charge(carId = c.id, time = System.currentTimeMillis(), kwh = energy, cost = paid, atHome = atHome, isFull = full))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton(
+                    if (editing != null) "Save changes" else "Add charge",
+                    enabled = energy != null && paid != null,
+                    onClick = {
+                        if (energy != null && paid != null) {
+                            val base = editing ?: Charge(carId = c.id, time = System.currentTimeMillis(), kwh = 0.0, cost = 0.0, atHome = true, isFull = true)
+                            vm.addCharge(base.copy(kwh = energy, cost = paid, atHome = atHome, isFull = full))
+                            editing = null
+                            kwh = ""
+                            cost = ""
+                        }
+                    },
+                )
+                if (editing != null) {
+                    TintedButton("Cancel", onClick = {
+                        editing = null
                         kwh = ""
                         cost = ""
-                    }
-                },
-            )
+                    })
+                }
+            }
         }
         val charges = summary?.charges.orEmpty().sortedByDescending { it.time }
         if (charges.isNotEmpty()) {
-            item { SectionTitle("Charges") }
+            item { SectionTitle("Charges", trailing = "Tap one to change it") }
             item {
                 GroupedSection {
                     charges.forEachIndexed { i, x ->
@@ -193,6 +231,13 @@ internal fun EnergyScreen(vm: GarageViewModel, onBack: () -> Unit) {
                         GroupedRow(
                             "${oneDecimal(x.kwh)} kWh · ${formatMoney(x.cost)}",
                             subtitle = listOf(shortDate(x.time), if (x.atHome) "Home" else "Public", if (x.isFull) "Full" else "Part").joinToString(" · "),
+                            onClick = {
+                                editing = x
+                                kwh = plainNumber(x.kwh)
+                                cost = plainNumber(x.cost)
+                                atHome = x.atHome
+                                full = x.isFull
+                            },
                             trailing = { DeleteButton { vm.deleteCharge(x.id) } },
                         )
                     }
@@ -362,6 +407,9 @@ internal fun GigScreen(vm: GarageViewModel, onBack: () -> Unit) {
 @Composable
 internal fun DriversScreen(vm: GarageViewModel, onBack: () -> Unit) {
     val totals by vm.driverTotals.collectAsStateWithLifecycle()
+    val drivers by vm.drivers.collectAsStateWithLifecycle()
+    var summaryFor by remember { mutableStateOf<com.dannylombardo.gpstracker.data.HouseholdDriver?>(null) }
+    summaryFor?.let { DriverSummaryDialog(vm, it, onDismiss = { summaryFor = null }) }
     var name by remember { mutableStateOf("") }
     GarageList(title = "Drivers", subtitle = "Who drives your cars", onBack = onBack) {
         item {
@@ -370,8 +418,9 @@ internal fun DriversScreen(vm: GarageViewModel, onBack: () -> Unit) {
                     if (i > 0) RowDivider(16.dp)
                     GroupedRow(
                         r.name,
-                        subtitle = "${r.drives} drives · ${formatDuration(r.millis, zero = "0 min")}",
+                        subtitle = "${r.drives} drives · ${formatDuration(r.millis, zero = "0 min")}" + if (r.driverId != null) " · tap for a weekly summary" else "",
                         value = formatKmWhole(r.km),
+                        onClick = r.driverId?.let { id -> { summaryFor = drivers.firstOrNull { d -> d.id == id } } },
                         trailing = r.driverId?.let { id -> { DeleteButton { vm.deleteDriver(id) } } },
                     )
                 }

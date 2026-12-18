@@ -21,10 +21,18 @@ object FuelPlan {
         val overPace: Boolean get() = projected > budget
     }
 
-    fun budget(fuelUps: List<FuelUp>, monthlyBudget: Double, today: java.time.LocalDate, zone: ZoneId): Budget {
+    /** [charges] are an electric or plug-in car's fuel, so they count against the same budget. */
+    fun budget(
+        fuelUps: List<FuelUp>,
+        monthlyBudget: Double,
+        today: java.time.LocalDate,
+        zone: ZoneId,
+        charges: List<com.dannylombardo.gpstracker.data.Charge> = emptyList(),
+    ): Budget {
         val month = YearMonth.from(today)
         val spent = fuelUps.filter { it.deletedAt == null && YearMonth.from(Instant.ofEpochMilli(it.time).atZone(zone)) == month }
-            .sumOf { it.totalCost }
+            .sumOf { it.totalCost } +
+            charges.filter { YearMonth.from(Instant.ofEpochMilli(it.time).atZone(zone)) == month }.sumOf { it.cost }
         val day = today.dayOfMonth
         val days = month.lengthOfMonth()
         // Early in the month one fill-up says little about pace, so don't project from it yet.
