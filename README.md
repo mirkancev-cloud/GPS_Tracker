@@ -304,6 +304,21 @@ Worked out on the phone from what the app already records; nothing new is stored
   March 16 to April 30. **×** hides it until the next season; **Garage → Upkeep → Winter tire
   reminder** turns it off. It is only a card in the app: no notification is scheduled.
 
+## Look and feel
+
+The app follows Material 3 in light and dark mode. **Settings > Theme & layout** picks a colour
+theme, fonts, text size, a layout (tab bar, card style, corners, spacing) and the designs of the
+main cards; **Wallpaper colours** (Android 12 and up) matches the app to your wallpaper, headline
+card included.
+
+Every colour theme is built from one seed colour into a full tonal scheme: pages and cards are
+quiet, near-neutral surfaces, and the theme colour is kept for emphasis (buttons, the selected
+tab, the headline card). Dark mode uses a near-black page with each card level a step lighter, or
+true black with **Pure black**. Text pairings are checked in the unit tests to meet 4.5:1
+contrast in every theme, and the faintest text is nudged until it does. Numbers use same-width
+digits so they don't jiggle as they change, cards grow and shrink smoothly, and the back gesture
+previews where it leads on Android 13 and up.
+
 ## Installing
 
 **[Download the latest APK](https://github.com/dannylombardo/GPS_Tracker/releases/latest/download/gps-tracker.apk)**
