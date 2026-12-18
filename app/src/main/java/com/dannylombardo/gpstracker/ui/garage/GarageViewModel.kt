@@ -15,6 +15,8 @@ import com.dannylombardo.gpstracker.data.TripRepository
 import com.dannylombardo.gpstracker.garage.Backup
 import com.dannylombardo.gpstracker.garage.CarSpec
 import com.dannylombardo.gpstracker.garage.CsvExport
+import com.dannylombardo.gpstracker.garage.DriveAnalysis
+import com.dannylombardo.gpstracker.garage.Logbook
 import com.dannylombardo.gpstracker.garage.DriveInsight
 import com.dannylombardo.gpstracker.garage.FuelPlan
 import com.dannylombardo.gpstracker.garage.GaragePrefs
@@ -364,6 +366,35 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
                 CsvExport.fillUps(allFuelUps.value, cars, stats, zone)
             }
             CsvKind.MAINTENANCE -> CsvExport.maintenance(logs.value, cars, zone)
+        }
+        withContext(Dispatchers.IO) {
+            app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                ?: error("Couldn't open the file")
+        }
+        "Saved"
+    }
+
+    /** The business logbook for [year] as a spreadsheet, for the CRA or an accountant. */
+    fun exportLogbook(year: Int, uri: Uri) = runFileJob("Making the logbook") {
+        val cars = cars.value
+        val insights = insightMap.value
+        val named = places.value?.places.orEmpty().filter { it.kind != PlaceKind.OTHER || it.savedId != null }
+        fun placeAt(lat: Double?, lon: Double?): String? {
+            if (lat == null || lon == null) return null
+            val nearest = named.minByOrNull { DriveAnalysis.metersBetween(it.latitude, it.longitude, lat, lon) }
+            return nearest?.takeIf { DriveAnalysis.metersBetween(it.latitude, it.longitude, lat, lon) <= Places.RADIUS_M }?.name
+                ?: String.format(java.util.Locale.US, "%.5f, %.5f", lat, lon)
+        }
+        val text = withContext(Dispatchers.Default) {
+            val y = Logbook.year(year, allTrips.value, cars, zone)
+            Logbook.csv(y, cars, zone) { t ->
+                if (t.isManual) {
+                    t.fromPlace to t.toPlace
+                } else {
+                    val i = insights[t.id]
+                    placeAt(i?.startLat, i?.startLon) to placeAt(i?.endLat, i?.endLon)
+                }
+            }
         }
         withContext(Dispatchers.IO) {
             app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }

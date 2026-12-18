@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dannylombardo.gpstracker.data.Car
+import com.dannylombardo.gpstracker.data.TripPurpose
 import com.dannylombardo.gpstracker.data.CarRepository
 import com.dannylombardo.gpstracker.data.CarStats
 import com.dannylombardo.gpstracker.data.DailySummary
@@ -390,6 +391,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setDriver(tripId: Long, driver: Driver) {
         DriverCheck.dismiss(app, tripId)
         viewModelScope.launch { repository.setDriver(tripId, driver) }
+    }
+
+    fun setPurpose(tripId: Long, purpose: TripPurpose?, note: String?) {
+        viewModelScope.launch { repository.setPurpose(tripId, purpose, note) }
     }
 
     fun openTrip(tripId: Long) {

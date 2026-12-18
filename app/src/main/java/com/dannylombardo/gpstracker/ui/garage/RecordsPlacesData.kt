@@ -332,6 +332,8 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit) {
     val drives = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(csv)) { uri -> uri?.let { vm.exportCsv(GarageViewModel.CsvKind.DRIVES, it) } }
     val fills = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(csv)) { uri -> uri?.let { vm.exportCsv(GarageViewModel.CsvKind.FILL_UPS, it) } }
     val jobs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(csv)) { uri -> uri?.let { vm.exportCsv(GarageViewModel.CsvKind.MAINTENANCE, it) } }
+    var logbookYear by remember { mutableStateOf(today.year) }
+    val logbook = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(csv)) { uri -> uri?.let { vm.exportLogbook(logbookYear, it) } }
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri -> uri?.let { vm.exportPdf(ranges[pdfRange], it) } }
     val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> uri?.let(vm::backup) }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { confirmRestore = it } }
@@ -346,6 +348,24 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit) {
                         Spacer(Modifier.width(12.dp))
                         Text("$busy…", style = MaterialTheme.typography.titleSmall)
                     }
+                }
+            }
+        }
+        item {
+            GroupedSection(
+                header = "Business logbook",
+                footer = "Every drive you marked Business: date, where from and to, the reason and the km, plus each car's total km and business share, as the CRA asks. Mark drives on each drive's page.",
+            ) {
+                listOf(today.year, today.year - 1).forEachIndexed { index, year ->
+                    if (index > 0) RowDivider()
+                    GroupedRow(
+                        "Logbook $year",
+                        icon = Icons.Rounded.TableChart,
+                        iconColor = MaterialTheme.apple.indigo,
+                        subtitle = "Business drives and km for $year",
+                        showChevron = true,
+                        onClick = { logbookYear = year; logbook.launch("business-logbook-$year.csv") },
+                    )
                 }
             }
         }

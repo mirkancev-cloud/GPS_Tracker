@@ -37,7 +37,14 @@ data class Trip(
     val plannedRoute: String? = null,
     @ColumnInfo(defaultValue = "0") val isRoundTrip: Boolean = false,
     @ColumnInfo(defaultValue = "0") val notMyCar: Boolean = false,
+    /** Business or personal, for the tax logbook; null until the driver says. Stored by [TripPurpose.name]. */
+    val purpose: String? = null,
+    /** Why a business drive was made (a client, a site, an errand), for the logbook. */
+    val purposeNote: String? = null,
 ) {
+    /** Business or personal, or null while unanswered. */
+    val tripPurpose: TripPurpose? get() = TripPurpose.fromName(purpose)
+
     /** Counts towards your own totals: you drove (or haven't said), in one of your cars. */
     val countsAsMine: Boolean get() = isMine != false && !notMyCar
 

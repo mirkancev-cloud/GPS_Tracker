@@ -52,6 +52,20 @@ tab or **Add a trip the phone missed** under today's drives.
   speed trace, and its times are an estimate.
 - Only what's typed into search and the two picked places' coordinates leave the phone.
 
+## Business logbook (for taxes)
+
+Each drive's page has **Business or personal?**. Pick **Business** and type the reason (a client,
+a site, an errand); it saves by itself. Drives left unmarked count as personal, so nothing is
+claimed by accident, and only drives you drove (not someone else's) can be business.
+
+**Settings → Your data → Business logbook** saves a spreadsheet for this year or last year with
+what the Canada Revenue Agency asks for: every business drive's date, times, car, where it
+started and ended (your named places, or coordinates), the reason and the kilometres, then each
+car's total kilometres for the year and its business share. It also shows what the business
+kilometres come to at the CRA's per-km allowance rates (73¢ for the first 5,000 km in 2026, 67¢
+after). That figure is an estimate, not tax advice. Add each car's odometer reading at the start
+and end of the year yourself.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back

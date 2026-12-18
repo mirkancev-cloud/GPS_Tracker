@@ -31,6 +31,14 @@ class TripRepository(private val dao: TripDao) {
 
     suspend fun setCar(tripId: Long, carId: Long) = dao.setCar(tripId, carId)
 
+    /** Marks a drive business or personal; the reason is kept only for business drives. */
+    suspend fun setPurpose(tripId: Long, purpose: TripPurpose?, note: String?) =
+        dao.setPurpose(
+            tripId,
+            purpose?.name,
+            note?.trim()?.takeIf { purpose == TripPurpose.BUSINESS && it.isNotEmpty() },
+        )
+
     fun observeBinnedTrips(): Flow<List<Trip>> = dao.observeBinnedTrips()
 
     /** Moves a drive to Recently deleted, out of every list and total. */

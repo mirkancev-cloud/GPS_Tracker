@@ -70,6 +70,11 @@ import com.dannylombardo.gpstracker.data.RouteSmoother
 import com.dannylombardo.gpstracker.data.SpeedBand
 import com.dannylombardo.gpstracker.data.SpeedRuns
 import com.dannylombardo.gpstracker.data.Trip
+import com.dannylombardo.gpstracker.data.TripPurpose
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.delay
 import com.dannylombardo.gpstracker.ui.theme.RouteColors
 import com.dannylombardo.gpstracker.ui.theme.HeroColors
 import androidx.compose.ui.text.font.FontStyle
@@ -252,6 +257,9 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
                         )
                     }
                     DriverCard(trip, onAnswer = { viewModel.setDriver(trip.id, it) })
+                    if (trip.countsAsMine) {
+                        PurposeCard(trip, onSave = { purpose, note -> viewModel.setPurpose(trip.id, purpose, note) })
+                    }
                     if (cars.size > 1 && trip.countsForCar) {
                         CarCard(cars, trip.carId, onPick = { viewModel.setTripCar(trip.id, it) })
                     }
@@ -734,6 +742,50 @@ private fun DriverCard(trip: Trip, onAnswer: (Driver) -> Unit) {
                     Driver.ME -> "Counts towards your weekly totals and the car's fuel economy."
                     Driver.SOMEONE_ELSE -> "Left out of your weekly totals, but its km still count towards the car's fuel economy."
                     Driver.NOT_MY_CAR -> "Wasn't in your car, so it counts towards nothing: not your totals, not fuel economy."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * Business or personal, for the tax logbook, with the reason for a business drive. The
+ * reason saves itself a moment after typing stops, so there's no Save button to forget.
+ */
+@Composable
+private fun PurposeCard(trip: Trip, onSave: (TripPurpose?, String?) -> Unit) {
+    var note by rememberSaveable(trip.id) { mutableStateOf(trip.purposeNote.orEmpty()) }
+    val purpose = trip.tripPurpose
+    LaunchedEffect(trip.id, note) {
+        if (purpose == TripPurpose.BUSINESS && note.trim() != trip.purposeNote.orEmpty()) {
+            delay(800)
+            onSave(purpose, note)
+        }
+    }
+    GlassCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Business or personal?", style = MaterialTheme.typography.titleMedium)
+            SegmentedControl(
+                options = TripPurpose.entries.map { it.label },
+                selected = purpose?.ordinal,
+                onSelect = { onSave(TripPurpose.entries[it], note) },
+            )
+            if (purpose == TripPurpose.BUSINESS) {
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it.take(200) },
+                    label = { Text("Reason (client, site, errand)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Text(
+                when (purpose) {
+                    null -> "Not marked yet, so it counts as personal. Business drives go in your tax logbook."
+                    TripPurpose.BUSINESS -> "In your business logbook: Settings → Your data → Business logbook."
+                    TripPurpose.PERSONAL -> "Personal: left out of your business logbook."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
