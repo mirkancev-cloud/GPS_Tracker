@@ -96,6 +96,8 @@ dependencies {
     implementation(libs.maplibre)
     // Runs the automatic weekly backup.
     implementation(libs.androidx.work.runtime.ktx)
+    // Google Play's in-app rating card.
+    implementation(libs.play.review.ktx)
 
     testImplementation(libs.junit)
     // The real org.json, since Android's copy is only stubs in plain unit tests.

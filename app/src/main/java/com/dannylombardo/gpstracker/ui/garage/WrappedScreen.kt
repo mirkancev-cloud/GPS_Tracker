@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.dannylombardo.gpstracker.garage.ReviewPrompt
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -128,7 +129,11 @@ internal fun WrappedScreen(vm: GarageViewModel, period: Recap.Period, onBack: ()
                     context.startActivity(Intent.createChooser(send, "Share your recap"))
                 }
                 Spacer(Modifier.width(8.dp))
-                RoundButton(Icons.Rounded.Close, "Close", onBack)
+                RoundButton(Icons.Rounded.Close, "Close") {
+                    // Finishing a recap is a good moment to ask for a rating.
+                    if (pager.currentPage == stories.lastIndex) ReviewPrompt.ask(context)
+                    onBack()
+                }
             }
         }
     }

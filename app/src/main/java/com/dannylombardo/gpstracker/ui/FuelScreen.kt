@@ -67,6 +67,7 @@ import java.time.YearMonth
 @Composable
 internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padding: PaddingValues) {
     val economyByCar by viewModel.economyByCar.collectAsStateWithLifecycle()
+    com.dannylombardo.gpstracker.ui.garage.ReviewOnFirstEconomy(economyByCar.values.any { it.averageLitresPer100Km != null })
     val fuelUpStats by viewModel.fuelUpStats.collectAsStateWithLifecycle()
     val fuelUps by viewModel.fuelUps.collectAsStateWithLifecycle()
     val cars by viewModel.cars.collectAsStateWithLifecycle()

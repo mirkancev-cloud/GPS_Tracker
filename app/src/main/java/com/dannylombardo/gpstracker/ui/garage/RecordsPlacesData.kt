@@ -81,6 +81,7 @@ internal fun RecordsScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: 
     val bests by vm.bests.collectAsStateWithLifecycle()
     val badges by vm.badges.collectAsStateWithLifecycle()
     val b = bests
+    ReviewOnNewRecord(b)
     GarageList(title = "Hall of fame", subtitle = "Records and badges", onBack = onBack) {
         if (b != null) {
             item {
