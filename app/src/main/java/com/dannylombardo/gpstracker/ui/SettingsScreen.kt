@@ -194,6 +194,16 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     },
                 )
                 RowDivider()
+                val garageVm: com.dannylombardo.gpstracker.ui.garage.GarageViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+                GroupedRow(
+                    "Missed a drive?",
+                    icon = Icons.Rounded.Info,
+                    iconColor = MaterialTheme.apple.orange,
+                    subtitle = "See what stopped it and how to fix it",
+                    showChevron = true,
+                    onClick = { garageVm.open(com.dannylombardo.gpstracker.ui.garage.GaragePage.MissedDrive) },
+                )
+                RowDivider()
                 // Phone makers' power savers can stop drive detection; the state is re-read on resume.
                 GroupedRow(
                     "Battery use",

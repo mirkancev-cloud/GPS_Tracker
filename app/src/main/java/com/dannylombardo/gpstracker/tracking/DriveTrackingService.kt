@@ -114,6 +114,7 @@ class DriveTrackingService : LifecycleService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         if (!enterForeground()) {
+            DetectionLogStore.record(this, DetectionEntry.Event.START_REFUSED)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -186,7 +187,11 @@ class DriveTrackingService : LifecycleService() {
                     probeDeadline = maxOf(probeDeadline, System.currentTimeMillis() + trigger.confirmWithinMillis)
                 }
             }
-            else -> startJob = lifecycleScope.launch { startDetection(trigger) }
+            else -> {
+                // Kept for the "Why was a drive missed?" page.
+                DetectionLogStore.record(this, DetectionEntry.Event.TRIGGER, trigger.name)
+                startJob = lifecycleScope.launch { startDetection(trigger) }
+            }
         }
     }
 
@@ -210,12 +215,18 @@ class DriveTrackingService : LifecycleService() {
             return
         }
 
-        probe = DriveConfirmation()
+        // The car's own Bluetooth is proof of a car; the motion sensors alone also fire on
+        // bikes and brisk walks, so those need car-like movement.
+        probe = DriveConfirmation(
+            strict = trigger != DriveTrigger.BLUETOOTH,
+            nonVehicleHint = { ActivityHints.nonVehicleLikely(System.currentTimeMillis()) },
+        )
         probeStartedAt = now
         probeDeadline = now + trigger.confirmWithinMillis
         startJob = null
         updateNotification(force = true)
         if (!startLocationUpdates()) {
+            DetectionLogStore.record(this, DetectionEntry.Event.LOCATION_DENIED)
             requestEnd()
             return
         }
@@ -234,6 +245,7 @@ class DriveTrackingService : LifecycleService() {
 
     /** GPS never saw us driving: forget it, without saving anything, and turn GPS off. */
     private fun falseStart() {
+        probe?.let { DetectionLogStore.record(this, DetectionEntry.Event.NOT_CONFIRMED, it.whyNotConfirmed().name) }
         TrackingPrefs.setFalseStartAt(this, System.currentTimeMillis())
         requestEnd()
     }
@@ -244,6 +256,7 @@ class DriveTrackingService : LifecycleService() {
         if (startJob != null || tripId != null) return
         probeJob?.cancel()
         probeJob = null
+        DetectionLogStore.record(this, DetectionEntry.Event.CONFIRMED)
         startJob = lifecycleScope.launch {
             beginTrip(confirmation.startTimeMillis(probeStartedAt))
             // Fixes that arrive while the trip is being created are still collected by
@@ -629,6 +642,7 @@ class DriveTrackingService : LifecycleService() {
                 )
             } catch (e: IllegalStateException) {
                 Log.w(TAG, "Android refused to start drive tracking", e)
+                DetectionLogStore.record(context, DetectionEntry.Event.START_REFUSED)
             }
         }
     }

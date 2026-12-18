@@ -73,6 +73,7 @@ sealed interface GaragePage {
     data object Places : GaragePage
     data object Data : GaragePage
     data object Privacy : GaragePage
+    data object MissedDrive : GaragePage
     data class Wrapped(val period: Recap.Period) : GaragePage
 }
 
