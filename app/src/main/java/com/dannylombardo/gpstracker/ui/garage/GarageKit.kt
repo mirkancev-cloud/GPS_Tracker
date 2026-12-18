@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dannylombardo.gpstracker.garage.Maintenance
@@ -314,7 +315,7 @@ internal fun InputRow(
 /** A labelled figure for the inside of cards. */
 @Composable
 internal fun Figure(label: String, value: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
-    Column(modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}) {
         Text(value, style = MaterialTheme.typography.titleMedium.tabular(), color = color, maxLines = 1)
         GaugeLabel(label)
     }

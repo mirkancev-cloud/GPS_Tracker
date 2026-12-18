@@ -570,6 +570,17 @@ On the **Racing** tab, on top of the performance meter and lap timer:
   distance, fuel type and consumption (started from your own car's numbers) to see its real cost
   a month and per km, next to what your current car has cost. An estimate, not financial advice.
 
+## Where you've driven, and accessibility
+
+- **Heatmap** (Garage tab → **Where you've driven**): a map of every road in your recorded drives,
+  blue where you've been once and red where you drive all the time, for the last 30 days, 3
+  months, year or all time. It is worked out on the phone from your own routes and nothing is
+  uploaded (the map tiles under it are the usual OpenFreeMap ones). **Share as a picture** makes
+  an image of just the lines, with no map or street names; it only leaves the phone if you tap it.
+- **Accessibility**: section and page titles are headings for TalkBack, figures read together
+  with their labels, canvas charts say what they show, onboarding reads its step number, and
+  buttons grow with large font sizes instead of clipping.
+
 ## Installing
 
 **[Download the latest APK](https://github.com/dannylombardo/GPS_Tracker/releases/latest/download/gps-tracker.apk)**

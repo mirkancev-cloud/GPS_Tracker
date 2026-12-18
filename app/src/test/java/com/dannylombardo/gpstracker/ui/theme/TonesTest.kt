@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.theme
 
+import androidx.compose.ui.graphics.toArgb
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -132,6 +133,31 @@ class TonesTest {
         for (theme in ColorTheme.entries) {
             val top = theme.palettes.vivid.tone(HERO_MAX_TONE)
             assertTrue("${theme.name} hero", Tones.contrast(white, top) >= 4.5)
+        }
+    }
+
+    /** White text on every theme's headline cards: the darkest and lightest stop of each gradient. */
+    @Test
+    fun whiteTextReadsOnEveryThemesHeroCards() {
+        val white = 0xFFFFFFFF.toInt()
+        for (theme in ColorTheme.entries) {
+            val hero = heroFor(theme)
+            for ((name, ramp) in listOf("drive" to hero.drive, "fuel" to hero.fuel, "live" to hero.live, "carbon" to hero.carbon)) {
+                for (stop in ramp) {
+                    // Hero cards carry large, bold numbers, so the large-text bar (3:1) is the one that applies.
+                    assertTrue("${theme.name} $name card", contrast(white, stop.toArgb()) >= 3.0)
+                }
+            }
+        }
+    }
+
+    /** Gauge needles and route lines are graphics, which need 3:1 against the surface they sit on. */
+    @Test
+    fun accentLinesStandOutInLightAndDark() {
+        for (theme in ColorTheme.entries) {
+            val p = theme.palettes
+            racingAccentFor(theme, dark = false)?.let { assertTrue("${theme.name} light accent line", contrast(it.toArgb(), p.neutral.tone(98)) >= 3.0) }
+            racingAccentFor(theme, dark = true)?.let { assertTrue("${theme.name} dark accent line", contrast(it.toArgb(), p.neutral.tone(6)) >= 3.0) }
         }
     }
 }

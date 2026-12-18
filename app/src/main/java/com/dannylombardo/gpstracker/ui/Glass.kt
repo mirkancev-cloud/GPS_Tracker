@@ -90,6 +90,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.dannylombardo.gpstracker.ui.theme.CardStyle
 import com.dannylombardo.gpstracker.ui.theme.LocalDarkTheme
@@ -319,7 +320,7 @@ private fun AppTopBar(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = if (large) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
-            modifier = Modifier.alpha(titleAlpha),
+            modifier = Modifier.alpha(titleAlpha).semantics { heading() },
         )
     }
     val navigationIcon: @Composable () -> Unit = {
@@ -735,7 +736,7 @@ internal fun SectionTitle(
             text,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).semantics { heading() },
         )
         if (trailing != null) {
             Text(
@@ -765,7 +766,7 @@ internal fun GroupedSection(
                 header,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp).semantics { heading() },
             )
         }
         GlassCard(contentPadding = PaddingValues(vertical = 4.dp), shape = MaterialTheme.shapes.large, content = content)
