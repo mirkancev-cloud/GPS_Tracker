@@ -86,11 +86,15 @@ internal fun AllDrivesScreen(
     val carNames = cars.associate { it.id to it.name }
     val thisWeek = WeeklySummary.weekStartOf(LocalDate.now())
     val scrolled by listState.scrolledState()
+    val search = rememberDriveSearch(viewModel)
 
     PageScaffold(
         title = "All drives",
         scrolled = scrolled,
-        onBack = onBack,
+        onBack = {
+            search.onClear()
+            onBack()
+        },
         actions = {
             CarMenuButton(viewModel)
             BinButton(binnedCount, onClick = viewModel::openBin)
@@ -115,6 +119,13 @@ internal fun AllDrivesScreen(
                         icon = { IconBadgeHistory() },
                     )
                 }
+            } else {
+                item(key = "search") { DriveSearchBar(search) }
+            }
+            // While searching, the matching drives replace the week-by-week list.
+            if (search.isActive) {
+                driveSearchResults(search, viewModel, carNames, showCarNames)
+                return@LazyColumn
             }
             history.forEach { week ->
                 val start = week.weekStart

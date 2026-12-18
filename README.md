@@ -73,6 +73,17 @@ through earlier weeks: kilometres driven, a bar for each day, number of drives, 
 wheel, average and top speed, money spent on fuel and litres bought. Below it are that week's
 drives, grouped by day, each with a small outline of its route.
 
+## Searching your drives
+
+**All drives** (the **See all** link on the Drives tab) has a search field and filter chips at the
+top. Type a place (the names the app shows for your drives, like "Home → Work", or the places a
+hand-typed trip went between), a word from a business reason, or a car's name; case and accents
+don't matter. The chips narrow it further: dates (this week, this month, the last 30 days, this
+year, or any days picked on a calendar), **Business**, **Personal** or **Unsorted** (your drives
+not marked yet), and, when every car's drives are listed, a car. The matching drives replace the
+week-by-week list, with how many there are and how far they add up to. **Clear**, or Back, shows
+everything again.
+
 ## Fill-ups and real L/100km
 
 When a drive ends, the app looks at where the car sat still (the end of the drive, plus any
