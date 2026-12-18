@@ -259,6 +259,7 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
                         )
                     }
                     DriverCard(trip, onAnswer = { viewModel.setDriver(trip.id, it) })
+                    if (trip.notMyCar) NotDrivingReasonCard(trip)
                     if (trip.countsAsMine) {
                         PurposeCard(trip, onSave = { purpose, note -> viewModel.setPurpose(trip.id, purpose, note) })
                     }

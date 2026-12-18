@@ -135,6 +135,11 @@
             android:name=".garage.WeeklyDigestReceiver"
             android:exported="false" />
 
+        <!-- "What kind of trip was it?" answers for a trip you weren't driving. -->
+        <receiver
+            android:name=".tracking.NotDrivingReceiver"
+            android:exported="false" />
+
         <!-- The evening "drives to sort" reminder. -->
         <receiver
             android:name=".garage.SortReminderReceiver"

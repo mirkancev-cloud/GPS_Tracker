@@ -28,6 +28,15 @@ Drives marked as someone else's stay in the list but are left out of your totals
 ignore the question, the drive counts as yours; you can answer (or change your answer) any
 time on the drive's page. Tapping the notification itself opens that page.
 
+### I wasn't driving
+
+The phone can't tell a bus, a train, a rideshare or a friend's car from your own. Tap **Not my
+car** on the notification and a second one asks what kind of trip it was (**Passenger**,
+**Rideshare** or **Bus**; **Train** is on the drive's page). On **All drives**, the crossed-out
+bus button in the top bar marks several at once: tick the trips, pick the reason, done. These
+trips stay in the list but count towards nothing: not your totals, score, records, fuel economy
+or the business logbook. The reason is a label kept on this phone; it isn't part of a backup.
+
 ## A drive's page
 
 Tap any drive to open its page:

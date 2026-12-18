@@ -86,6 +86,8 @@ class DriverAnswerReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 TripRepository.get(context.applicationContext).setDriver(tripId, driver)
+                // Passenger, bus, rideshare? One more tap says which.
+                if (driver == Driver.NOT_MY_CAR) NotDrivingPrompt.ask(context.applicationContext, tripId)
             } finally {
                 pending.finish()
             }

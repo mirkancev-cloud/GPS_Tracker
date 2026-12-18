@@ -87,6 +87,7 @@ internal fun AllDrivesScreen(
     val thisWeek = WeeklySummary.weekStartOf(LocalDate.now())
     val scrolled by listState.scrolledState()
     val search = rememberDriveSearch(viewModel)
+    val allTrips by viewModel.trips.collectAsStateWithLifecycle()
 
     PageScaffold(
         title = "All drives",
@@ -97,6 +98,7 @@ internal fun AllDrivesScreen(
         },
         actions = {
             CarMenuButton(viewModel)
+            BulkNotDrivingButton(if (search.isActive) search.results else allTrips)
             BinButton(binnedCount, onClick = viewModel::openBin)
         },
     ) { padding ->
