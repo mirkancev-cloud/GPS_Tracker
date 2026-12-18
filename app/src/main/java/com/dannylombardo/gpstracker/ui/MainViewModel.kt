@@ -20,6 +20,7 @@ import com.dannylombardo.gpstracker.data.RouteSmoother
 import com.dannylombardo.gpstracker.data.Trip
 import com.dannylombardo.gpstracker.data.TripRepository
 import com.dannylombardo.gpstracker.data.WeeklySummary
+import com.dannylombardo.gpstracker.tracking.BatteryOptimization
 import com.dannylombardo.gpstracker.tracking.CarBluetoothDevices
 import com.dannylombardo.gpstracker.tracking.DriveDetection
 import com.dannylombardo.gpstracker.tracking.PairedDevice
@@ -27,6 +28,7 @@ import com.dannylombardo.gpstracker.tracking.DriveState
 import com.dannylombardo.gpstracker.tracking.DriveTrackingService
 import com.dannylombardo.gpstracker.tracking.DriverCheck
 import com.dannylombardo.gpstracker.tracking.Permissions
+import com.dannylombardo.gpstracker.tracking.StationChecks
 import com.dannylombardo.gpstracker.tracking.TrackingPrefs
 import com.dannylombardo.gpstracker.garage.GarageRepository
 import com.dannylombardo.gpstracker.garage.PlaceKind
@@ -65,6 +67,11 @@ data class PermissionState(
     val notifications: Boolean = false,
     /** Car Bluetooth can start drives. Optional. */
     val bluetooth: Boolean = false,
+    /**
+     * The phone leaves Driven out of battery optimisation, so power savers can't stop drive
+     * detection. Starts true so the tip doesn't flash up before the first check.
+     */
+    val batteryUnrestricted: Boolean = true,
 ) {
     val canAutoTrack get() = location && backgroundLocation && activityRecognition
 }
@@ -315,6 +322,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** The Drives tab's tip to let car Bluetooth start drives was dismissed. */
     val bluetoothTipDismissed: StateFlow<Boolean> = _bluetoothTipDismissed.asStateFlow()
 
+    private val _batteryTipDismissed = MutableStateFlow(TrackingPrefs.isBatteryTipDismissed(application))
+
+    /** The Drives tab's tip to leave Driven out of battery optimisation was dismissed. */
+    val batteryTipDismissed: StateFlow<Boolean> = _batteryTipDismissed.asStateFlow()
+
     private val _pairedDevices = MutableStateFlow<List<PairedDevice>>(emptyList())
 
     /** Bluetooth devices paired with the phone, car stereos first, for "Pick your cars". */
@@ -357,9 +369,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             activityRecognition = Permissions.hasActivityRecognition(app),
             notifications = Permissions.hasNotifications(app),
             bluetooth = Permissions.hasBluetooth(app),
+            batteryUnrestricted = BatteryOptimization.isIgnoring(app),
         )
         _permissions.value = state
         loadPairedDevices()
+        // Drives whose gas station check failed (no signal at the pump) get another try.
+        viewModelScope.launch { StationChecks.retryPending(app) }
         if (_autoTrack.value && state.canAutoTrack) {
             // Cheap and idempotent; makes sure detection is registered after reinstalls etc.
             viewModelScope.launch { DriveDetection.start(app) }
@@ -707,6 +722,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun dismissBluetoothTip() {
         TrackingPrefs.setBluetoothTipDismissed(app)
         _bluetoothTipDismissed.value = true
+    }
+
+    fun dismissBatteryTip() {
+        TrackingPrefs.setBatteryTipDismissed(app)
+        _batteryTipDismissed.value = true
     }
 
     fun setCarBluetooth(enabled: Boolean) {

@@ -87,6 +87,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.rememberScrollState
 import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.data.Driver
+import com.dannylombardo.gpstracker.tracking.BatteryOptimization
 import com.dannylombardo.gpstracker.tracking.Permissions
 import com.dannylombardo.gpstracker.data.Trip
 import com.dannylombardo.gpstracker.data.WeeklySummary
@@ -112,6 +113,8 @@ internal fun DrivesScreen(viewModel: MainViewModel, listState: LazyListState, pa
     val everyone by viewModel.everyoneWeek.collectAsStateWithLifecycle()
     val carBluetooth by viewModel.carBluetooth.collectAsStateWithLifecycle()
     val bluetoothTipDismissed by viewModel.bluetoothTipDismissed.collectAsStateWithLifecycle()
+    val batteryTipDismissed by viewModel.batteryTipDismissed.collectAsStateWithLifecycle()
+    val autoTrack by viewModel.autoTrack.collectAsStateWithLifecycle()
     // Car names only earn their space when several cars share one list.
     val showCarNames = cars.size > 1 && viewedCarId == null
     val carNames = cars.associate { it.id to it.name }
@@ -131,6 +134,10 @@ internal fun DrivesScreen(viewModel: MainViewModel, listState: LazyListState, pa
         item { ScreenHeader("Drives", formatDayAndDate(System.currentTimeMillis())) }
         if (!permissions.canAutoTrack) {
             item { SetupCard(permissions, onChanged = viewModel::refresh) }
+        } else if (autoTrack && !permissions.batteryUnrestricted && !batteryTipDismissed && activeTrip == null) {
+            // Phone makers' power savers stop background apps, and drives silently stop being
+            // detected. This matters more than the Bluetooth tip, so it goes first.
+            item { BatteryTipCard(onDismiss = viewModel::dismissBatteryTip) }
         } else if (!permissions.bluetooth && carBluetooth && !bluetoothTipDismissed && activeTrip == null) {
             // Motion sensors can take a minute or two to notice a drive, so its start is lost.
             // Car Bluetooth starts the check the moment the phone connects, so offer it once.
@@ -688,6 +695,32 @@ private fun BluetoothTipCard(onChanged: () -> Unit, onDismiss: () -> Unit) {
                 PrimaryButton(
                     "Allow",
                     onClick = { request.launch(Permissions.bluetoothPermissions) },
+                    modifier = Modifier.weight(1f),
+                )
+                TintedButton("Not now", onClick = onDismiss, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BatteryTipCard(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    GlassCard(contentPadding = PaddingValues(20.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text("Keep drive tracking running", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "To save battery, your phone can stop apps running in the background, and then " +
+                    "drives aren't noticed. Let Driven run without battery restrictions so every drive " +
+                    "is recorded. GPS still only turns on while you drive.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // The answer is picked up when the app resumes (MainViewModel.refresh).
+                PrimaryButton(
+                    "Allow",
+                    onClick = { BatteryOptimization.openExemptionScreen(context) },
                     modifier = Modifier.weight(1f),
                 )
                 TintedButton("Not now", onClick = onDismiss, modifier = Modifier.weight(1f))

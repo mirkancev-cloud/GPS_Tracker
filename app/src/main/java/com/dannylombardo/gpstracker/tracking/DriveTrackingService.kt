@@ -39,7 +39,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 
@@ -460,17 +459,15 @@ class DriveTrackingService : LifecycleService() {
     /**
      * Asks OpenStreetMap whether any stop on the drive was at a gas station, and if so
      * offers to log the fill-up. One small request per drive, made while we're still
-     * in the foreground; a failed or slow lookup just means no prompt.
+     * in the foreground. If it can't be answered now (no signal, servers busy) the stops
+     * are kept and checked again later, see [StationChecks].
      */
     private suspend fun checkForGasStation(tripId: Long?, route: List<Fix>) {
         if (!TrackingPrefs.isStationSpottingEnabled(this)) return
         val stops = StopFinder.find(route)
         if (stops.isEmpty()) return
-        val stations = withTimeoutOrNull(STATION_LOOKUP_TIMEOUT_MS) {
-            withContext(Dispatchers.IO) { GasStations.fetchNear(stops) }
-        } ?: return
-        val visit = GasStations.match(stops, stations) ?: return
-        FuelPrompt.show(this, tripId ?: -1, visit)
+        runCatching { StationChecks.checkDrive(this, tripId, stops) }
+            .onFailure { Log.w(TAG, "Gas station check failed", it) }
     }
 
     override fun onDestroy() {
@@ -582,7 +579,6 @@ class DriveTrackingService : LifecycleService() {
         private const val RESUME_WINDOW_MS = 10 * 60_000L
         private const val WATCHDOG_INTERVAL_MS = 30_000L
         private const val PROBE_CHECK_INTERVAL_MS = 15_000L
-        private const val STATION_LOOKUP_TIMEOUT_MS = 40_000L
         private const val GARAGE_TIMEOUT_MS = 30_000L
 
         fun vehicleEntered(context: Context, trigger: DriveTrigger, carId: Long? = null) =

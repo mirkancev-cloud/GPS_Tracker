@@ -13,6 +13,14 @@ All data stays in an on-device database.
   without moving if that report never comes. You can also end it from the notification.
 - Trips under 500 m are dropped as false starts.
 
+### Keeping tracking alive on Samsung, Xiaomi and similar phones
+
+Many phones stop apps running in the background to save battery, and then drives simply aren't
+noticed. When automatic tracking is on and the phone still optimises Driven's battery use, the
+**Drives** tab shows **Keep drive tracking running**: tap **Allow** and pick **Allow** (or
+**Unrestricted**) in the system screen. **Settings → Tracking → Battery use** shows the current
+state and opens the same screen. GPS still only runs during a drive, so this costs no extra battery.
+
 ## After a drive
 
 When a drive ends, a notification asks **Were you driving?** Tap **Me** or **Someone else**.
@@ -79,7 +87,11 @@ When a drive ends, the app looks at where the car sat still (the end of the driv
 pause of two minutes or more along the way) and asks OpenStreetMap's public Overpass API
 whether any of those spots is a gas station. Only those coordinates are sent, once per drive,
 with no account or key. If one matches, a notification asks **Filled up at …?**; tap it to
-enter the litres and the price per litre. You can turn this off on the **Fuel** tab, and
+enter the litres and the price per litre. When the main Overpass server is busy, a second public
+server (overpass.kumi.systems) is tried. If neither answers, or there's no signal at the pump, the
+stops are kept on the phone (up to 20 drives, for a week) and checked again at the end of the next
+drive and when you open the app, so the prompt still comes, just later. No prompt is shown if you
+already logged a fill-up around that time. You can turn this off on the **Fuel** tab, and
 **Add fill-up** logs one by hand (with a date and time picker) if a stop is missed.
 
 Consumption is measured full tank to full tank: the litres it takes to fill right up again,
@@ -88,6 +100,20 @@ tank. Drives marked as someone else's are left out of that distance. The first f
 starts the count, so the number appears after your second full fill-up. The **Fuel** tab shows
 the overall average and every fill-up by month, and each fill-up shows the L/100km of the stretch
 it closed. Tap a fill-up to edit or delete it.
+
+## Backup
+
+**Settings → Export & backup** saves everything (drives with their routes,
+fill-ups, cars, the garage and racing data) to one file, and restores it on a new phone.
+
+- **Save a backup file** saves one now, wherever you choose.
+- **Automatic weekly backup**: tap **Turn on** and pick a folder once (a Google Drive folder keeps
+  a copy off the phone). The first backup is saved straight away, then one every week, named like
+  `driven-auto-backup-2026-12-17-093000.json`. Only the newest four automatic backups are kept;
+  older ones are deleted, and files you saved yourself are never touched. The page shows the last
+  automatic backup's time and has **Back up now**. If the folder is deleted, its storage removed or
+  access lost, the page says so and a notification asks you to pick a folder again.
+- **Restore from a backup** replaces everything on the phone with the file's contents.
 
 ## Cars
 

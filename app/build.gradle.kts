@@ -94,6 +94,8 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.maplibre)
+    // Runs the automatic weekly backup.
+    implementation(libs.androidx.work.runtime.ktx)
 
     testImplementation(libs.junit)
     // The real org.json, since Android's copy is only stubs in plain unit tests.
