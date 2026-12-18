@@ -29,6 +29,7 @@ import com.dannylombardo.gpstracker.garage.MaintenanceItem
 import com.dannylombardo.gpstracker.garage.MaintenanceLog
 import com.dannylombardo.gpstracker.garage.PdfReport
 import com.dannylombardo.gpstracker.garage.PlaceKind
+import com.dannylombardo.gpstracker.garage.PrivacyData
 import com.dannylombardo.gpstracker.garage.Places
 import com.dannylombardo.gpstracker.garage.Recap
 import com.dannylombardo.gpstracker.garage.Records
@@ -66,6 +67,7 @@ sealed interface GaragePage {
     data object Records : GaragePage
     data object Places : GaragePage
     data object Data : GaragePage
+    data object Privacy : GaragePage
     data class Wrapped(val period: Recap.Period) : GaragePage
 }
 
@@ -430,6 +432,14 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
     fun autoBackupNow() = runFileJob("Backing up") { AutoBackup.runNow(app).message }
 
     fun turnOffAutoBackup() = AutoBackup.turnOff(app)
+
+    /** Wipes the app (see [PrivacyData.deleteEverything]); Android then closes it. */
+    fun deleteEverything() = runFileJob("Deleting everything") {
+        PrivacyData.deleteEverything(app)
+        GarageWidget.updateAll(app)
+        _page.value = null
+        "Everything was deleted"
+    }
 
     fun restore(uri: Uri) = runFileJob("Restoring") {
         if (DriveState.isServiceRunning) error("Finish the drive in progress first")

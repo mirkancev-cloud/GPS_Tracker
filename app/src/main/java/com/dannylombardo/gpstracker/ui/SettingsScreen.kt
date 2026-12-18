@@ -268,6 +268,15 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     showChevron = true,
                     onClick = { garage.open(com.dannylombardo.gpstracker.ui.garage.GaragePage.Data) },
                 )
+                RowDivider()
+                GroupedRow(
+                    "Privacy & delete everything",
+                    icon = Icons.Rounded.Lock,
+                    iconColor = MaterialTheme.apple.green,
+                    subtitle = "What's stored, where, and the permissions in use",
+                    showChevron = true,
+                    onClick = { garage.open(com.dannylombardo.gpstracker.ui.garage.GaragePage.Privacy) },
+                )
             }
 
             GroupedSection(header = "About") {

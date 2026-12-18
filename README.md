@@ -118,6 +118,15 @@ fill-ups, cars, the garage and racing data) to one file, and restores it on a ne
   access lost, the page says so and a notification asks you to pick a folder again.
 - **Restore from a backup** replaces everything on the phone with the file's contents.
 
+## Privacy and deleting everything
+
+**Settings → Privacy & delete everything** says plainly what the app keeps (drives and routes,
+fill-ups, cars, places, maintenance, racing) with a count of each, that it all lives only on this
+phone plus the backups you chose to save, which permissions are in use and why, and the few things
+that leave the phone. **Delete everything** asks you to type DELETE, then wipes every database,
+setting and file of the app, turns off automatic backup and closes the app, which then opens like
+a fresh install. Backup files you saved yourself are not deleted.
+
 ## Cars
 
 Every drive and fill-up belongs to a car. The app starts with one car, **My car**, which holds
