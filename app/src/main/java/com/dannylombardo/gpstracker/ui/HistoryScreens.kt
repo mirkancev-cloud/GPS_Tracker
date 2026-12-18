@@ -115,7 +115,7 @@ internal fun AllDrivesScreen(
         ) {
             if (history.isEmpty()) {
                 item(key = "empty") {
-                    EmptyState(
+                    ListEmptyState(
                         title = "No drives yet",
                         body = "Every drive you take ends up here, sorted by week.",
                         icon = { IconBadgeHistory() },
@@ -317,7 +317,7 @@ internal fun AllFillUpsScreen(
         ) {
             if (months.isEmpty()) {
                 item(key = "empty") {
-                    EmptyState(
+                    ListEmptyState(
                         title = "No fill-ups yet",
                         body = "Every fill-up you log ends up here, sorted by month.",
                         icon = {
@@ -423,7 +423,7 @@ internal fun RecentlyDeletedScreen(viewModel: MainViewModel, onBack: () -> Unit)
             }
             if (total == 0) {
                 item(key = "empty") {
-                    EmptyState(
+                    ListEmptyState(
                         title = "Nothing here",
                         body = "Drives and fill-ups you delete land here first, so you can bring them back.",
                         icon = {
@@ -566,19 +566,6 @@ private fun IconBadgeHistory() {
 }
 
 @Composable
-private fun EmptyState(title: String, body: String, icon: @Composable () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        icon()
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(
-            body,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
+private fun ListEmptyState(title: String, body: String, icon: @Composable () -> Unit) {
+    EmptyState(title = title, body = body, icon = icon)
 }

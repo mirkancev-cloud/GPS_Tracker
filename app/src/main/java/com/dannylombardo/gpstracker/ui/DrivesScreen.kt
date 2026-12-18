@@ -521,24 +521,16 @@ internal fun Pill(text: String, container: Color, content: Color) {
 
 @Composable
 private fun EmptyToday(hasOlderDrives: Boolean) {
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    EmptyState(
+        title = "No drives yet today",
+        body = if (hasOlderDrives) "Today's drives show up here as soon as they end. Earlier ones are under All drives."
+        else "Drives show up here as soon as they end.",
     ) {
         IconBadge(
             Icons.Rounded.LocationOn,
             container = MaterialTheme.colorScheme.secondaryContainer,
             content = MaterialTheme.colorScheme.onSecondaryContainer,
             size = 64.dp,
-        )
-        Text("No drives yet today", style = MaterialTheme.typography.titleMedium)
-        Text(
-            if (hasOlderDrives) "Today's drives show up here as soon as they end. Earlier ones are under All drives."
-            else "Drives show up here as soon as they end.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
         )
     }
 }
