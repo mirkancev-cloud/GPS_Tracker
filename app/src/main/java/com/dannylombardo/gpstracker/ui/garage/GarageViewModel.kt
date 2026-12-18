@@ -38,6 +38,17 @@ import com.dannylombardo.gpstracker.data.CarExpense
 import com.dannylombardo.gpstracker.data.Glovebox
 import com.dannylombardo.gpstracker.garage.LeasePlan
 import com.dannylombardo.gpstracker.garage.TrueCost
+import com.dannylombardo.gpstracker.garage.ChargeEconomy
+import com.dannylombardo.gpstracker.garage.TireLog
+import com.dannylombardo.gpstracker.garage.GigProfit
+import com.dannylombardo.gpstracker.garage.DriverTotals
+import com.dannylombardo.gpstracker.garage.MaintenanceKind
+import com.dannylombardo.gpstracker.data.Charge
+import com.dannylombardo.gpstracker.data.Powertrain
+import com.dannylombardo.gpstracker.data.TireSet
+import com.dannylombardo.gpstracker.data.TireTread
+import com.dannylombardo.gpstracker.data.Income
+import com.dannylombardo.gpstracker.data.HouseholdDriver
 import com.dannylombardo.gpstracker.garage.Parking
 import com.dannylombardo.gpstracker.garage.PdfReport
 import com.dannylombardo.gpstracker.garage.PlaceKind
@@ -83,6 +94,10 @@ sealed interface GaragePage {
     data object Lease : GaragePage
     data object Costs : GaragePage
     data object Glovebox : GaragePage
+    data object Energy : GaragePage
+    data object Tires : GaragePage
+    data object Gig : GaragePage
+    data object Drivers : GaragePage
     data object Privacy : GaragePage
     data object MissedDrive : GaragePage
     data class Wrapped(val period: Recap.Period) : GaragePage
@@ -216,8 +231,87 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
     val expenses: StateFlow<List<CarExpense>> = combine(ownership.observeExpenses(), carId) { all, id -> all.filter { it.carId == id } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val trueCost: StateFlow<TrueCost.Summary?> = combine(carId, ownership.observeExpenses(), allFuelUps, logs, allTrips) { id, exp, fuel, logs, trips ->
-        id?.let { TrueCost.summarise(it, exp, fuel, logs, trips, System.currentTimeMillis(), zone) }
+    private val wave4 = com.dannylombardo.gpstracker.data.AppDatabase.get(application).wave4Dao()
+
+    /** Every car's charges, newest first. */
+    val allCharges: StateFlow<List<Charge>> = wave4.observeCharges().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The Garage car itself, for what powers it and its home electricity rate. */
+    val car: StateFlow<Car?> = combine(cars, carId) { c, id -> c.firstOrNull { it.id == id } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The Garage car's charges and real kWh/100km. */
+    val chargeSummary: StateFlow<ChargeEconomy.Summary?> = combine(allCharges, carId, allTrips) { charges, id, trips ->
+        id?.let { ChargeEconomy.summarise(charges.filter { c -> c.carId == it }, trips.filter { t -> t.carId == it }) }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun setPowertrain(carId: Long, powertrain: Powertrain) = viewModelScope.launch { wave4.setPowertrain(carId, powertrain.name) }
+
+    fun setHomeRate(carId: Long, rate: Double?) = viewModelScope.launch { wave4.setHomeRate(carId, rate) }
+
+    fun addCharge(charge: Charge) = viewModelScope.launch { wave4.addCharge(charge) }
+
+    fun deleteCharge(id: Long) = viewModelScope.launch { wave4.deleteCharge(id) }
+
+    private val everyTireSet = wave4.observeTireSets().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The Garage car's tire sets. */
+    val tireSets: StateFlow<List<TireSet>> = combine(everyTireSet, carId) { all, id -> all.filter { it.carId == id } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val treads: StateFlow<List<TireTread>> = wave4.observeTreads().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun saveTireSet(set: TireSet) = viewModelScope.launch { wave4.saveTireSet(set) }
+
+    fun deleteTireSet(id: Long) = viewModelScope.launch {
+        wave4.deleteTreads(id)
+        wave4.deleteTireSet(id)
+    }
+
+    fun addTread(setId: Long, depthMm: Double) = viewModelScope.launch {
+        wave4.addTread(TireTread(setId = setId, time = System.currentTimeMillis(), depthMm = depthMm))
+    }
+
+    /** Puts a set on the car: banks the outgoing set's km, and ticks off the seasonal tire swap in Upkeep. */
+    fun mountTireSet(set: TireSet) = viewModelScope.launch {
+        val now = System.currentTimeMillis()
+        wave4.saveTireSets(TireLog.mount(everyTireSet.value, set.id, allTrips.value, now))
+        items.value.firstOrNull { it.carId == set.carId && it.kind == MaintenanceKind.TIRE_SWAP.name }
+            ?.let { markDone(it, now, null, "Mounted ${set.name}") }
+    }
+
+    val incomes: StateFlow<List<Income>> = wave4.observeIncomes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun addIncome(income: Income) = viewModelScope.launch { wave4.addIncome(income) }
+
+    fun deleteIncome(id: Long) = viewModelScope.launch { wave4.deleteIncome(id) }
+
+    private val everyExpense = ownership.observeExpenses().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Income against the business share of costs for a period, all cars together. */
+    fun gigSummary(from: Long, until: Long): GigProfit.Summary =
+        GigProfit.summarise(from, until, incomes.value, allTrips.value, allFuelUps.value, allCharges.value, logs.value, everyExpense.value, zone)
+
+    val drivers: StateFlow<List<HouseholdDriver>> = wave4.observeDrivers().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val driverTotals: StateFlow<List<DriverTotals.Row>> = combine(allTrips, drivers) { trips, d -> DriverTotals.of(trips, d) }
+        .flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun addDriver(name: String) = viewModelScope.launch { wave4.addDriver(HouseholdDriver(name = name.trim())) }
+
+    fun deleteDriver(id: Long) = viewModelScope.launch {
+        wave4.clearDriver(id)
+        wave4.deleteDriver(id)
+    }
+
+    val trueCost: StateFlow<TrueCost.Summary?> = combine(
+        combine(carId, allCharges) { id, c -> id to c },
+        ownership.observeExpenses(),
+        allFuelUps,
+        logs,
+        allTrips,
+    ) { (id, charges), exp, fuel, logs, trips ->
+        id?.let { TrueCost.summarise(it, exp, fuel, logs, trips, System.currentTimeMillis(), zone, charges) }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val glovebox: StateFlow<Glovebox?> = combine(ownership.observeGloveboxes(), carId) { all, id -> all.firstOrNull { it.carId == id } }

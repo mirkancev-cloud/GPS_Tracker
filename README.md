@@ -357,6 +357,30 @@ At the bottom of the **Garage** tab, per car:
   the roadside assistance number, and photos of the papers (stored like receipt photos: private,
   and not in the backup file). You're reminded 30 days and 7 days before each date.
 
+## Electric cars, tires, driving income, drivers
+
+Also at the bottom of the **Garage** tab:
+
+- **Energy and charging**: say what powers each car (gas, diesel, hybrid, plug-in hybrid,
+  electric). Electric and plug-in cars log charges here (kWh, cost, home or public, full or
+  part) and get their real kWh/100km, measured between two charges to full, the cost per km and
+  the share charged at home. Set your **home electricity rate** and home charges are priced for
+  you. Once there's a measured stretch in winter (December to March) and in summer (June to
+  September), the two are compared. A plug-in hybrid logs fill-ups too; its kWh/100km is over all
+  its driving. Charging counts as fuel in **True cost** and **Driving income**, and an electric
+  car is never asked about gas station stops. The Fuel tab, the fuel budget and a drive's fuel
+  cost still only know about fill-ups.
+- **Tire sets**: name each set (winter, all-season). The set on the car gathers that car's
+  kilometres; **Put on the car** banks the other set's and ticks off the seasonal tire swap in
+  Upkeep. Add tread depth readings (the km left before 1.6 mm shows after two readings), the DOT
+  date and where the set is stored.
+- **Driving income**: enter what you earned and from which platform. For this month, last month
+  or the year it shows income, the business share of fuel, charging and other costs (business km
+  over all km), the profit, and profit per km and per hour of drives marked Business.
+- **Drivers**: name the other people who drive your cars. On a drive marked **Someone else**,
+  pick who it was; each driver's kilometres, drives and time are totalled. Your own totals and
+  the business logbook still only count your drives.
+
 ## Report a problem
 
 If the app crashes, it saves a short report on the phone: the error, the app version, the
