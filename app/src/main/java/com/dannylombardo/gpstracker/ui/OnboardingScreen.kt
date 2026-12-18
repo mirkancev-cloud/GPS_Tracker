@@ -1,7 +1,5 @@
 package com.dannylombardo.gpstracker.ui
 
-import android.Manifest
-import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,13 +31,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.LocalGasStation
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,11 +56,13 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dannylombardo.gpstracker.garage.OnboardingDemo
 import com.dannylombardo.gpstracker.tracking.Permissions
 import com.dannylombardo.gpstracker.ui.theme.apple
 
 /**
- * The first thing a new install shows: what the app does, the permissions it needs and why,
+ * The first thing a new install shows: what the app does (with a sample that plays by itself
+ * before anything is asked for), each permission on its own screen and why,
  * naming your car, and (optionally) picking its Bluetooth. Skippable; the Drives tab keeps a
  * setup card until tracking can run.
  */
@@ -81,11 +77,12 @@ internal fun OnboardingScreen(viewModel: MainViewModel) {
     val car = activeCar ?: cars.firstOrNull()
     var carName by rememberSaveable(car?.id) { mutableStateOf(car?.name.orEmpty()) }
     val haptics = LocalHapticFeedback.current
-    val lastStep = 3
+    val steps = OnboardingDemo.Step.entries
+    val lastStep = steps.lastIndex
 
     val next: () -> Unit = {
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        if (step == 2 && car != null && carName.isNotBlank() && carName.trim() != car.name) {
+        if (steps[step] == OnboardingDemo.Step.CAR && car != null && carName.isNotBlank() && carName.trim() != car.name) {
             viewModel.renameCar(car.id, carName.trim())
         }
         if (step < lastStep) step++ else viewModel.finishOnboarding()
@@ -136,11 +133,14 @@ internal fun OnboardingScreen(viewModel: MainViewModel) {
                         .padding(horizontal = 24.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    when (shown) {
-                        0 -> WelcomeStep()
-                        1 -> PermissionsStep(permissions, onChanged = viewModel::refresh)
-                        2 -> CarStep(carName, onName = { carName = it })
-                        else -> BluetoothStep(
+                    when (val current = steps[shown]) {
+                        OnboardingDemo.Step.WELCOME -> WelcomeStep()
+                        // What the app does, playing by itself, before anything is asked for.
+                        OnboardingDemo.Step.PREVIEW -> ValuePreviewStep()
+                        OnboardingDemo.Step.LOCATION, OnboardingDemo.Step.ACTIVITY, OnboardingDemo.Step.BACKGROUND ->
+                            SinglePermissionStep(current, permissions, onChanged = viewModel::refresh)
+                        OnboardingDemo.Step.CAR -> CarStep(carName, onName = { carName = it })
+                        OnboardingDemo.Step.BLUETOOTH -> BluetoothStep(
                             permissions = permissions,
                             onChanged = viewModel::refresh,
                             content = {
@@ -158,11 +158,14 @@ internal fun OnboardingScreen(viewModel: MainViewModel) {
                 }
             }
 
-            val label = when (step) {
-                0 -> "Get started"
-                1 -> if (permissions.canAutoTrack) "Continue" else "Continue without"
-                lastStep -> "Start driving"
-                else -> "Continue"
+            val label = when (steps[step]) {
+                OnboardingDemo.Step.WELCOME -> "See how it works"
+                OnboardingDemo.Step.PREVIEW -> "Set it up"
+                OnboardingDemo.Step.LOCATION -> if (permissions.location) "Continue" else "Not now"
+                OnboardingDemo.Step.ACTIVITY -> if (permissions.activityRecognition) "Continue" else "Not now"
+                OnboardingDemo.Step.BACKGROUND -> if (permissions.backgroundLocation) "Continue" else "Not now"
+                OnboardingDemo.Step.CAR -> "Continue"
+                OnboardingDemo.Step.BLUETOOTH -> "Start driving"
             }
             PrimaryButton(
                 label,
@@ -212,76 +215,6 @@ private fun Feature(icon: ImageVector, color: Color, title: String, body: String
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-}
-
-@Composable
-private fun PermissionsStep(permissions: PermissionState, onChanged: () -> Unit) {
-    val requestMany = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { onChanged() }
-    val requestOne = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onChanged() }
-    StepHeader(
-        Icons.Rounded.LocationOn,
-        "Let it track drives",
-        "Three permissions let drives record by themselves. GPS only runs while you're in a car, to save battery.",
-    )
-    GroupedSection {
-        PermissionRow(
-            icon = Icons.Rounded.LocationOn,
-            title = "Location",
-            body = "Measures each drive's route and distance.",
-            granted = permissions.location,
-            onAllow = {
-                requestMany.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-            },
-        )
-        RowDivider()
-        PermissionRow(
-            icon = Icons.AutoMirrored.Rounded.DirectionsWalk,
-            title = "Physical activity",
-            body = "Notices when you get in a car, so GPS can stay off otherwise.",
-            granted = permissions.activityRecognition,
-            onAllow = {
-                val wanted = buildList {
-                    add(Manifest.permission.ACTIVITY_RECOGNITION)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
-                }
-                requestMany.launch(wanted.toTypedArray())
-            },
-        )
-        RowDivider()
-        PermissionRow(
-            icon = Icons.Rounded.MyLocation,
-            title = "Location all the time",
-            body = if (permissions.location) "Pick \"Allow all the time\" so drives start while the app is closed."
-            else "Allow Location first.",
-            granted = permissions.backgroundLocation,
-            enabled = permissions.location,
-            onAllow = { requestOne.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
-        )
-    }
-}
-
-@Composable
-private fun PermissionRow(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    granted: Boolean,
-    onAllow: () -> Unit,
-    enabled: Boolean = true,
-) {
-    GroupedRow(
-        title,
-        icon = icon,
-        iconColor = if (granted) MaterialTheme.apple.green else MaterialTheme.colorScheme.primary,
-        subtitle = body,
-        trailing = {
-            if (granted) {
-                Icon(Icons.Rounded.CheckCircle, contentDescription = "Allowed", tint = MaterialTheme.apple.green)
-            } else {
-                TintedButton("Allow", onClick = onAllow, enabled = enabled)
-            }
-        },
-    )
 }
 
 @Composable
