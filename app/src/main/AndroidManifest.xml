@@ -13,6 +13,9 @@
     <!-- Car Bluetooth connecting starts a drive right away. -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Lets the app ask to be left out of battery optimisation, so phone makers' power savers
+         don't stop drive detection. Allowed by Play policy for apps built around background tracking. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:name=".GpsTrackerApp"

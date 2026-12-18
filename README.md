@@ -13,6 +13,14 @@ All data stays in an on-device database.
   without moving if that report never comes. You can also end it from the notification.
 - Trips under 500 m are dropped as false starts.
 
+### Keeping tracking alive on Samsung, Xiaomi and similar phones
+
+Many phones stop apps running in the background to save battery, and then drives simply aren't
+noticed. When automatic tracking is on and the phone still optimises Driven's battery use, the
+**Drives** tab shows **Keep drive tracking running**: tap **Allow** and pick **Allow** (or
+**Unrestricted**) in the system screen. **Settings → Tracking → Battery use** shows the current
+state and opens the same screen. GPS still only runs during a drive, so this costs no extra battery.
+
 ## After a drive
 
 When a drive ends, a notification asks **Were you driving?** Tap **Me** or **Someone else**.

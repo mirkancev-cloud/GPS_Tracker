@@ -4,8 +4,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.DirectionsCar
+import com.dannylombardo.gpstracker.tracking.BatteryOptimization
 import com.dannylombardo.gpstracker.tracking.Permissions
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.Alignment
@@ -182,6 +184,31 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                 )
                             }
                             AppSwitch(checked = carBluetooth, onCheckedChange = viewModel::setCarBluetooth)
+                        }
+                    },
+                )
+                RowDivider()
+                // Phone makers' power savers can stop drive detection; the state is re-read on resume.
+                GroupedRow(
+                    "Battery use",
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    iconColor = if (permissions.batteryUnrestricted) MaterialTheme.apple.green else MaterialTheme.apple.orange,
+                    subtitle = if (permissions.batteryUnrestricted) {
+                        "Unrestricted: the phone won't stop tracking"
+                    } else {
+                        "Optimised: the phone may stop tracking to save power"
+                    },
+                    showChevron = permissions.batteryUnrestricted,
+                    onClick = { BatteryOptimization.openExemptionScreen(context) },
+                    trailing = if (permissions.batteryUnrestricted) {
+                        null
+                    } else {
+                        {
+                            TintedButton(
+                                "Allow",
+                                onClick = { BatteryOptimization.openExemptionScreen(context) },
+                                modifier = Modifier.height(36.dp),
+                            )
                         }
                     },
                 )
