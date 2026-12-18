@@ -101,6 +101,20 @@ starts the count, so the number appears after your second full fill-up. The **Fu
 the overall average and every fill-up by month, and each fill-up shows the L/100km of the stretch
 it closed. Tap a fill-up to edit or delete it.
 
+## Backup
+
+**Settings → Export & backup** saves everything (drives with their routes,
+fill-ups, cars, the garage and racing data) to one file, and restores it on a new phone.
+
+- **Save a backup file** saves one now, wherever you choose.
+- **Automatic weekly backup**: tap **Turn on** and pick a folder once (a Google Drive folder keeps
+  a copy off the phone). The first backup is saved straight away, then one every week, named like
+  `driven-auto-backup-2026-12-17-093000.json`. Only the newest four automatic backups are kept;
+  older ones are deleted, and files you saved yourself are never touched. The page shows the last
+  automatic backup's time and has **Back up now**. If the folder is deleted, its storage removed or
+  access lost, the page says so and a notification asks you to pick a folder again.
+- **Restore from a backup** replaces everything on the phone with the file's contents.
+
 ## Cars
 
 Every drive and fill-up belongs to a car. The app starts with one car, **My car**, which holds

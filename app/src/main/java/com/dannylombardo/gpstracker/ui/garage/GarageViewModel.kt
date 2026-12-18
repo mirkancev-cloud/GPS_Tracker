@@ -12,6 +12,7 @@ import com.dannylombardo.gpstracker.data.FuelUp
 import com.dannylombardo.gpstracker.data.FuelUpRepository
 import com.dannylombardo.gpstracker.data.Trip
 import com.dannylombardo.gpstracker.data.TripRepository
+import com.dannylombardo.gpstracker.garage.AutoBackup
 import com.dannylombardo.gpstracker.garage.Backup
 import com.dannylombardo.gpstracker.garage.CarSpec
 import com.dannylombardo.gpstracker.garage.CsvExport
@@ -247,6 +248,10 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
                 _tabRequests.trySend(Unit)
                 _page.value = GaragePage.Live
             }
+            com.dannylombardo.gpstracker.garage.GarageIntents.DATA -> {
+                _tabRequests.trySend(Unit)
+                _page.value = GaragePage.Data
+            }
         }
     }
 
@@ -412,6 +417,19 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
         val r = Backup.write(app, uri)
         "Backed up ${r.drives} drives and ${r.fillUps} fill-ups"
     }
+
+    /** Automatic weekly backup: the folder, the last time it ran, and any problem. */
+    val autoBackup: StateFlow<AutoBackup.Status> = AutoBackup.observe(application)
+
+    /** Starts automatic backups in the picked folder, saving the first one straight away. */
+    fun chooseAutoBackupFolder(uri: Uri) = runFileJob("Backing up") {
+        AutoBackup.chooseFolder(app, uri)
+        AutoBackup.runNow(app).message
+    }
+
+    fun autoBackupNow() = runFileJob("Backing up") { AutoBackup.runNow(app).message }
+
+    fun turnOffAutoBackup() = AutoBackup.turnOff(app)
 
     fun restore(uri: Uri) = runFileJob("Restoring") {
         if (DriveState.isServiceRunning) error("Finish the drive in progress first")

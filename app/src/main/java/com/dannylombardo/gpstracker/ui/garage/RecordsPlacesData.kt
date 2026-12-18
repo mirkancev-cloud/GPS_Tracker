@@ -19,6 +19,8 @@ import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.LocalGasStation
 import androidx.compose.material.icons.rounded.Home
@@ -27,8 +29,10 @@ import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.TableChart
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.Work
@@ -49,6 +53,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dannylombardo.gpstracker.garage.AutoBackup
+import com.dannylombardo.gpstracker.garage.AutoBackupPlan
 import com.dannylombardo.gpstracker.garage.PdfReport
 import com.dannylombardo.gpstracker.garage.PlaceKind
 import com.dannylombardo.gpstracker.garage.Places
@@ -60,6 +66,9 @@ import com.dannylombardo.gpstracker.ui.RowDivider
 import com.dannylombardo.gpstracker.ui.SectionTitle
 import com.dannylombardo.gpstracker.ui.SegmentedControl
 import com.dannylombardo.gpstracker.ui.formatDuration
+import com.dannylombardo.gpstracker.ui.formatShortDate
+import com.dannylombardo.gpstracker.ui.formatTime
+import com.dannylombardo.gpstracker.ui.localDateOf
 import com.dannylombardo.gpstracker.ui.formatSpeed
 import com.dannylombardo.gpstracker.ui.kmNumber
 import com.dannylombardo.gpstracker.ui.theme.apple
@@ -315,6 +324,61 @@ private fun CommuteCard(title: String, from: String, to: String, c: Places.Commu
     }
 }
 
+/**
+ * Automatic weekly backup: off until a folder is picked; then the folder, when the last
+ * automatic backup was saved (or why it wasn't), a "Back up now", and a way to turn it off.
+ */
+@Composable
+private fun AutoBackupSection(
+    status: AutoBackup.Status,
+    onPickFolder: () -> Unit,
+    onBackUpNow: () -> Unit,
+    onTurnOff: () -> Unit,
+) {
+    GroupedSection(
+        header = "Automatic weekly backup",
+        footer = if (status.isOn) {
+            "Once a week a dated backup is saved in this folder. The newest ${AutoBackupPlan.KEEP} automatic backups are kept " +
+                "and older ones deleted; files you save yourself are never touched. A Google Drive folder keeps a copy off the phone."
+        } else {
+            "Pick a folder once and a backup is saved there every week, with no need to remember. " +
+                "A Google Drive folder keeps a copy off the phone."
+        },
+    ) {
+        if (!status.isOn) {
+            GroupedRow(
+                "Turn on",
+                icon = Icons.Rounded.Schedule,
+                iconColor = MaterialTheme.apple.indigo,
+                subtitle = "Pick a folder for weekly backups",
+                showChevron = true,
+                onClick = onPickFolder,
+            )
+        } else {
+            GroupedRow(
+                "Folder",
+                icon = Icons.Rounded.Folder,
+                iconColor = MaterialTheme.apple.blue,
+                subtitle = status.folderName ?: "The folder you picked",
+                showChevron = true,
+                onClick = onPickFolder,
+            )
+            RowDivider()
+            val problem = status.problem
+            GroupedRow(
+                "Last automatic backup",
+                icon = if (problem != null) Icons.Rounded.Warning else Icons.Rounded.History,
+                iconColor = if (problem != null) MaterialTheme.apple.red else MaterialTheme.apple.green,
+                subtitle = problem ?: status.lastBackupAt?.let { "${formatShortDate(localDateOf(it))}, ${formatTime(it)}" } ?: "Not yet",
+            )
+            RowDivider()
+            GroupedRow("Back up now", icon = Icons.Rounded.Backup, iconColor = MaterialTheme.apple.indigo, showChevron = true, onClick = onBackUpNow)
+            RowDivider()
+            GroupedRow("Turn off automatic backup", titleColor = MaterialTheme.apple.red, onClick = onTurnOff)
+        }
+    }
+}
+
 /** CSV and PDF exports, and backup and restore to a file. */
 @Composable
 internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit) {
@@ -337,6 +401,8 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit) {
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri -> uri?.let { vm.exportPdf(ranges[pdfRange], it) } }
     val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> uri?.let(vm::backup) }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { confirmRestore = it } }
+    val autoBackup by vm.autoBackup.collectAsStateWithLifecycle()
+    val pickAutoFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(vm::chooseAutoBackupFolder) }
     val stamp = today.toString()
 
     GarageList(title = "Your data", subtitle = "Export and backup", onBack = onBack) {
@@ -404,10 +470,18 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit) {
                 footer = "One file with every drive and route, fill-up, car, spec sheet and maintenance job. Save it to Google Drive or your computer, " +
                     "then restore it on a new phone. Restoring replaces what's on this phone.",
             ) {
-                GroupedRow("Back up now", icon = Icons.Rounded.Backup, iconColor = MaterialTheme.apple.indigo, showChevron = true, onClick = { backup.launch("driven-backup-$stamp.json") })
+                GroupedRow("Save a backup file", icon = Icons.Rounded.Backup, iconColor = MaterialTheme.apple.indigo, showChevron = true, onClick = { backup.launch("driven-backup-$stamp.json") })
                 RowDivider()
                 GroupedRow("Restore from a backup", icon = Icons.Rounded.Restore, iconColor = MaterialTheme.apple.red, showChevron = true, onClick = { restore.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*")) })
             }
+        }
+        item {
+            AutoBackupSection(
+                status = autoBackup,
+                onPickFolder = { pickAutoFolder.launch(null) },
+                onBackUpNow = vm::autoBackupNow,
+                onTurnOff = vm::turnOffAutoBackup,
+            )
         }
     }
 
