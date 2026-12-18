@@ -58,4 +58,49 @@ class UnitsTest {
         // A blank symbol means the phone's own.
         assertEquals("$12.50", Units.money(12.5, Locale.US, symbol = "  "))
     }
+
+    @Test
+    fun whatIsTypedComesBackTheSameAfterBeingStoredInMetric() {
+        for (system in UnitSystem.entries) {
+            // A distance, a volume and a price typed in the picked units, saved, then shown for editing again.
+            assertEquals(123.4, Units.distance(Units.metersFrom(123.4, system), system), 1e-9)
+            assertEquals(10.567, Units.volume(Units.litresFrom(10.567, system), system), 1e-9)
+            assertEquals(3.499, Units.pricePerVolume(Units.pricePerLitreFrom(3.499, system), system), 1e-9)
+            assertEquals("3.499", Units.editable(Units.pricePerVolume(Units.pricePerLitreFrom(3.499, system), system)))
+            assertEquals("45210", Units.editable(Units.distance(Units.metersFrom(45_210.0, system), system), 1))
+        }
+        // And the stored value really is metric.
+        assertEquals(37.854, Units.litresFrom(10.0, UnitSystem.US), 0.001)
+        assertEquals(0.9243, Units.pricePerLitreFrom(3.499, UnitSystem.US), 0.0001)
+        assertEquals(10.0, Units.litresFrom(10.0, UnitSystem.UK), 1e-9)
+        assertEquals("12.5", Units.editable(12.50, 1))
+        assertEquals("40", Units.editable(40.0))
+    }
+
+    @Test
+    fun notificationsAndReportsFollowThePickedUnits() {
+        val before = Units.system
+        try {
+            Units.system = UnitSystem.US
+            assertEquals("62.1 mi", Units.distanceText(100_000.0, Locale.US))
+            assertEquals("Miles", Units.distanceName())
+            assertEquals("Gallons", Units.volumeName())
+            assertEquals("Last week: 194 mi, 12 drives", WeeklyDigest.text(week(312_000.0, 12), Locale.US))
+            assertEquals("7.7 mi in 18 min, logged without you touching the phone. Tap to see the route.", FirstDriveMoment.text(12_400.0, 18 * 60_000L))
+            Units.system = UnitSystem.METRIC
+            assertEquals("100.0 km", Units.distanceText(100_000.0, Locale.US))
+            assertEquals("1,235 km", Units.distanceText(1_234_600.0, Locale.US, decimals = 0))
+            assertEquals("Last week: 312 km, 12 drives", WeeklyDigest.text(week(312_000.0, 12), Locale.US))
+        } finally {
+            Units.system = before
+        }
+    }
+
+    private fun week(meters: Double, drives: Int): WeeklySummary {
+        val zone = java.time.ZoneId.of("America/Toronto")
+        val monday = java.time.LocalDate.of(2026, 12, 7)
+        val start = monday.atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
+        val trips = (0 until drives).map { Trip(id = it + 1L, startTime = start + it * 3_600_000L, endTime = start + it * 3_600_000L + 600_000, distanceMeters = meters / drives, isMine = true) }
+        return WeeklySummary.of(trips, monday, zone)
+    }
 }

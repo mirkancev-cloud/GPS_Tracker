@@ -369,6 +369,8 @@ class DriveTrackingService : LifecycleService() {
         val id = tripId ?: return
         val currentTracker = tracker ?: return
         val counted = currentTracker.add(fix)
+        // Optional heads-up near a fixed photo radar site (off unless turned on in Settings).
+        PhotoRadarAlert.onFix(this, fix.latitude, fix.longitude, fix.speedMetersPerSecond)
         // The live dash wants every usable reading, including the short hops the
         // distance counter skips (slow traffic, pulling up to a stop), so its speed
         // never sticks at an old value.

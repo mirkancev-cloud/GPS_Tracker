@@ -332,7 +332,38 @@ Government of Quebec, and prices may have changed since the file was made.
 - Prices more than 3 hours old are greyed with a note; more than a day old, they're hidden.
 - A new fill-up logged at a listed station starts with that station's posted price. Check it
   against the pump; it can be changed like any other field.
+- **Fill now or wait?** Under the list, a hint says whether today's price looks low, usual or high
+  next to the last week's (the prices this phone saw on the days you opened the Fuel tab; until
+  there are three such days, what you paid on recent fill-ups), and whether a cheaper station is
+  worth the detour on a usual fill once the extra driving is counted. It's a hint from past
+  prices, never a forecast.
 - **Settings → Gas prices nearby** turns it off.
+
+## Snow-removal reminder
+
+On the Garage's **Parked here** card, **Snow removal reminder** takes the day and time the
+operation starts on that street, read off the orange signs or the city's notice, and reminds you
+30 minutes, 1 hour or 2 hours before. If the car moves first (a newer drive ends), the reminder is
+dropped by itself. The app does not look the operation up: Montréal's snow-removal data is only
+given out against a token requested from the city, and nothing a phone could read was found for
+other cities, so the time is yours to enter. The reminder can arrive a few minutes late when the
+phone is asleep.
+
+## Photo radar sites (Quebec)
+
+Off by default. **Settings → Photo radar sites** marks, on a drive's map, the fixed photo radar and
+red-light camera sites the drive passed (violet dots, with their descriptions under the map).
+**Heads-up while driving**, a second switch, sends a notification when a drive being recorded comes
+within about 600 m of one. The sites come from the list the ministère des Transports et de la
+Mobilité durable publishes on Données Québec (CC BY 4.0); Driven is not affiliated with the
+Government of Quebec.
+
+- The phone downloads the list itself from the ministry's public map service, only from a drive's
+  page or when the switch is turned on, about once a week. Nothing about you is sent. If the
+  server refuses, the app stops asking.
+- Only the permanent, signposted sites are used. The list's mobile radar zones are left out, the
+  list can be incomplete or out of date, and the heads-up doesn't know which direction a site
+  watches, so it's a reminder to check your speed and nothing more.
 
 ## What will a trip cost?
 
@@ -416,9 +447,9 @@ changed. Drives, fill-ups and fuel economy work the same for every type.
 **Settings → Units and currency** switches every screen between kilometres with L/100km, miles
 with mpg (US gallons), and miles with mpg (UK gallons, fuel still in litres), and sets the currency
 sign ($, €, £, ₺, CHF or your own). Only the display changes: everything is stored in metric and
-money is never converted. Still metric for now: typing in a fill-up (litres, price per litre), a
-hand-typed trip and the odometer (kilometres), the live dash, the PDF report, the recap and the
-notifications. The business logbook stays in kilometres in Canada, with a note saying so, because
+money is never converted. That includes what you type (a fill-up in gallons and price per gallon
+with US units, a hand-typed trip and the odometer in miles), the live dash, the PDF report, the
+recap and the notifications. The business logbook stays in kilometres in Canada, with a note saying so, because
 that's what the CRA asks for; in other regions it follows the unit picked.
 
 ## Cars

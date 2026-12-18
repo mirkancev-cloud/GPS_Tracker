@@ -71,6 +71,31 @@ object Units {
     fun costPerDistance(costPerKm: Double, system: UnitSystem = this.system): Double =
         if (system.usesMiles) costPerKm * KM_PER_MILE else costPerKm
 
+    /** Litres from a volume typed in the picked units (US gallons, or litres). */
+    fun litresFrom(volume: Double, system: UnitSystem = this.system): Double =
+        if (system == UnitSystem.US) volume * LITRES_PER_US_GALLON else volume
+
+    /** Price per litre from a price typed per the picked volume unit. */
+    fun pricePerLitreFrom(pricePerVolume: Double, system: UnitSystem = this.system): Double =
+        if (system == UnitSystem.US) pricePerVolume / LITRES_PER_US_GALLON else pricePerVolume
+
+    /** "Kilometres" or "Miles", for a field's label. */
+    fun distanceName(system: UnitSystem = this.system) = if (system.usesMiles) "Miles" else "Kilometres"
+
+    /** "Litres" or "Gallons", for a field's label. */
+    fun volumeName(system: UnitSystem = this.system) = if (system == UnitSystem.US) "Gallons" else "Litres"
+
+    /** "12.4 km" or "7.7 mi", for notifications and reports written outside the screens. */
+    fun distanceText(meters: Double, locale: Locale = Locale.getDefault(), decimals: Int = 1, system: UnitSystem = this.system): String =
+        String.format(locale, "%,.${decimals}f %s", distance(meters, system), distanceUnit(system))
+
+    /**
+     * A number for an edit field: rounded to [decimals] so a value converted there and back
+     * (3.499 a gallon, stored per litre) shows as it was typed, without trailing zeros.
+     */
+    fun editable(value: Double, decimals: Int = 3): String =
+        java.math.BigDecimal(value).setScale(decimals, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+
     fun distanceUnit(system: UnitSystem = this.system) = if (system.usesMiles) "mi" else "km"
 
     fun speedUnit(system: UnitSystem = this.system) = if (system.usesMiles) "mph" else "km/h"

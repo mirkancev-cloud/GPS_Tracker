@@ -41,8 +41,8 @@ internal fun UnitsSettings() {
     var typing by remember { mutableStateOf(symbol != null && symbol !in commonSymbols) }
     GroupedSection(
         header = "Units and currency",
-        footer = "Changes how distances, speeds, fuel economy and money are shown. Fill-ups are still typed in litres and " +
-            "price per litre, and trips typed by hand in kilometres. Example: ${formatKm(100_000.0)}, ${formatConsumption(8.0)}, ${formatMoney(45.5)}.",
+        footer = "Changes how distances, speeds, fuel economy and money are shown, and the units you type fill-ups, " +
+            "trips and the odometer in. Everything is still saved in metric. Example: ${formatKm(100_000.0)}, ${formatConsumption(8.0)}, ${formatMoney(45.5)}.",
     ) {
         UnitSystem.entries.forEachIndexed { index, option ->
             if (index > 0) RowDivider()

@@ -21,6 +21,7 @@ class BootReceiver : BroadcastReceiver() {
         WeeklyDigestAlarm.schedule(context)
         com.dannylombardo.gpstracker.garage.SortReminderAlarm.schedule(context)
         com.dannylombardo.gpstracker.garage.LeaveReminderAlarm.scheduleSoon(context)
+        com.dannylombardo.gpstracker.garage.SnowRemovalReminder.schedule(context)
         if (!TrackingPrefs.isAutoTrackEnabled(context)) return
 
         val pending = goAsync()

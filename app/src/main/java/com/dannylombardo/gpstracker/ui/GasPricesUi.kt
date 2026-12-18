@@ -23,7 +23,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dannylombardo.gpstracker.data.FillAdvice
 import com.dannylombardo.gpstracker.data.FuelGrade
+import com.dannylombardo.gpstracker.data.NearbyPriceHistory
 import com.dannylombardo.gpstracker.data.FuelUp
 import com.dannylombardo.gpstracker.data.QuebecGasPriceStore
 import com.dannylombardo.gpstracker.data.QuebecGasPrices
@@ -57,7 +59,7 @@ private fun formatCents(dollarsPerLitre: Double): String = String.format(Locale.
  * is drawn). Opening this is what asks for a newer file, at most once an hour.
  */
 @Composable
-internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifier = Modifier) {
+internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifier = Modifier, litresPer100Km: Double? = null) {
     val context = LocalContext.current
     if (!QuebecGasPriceStore.isActive(context)) return
     LaunchedEffect(Unit) { QuebecGasPriceStore.refreshIfDue(context) }
@@ -74,6 +76,25 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
     // Outside Quebec, or nowhere near a listed station: say nothing.
     if (nearby.isEmpty()) return
     val french = Locale.getDefault().language == "fr"
+    // "Fill now or wait?": today's typical price against the days this phone has seen, and
+    // whether a cheaper station is worth the drive. Only from prices fresh enough to show.
+    val today = java.time.LocalDate.now().toEpochDay()
+    val typical = FillAdvice.typicalPrice(nearby).takeIf { freshness == Freshness.FRESH }
+    LaunchedEffect(typical, grade) { typical?.let { NearbyPriceHistory.record(context, grade, today, it) } }
+    val hints = remember(nearby, typical, fuelUps, litresPer100Km) {
+        if (typical == null) {
+            emptyList()
+        } else {
+            val mine = fuelUps.filter { it.deletedAt == null && it.carId == carId || carId == null }
+            val recent = mine.filter { it.time >= now - 45L * 86_400_000 }
+            val fill = FillAdvice.usualFill(mine.sortedByDescending { it.time }.take(6).map { it.litres })
+            listOfNotNull(
+                FillAdvice.standing(typical, today, NearbyPriceHistory.forGrade(context, grade), recent.map { it.pricePerLitre })
+                    ?.let { FillAdvice.standingText(it, french) },
+                FillAdvice.bestDetour(nearby, fill, litresPer100Km)?.let { FillAdvice.detourText(it, fill, french) },
+            )
+        }
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(
             if (french) "Prix de l'essence à proximité" else "Gas prices nearby",
@@ -107,6 +128,18 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
                             color = if (freshness == Freshness.STALE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                         )
                     },
+                )
+            }
+        }
+        if (hints.isNotEmpty()) {
+            GlassCard {
+                Text(if (french) "Faire le plein maintenant ou attendre ?" else "Fill now or wait?", style = MaterialTheme.typography.titleSmall)
+                hints.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp)) }
+                Text(
+                    if (french) "Un indice tiré des prix passés, pas une prévision." else "A hint from past prices, not a forecast.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
                 )
             }
         }

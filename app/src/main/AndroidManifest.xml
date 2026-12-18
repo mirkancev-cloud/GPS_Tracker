@@ -167,6 +167,11 @@
             android:name=".tracking.NotDrivingReceiver"
             android:exported="false" />
 
+        <!-- The snow-removal "move the car" reminder set from the Parked here card. -->
+        <receiver
+            android:name=".garage.SnowRemovalReceiver"
+            android:exported="false" />
+
         <!-- The evening "drives to sort" reminder. -->
         <!-- Tasker / Assistant commands. Exported on purpose; does nothing unless the user turns Automation on, and never returns data. -->
         <receiver

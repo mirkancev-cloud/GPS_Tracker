@@ -43,7 +43,10 @@ object PdfReport {
         val fills = fuelUps.filter { it.deletedAt == null && it.time in from until until }.sortedBy { it.time }
         val jobs = logs.filter { it.time in from until until }.sortedBy { it.time }
         val names = cars.associate { it.id to it.name }
-        val money = NumberFormat.getCurrencyInstance()
+        // Money with the currency sign picked in Settings.
+        val money = object {
+            fun format(amount: Double) = com.dannylombardo.gpstracker.data.Units.money(amount, Locale.getDefault())
+        }
         val day = DateTimeFormatter.ofPattern("EEE d MMM yyyy")
         val clock = DateTimeFormatter.ofPattern("HH:mm")
         fun at(ms: Long) = Instant.ofEpochMilli(ms).atZone(zone)
@@ -113,15 +116,15 @@ object PdfReport {
         val litres = fills.sumOf { it.litres }
         val jobCost = jobs.sumOf { it.cost ?: 0.0 }
         val summary = listOf(
-            "Distance driven (you)" to "${f(km)} km",
+            "Distance driven (you)" to com.dannylombardo.gpstracker.data.Units.distanceText(km * 1000),
             "Drives (you)" to mine.size.toString(),
             "Time behind the wheel" to "${f(hours)} h",
             "Drives by someone else" to (drives.size - mine.size).toString(),
-            "Fuel bought" to "${f(litres)} L",
+            "Fuel bought" to "${f(com.dannylombardo.gpstracker.data.Units.volume(litres))} ${com.dannylombardo.gpstracker.data.Units.volumeUnit()}",
             "Fuel spent" to money.format(fuelCost),
             "Maintenance spent" to money.format(jobCost),
             "Total running cost" to money.format(fuelCost + jobCost),
-            "Cost per km" to if (km > 0) money.format((fuelCost + jobCost) / km) else "–",
+            "Cost per ${com.dannylombardo.gpstracker.data.Units.distanceUnit()}" to if (km > 0) money.format(com.dannylombardo.gpstracker.data.Units.costPerDistance((fuelCost + jobCost) / km)) else "–",
         )
         summary.forEach { (k, v) ->
             ensure(16f)
@@ -137,7 +140,7 @@ object PdfReport {
             page!!.canvas.drawText("Drives", M, y, h2)
             y += 18f
             table(
-                listOf("Date", "Start", "End", "Car", "Driver", "km", "min"),
+                listOf("Date", "Start", "End", "Car", "Driver", com.dannylombardo.gpstracker.data.Units.distanceUnit(), "min"),
                 listOf(130f, 45f, 45f, 120f, 80f, 50f, 45f),
                 drives.map {
                     listOf(
@@ -146,7 +149,7 @@ object PdfReport {
                         clock.format(at(it.endTime!!)),
                         it.carId?.let(names::get) ?: "",
                         (it.driver ?: Driver.ME).label,
-                        f(it.distanceMeters / 1000),
+                        f(com.dannylombardo.gpstracker.data.Units.distance(it.distanceMeters)),
                         f((it.endTime - it.startTime) / 60_000.0, 0),
                     )
                 },
@@ -157,15 +160,15 @@ object PdfReport {
             page!!.canvas.drawText("Fill-ups", M, y, h2)
             y += 18f
             table(
-                listOf("Date", "Car", "Station", "Litres", "Per litre", "Total"),
+                listOf("Date", "Car", "Station", com.dannylombardo.gpstracker.data.Units.volumeName(), "Per ${com.dannylombardo.gpstracker.data.Units.volumeName().lowercase().removeSuffix("s")}", "Total"),
                 listOf(120f, 100f, 125f, 50f, 60f, 60f),
                 fills.map {
                     listOf(
                         day.format(at(it.time)),
                         it.carId?.let(names::get) ?: "",
                         it.stationName ?: "",
-                        f(it.litres, 2),
-                        String.format(Locale.getDefault(), "%.3f", it.pricePerLitre),
+                        f(com.dannylombardo.gpstracker.data.Units.volume(it.litres), 2),
+                        String.format(Locale.getDefault(), "%.3f", com.dannylombardo.gpstracker.data.Units.pricePerVolume(it.pricePerLitre)),
                         money.format(it.totalCost),
                     )
                 },
@@ -183,7 +186,7 @@ object PdfReport {
                         day.format(at(it.time)),
                         names[it.carId] ?: "",
                         it.name,
-                        it.odometerKm?.let { o -> "${f(o, 0)} km" } ?: "",
+                        it.odometerKm?.let { o -> com.dannylombardo.gpstracker.data.Units.distanceText(o * 1000, decimals = 0) } ?: "",
                         it.cost?.let(money::format) ?: "",
                     )
                 },

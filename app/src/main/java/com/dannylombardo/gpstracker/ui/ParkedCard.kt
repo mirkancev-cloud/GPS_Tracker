@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -91,5 +92,7 @@ internal fun ParkedCard(spot: Parking.Spot, onOpenDrive: () -> Unit) {
                 }
             },
         )
+        // A reminder to move the car before snow removal, with the time typed off the signs.
+        SnowRemovalRow(spot, Modifier.padding(top = 8.dp))
     }
 }

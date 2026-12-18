@@ -40,9 +40,9 @@ object SortReminder {
     /** The notification's line, or null when there's nothing to sort (so nothing is sent). */
     fun text(unsorted: List<Trip>): String? {
         if (unsorted.isEmpty()) return null
-        val km = unsorted.sumOf { it.distanceMeters } / 1000
+        val distance = Units.distanceText(unsorted.sumOf { it.distanceMeters }, decimals = 0)
         val drives = if (unsorted.size == 1) "1 drive" else "${unsorted.size} drives"
-        return "$drives today (${"%.0f".format(km)} km) not marked business or personal. One tap each."
+        return "$drives today ($distance) not marked business or personal. One tap each."
     }
 
     /** "7:30 PM"-style label left to the UI; this is the 24-hour form used in tests and logs. */

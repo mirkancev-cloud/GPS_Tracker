@@ -63,10 +63,11 @@ internal fun SpecScreen(vm: GarageViewModel, onBack: () -> Unit) {
     var drivetrain by rememberSaveable(key) { mutableStateOf(spec.drivetrain.orEmpty()) }
     var hp by rememberSaveable(key) { mutableStateOf(spec.horsepower?.toString().orEmpty()) }
     var torque by rememberSaveable(key) { mutableStateOf(spec.torqueNm?.toString().orEmpty()) }
-    var tank by rememberSaveable(key) { mutableStateOf(plainNumber(spec.fuelTankLitres)) }
+    var tank by rememberSaveable(key) { mutableStateOf(spec.fuelTankLitres?.let { com.dannylombardo.gpstracker.data.Units.editable(com.dannylombardo.gpstracker.data.Units.volume(it), 1) }.orEmpty()) }
     var plate by rememberSaveable(key) { mutableStateOf(spec.plate.orEmpty()) }
     // Starts from what the app thinks the dash says now, so saving without touching it changes nothing.
-    val odoNow = g.odometerKm.roundToInt().toString()
+    // Shown and typed in the picked units; saved in kilometres and litres.
+    val odoNow = com.dannylombardo.gpstracker.data.Units.distance(g.odometerKm * 1000).roundToInt().toString()
     var odometer by rememberSaveable(key) { mutableStateOf(if (spec.odometerKm != null) odoNow else "") }
 
     fun save() {
@@ -82,9 +83,9 @@ internal fun SpecScreen(vm: GarageViewModel, onBack: () -> Unit) {
                 drivetrain = drivetrain.trim().ifBlank { null },
                 horsepower = hp.trim().toIntOrNull(),
                 torqueNm = torque.trim().toIntOrNull(),
-                fuelTankLitres = parseNumber(tank),
+                fuelTankLitres = parseNumber(tank)?.let { com.dannylombardo.gpstracker.data.Units.litresFrom(it) },
                 plate = plate.trim().ifBlank { null },
-                odometerKm = if (odoChanged) newOdo else if (newOdo == null) null else spec.odometerKm,
+                odometerKm = if (odoChanged) newOdo?.let { com.dannylombardo.gpstracker.data.Units.metersFrom(it) / 1000 } else if (newOdo == null) null else spec.odometerKm,
                 odometerSetAt = if (odoChanged) System.currentTimeMillis() else if (newOdo == null) null else spec.odometerSetAt,
             ),
         )
@@ -127,9 +128,9 @@ internal fun SpecScreen(vm: GarageViewModel, onBack: () -> Unit) {
                 footer = "Enter what the dash shows now and the app keeps it going from every drive in this car. " +
                     "The tank size lets it estimate how far you can go before the next fill-up.",
             ) {
-                InputRow("Odometer", odometer, { odometer = it.filter { c -> c.isDigit() }.take(7) }, odoNow, unit = "km", number = true)
+                InputRow("Odometer", odometer, { odometer = it.filter { c -> c.isDigit() }.take(7) }, odoNow, unit = com.dannylombardo.gpstracker.data.Units.distanceUnit(), number = true)
                 RowDivider(16.dp)
-                InputRow("Fuel tank", tank, { tank = it }, "47", unit = "L", number = true)
+                InputRow("Fuel tank", tank, { tank = it }, "47", unit = com.dannylombardo.gpstracker.data.Units.volumeUnit(), number = true)
             }
         }
         item { PrimaryButton("Save", onClick = ::save, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) }
