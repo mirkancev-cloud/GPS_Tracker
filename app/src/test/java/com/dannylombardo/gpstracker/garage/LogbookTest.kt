@@ -33,6 +33,21 @@ class LogbookTest {
     )
 
     @Test
+    fun canadaAlwaysGetsKilometresAndOtherRegionsFollowTheApp() {
+        assertEquals(false, Logbook.inMiles("CA", com.dannylombardo.gpstracker.data.UnitSystem.US))
+        assertEquals(true, Logbook.inMiles("US", com.dannylombardo.gpstracker.data.UnitSystem.US))
+        assertEquals(true, Logbook.inMiles("GB", com.dannylombardo.gpstracker.data.UnitSystem.UK))
+        assertEquals(false, Logbook.inMiles("US", com.dannylombardo.gpstracker.data.UnitSystem.METRIC))
+        val y = Logbook.year(2026, listOf(trip(1, at(2026, 3, 1), 40.0, TripPurpose.BUSINESS, "Client")), listOf(car), zone)
+        val km = Logbook.csv(y, listOf(car), zone) { null to null }
+        assertTrue(km, km.contains("Distance (km)") && km.contains("Distances are in kilometres"))
+        val miles = Logbook.csv(y, listOf(car), zone, miles = true) { null to null }
+        // 40 km is 24.85 miles.
+        assertTrue(miles, miles.contains("Distance (mi)") && miles.contains("Client,24.85"))
+        assertTrue(miles, miles.contains("BMW,24.9,24.9,100.0") && !miles.contains("Distances are in kilometres"))
+    }
+
+    @Test
     fun valueUsesTheTwoCraRates() {
         val r = Logbook.ratesFor(2026)
         assertEquals(73.0, Logbook.allowanceValue(100.0, r), 1e-9)

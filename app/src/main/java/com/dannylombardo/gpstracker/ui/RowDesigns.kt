@@ -219,7 +219,7 @@ private fun TimelineDriveRow(trip: Trip, carName: String?, onClick: () -> Unit, 
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(kmNumber(trip.distanceMeters), style = MaterialTheme.typography.titleLarge.tabular())
-                    Text("km", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(distanceUnit(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

@@ -189,7 +189,7 @@ private fun RingsWeek(
                 val number = String.format(Locale.getDefault(), "%.1f", km)
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(104.dp)) {
                     FitText(number, MaterialTheme.typography.headlineLarge.tabular(), onHero)
-                    Text("km", style = MaterialTheme.typography.labelLarge, color = onHero.copy(alpha = 0.8f))
+                    Text(distanceUnit(), style = MaterialTheme.typography.labelLarge, color = onHero.copy(alpha = 0.8f))
                 }
             }
             Spacer(Modifier.width(16.dp))
