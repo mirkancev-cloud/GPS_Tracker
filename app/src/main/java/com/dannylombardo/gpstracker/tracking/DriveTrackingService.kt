@@ -432,6 +432,8 @@ class DriveTrackingService : LifecycleService() {
                 repository.finishRecordedTrip(id, distance, topSpeed, MIN_TRIP_METERS, System.currentTimeMillis(), endAt)
             }
             if (kept) DriverCheck.ask(this, id, distance)
+            // Work-hours autopilot: pre-marks the drive Business or Personal if that's switched on.
+            if (kept) WorkHoursAutopilot.apply(this, id)
             DriveState.setLive(null)
             // Even a drive too short to keep may have been a hop to the gas station.
             checkForGasStation(if (kept) id else null, route)

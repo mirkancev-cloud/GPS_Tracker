@@ -225,6 +225,8 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 )
             }
 
+            WorkHoursSection()
+
             GroupedSection(
                 header = "Fuel",
                 footer = "Offers to log a fill-up when you stop at a gas station. Uses OpenStreetMap; only stop locations are sent.",

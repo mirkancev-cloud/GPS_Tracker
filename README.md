@@ -77,6 +77,12 @@ kilometres come to at the CRA's per-km allowance rates (73¢ for the first 5,000
 after). That figure is an estimate, not tax advice. Add each car's odometer reading at the start
 and end of the year yourself.
 
+**Work-hours autopilot** (**Settings → Work hours**, off by default): set your work days and
+hours (say Monday to Friday, 7:00 to 18:00; overnight shifts work too) and drives that start inside
+them are marked Business by themselves, all others Personal. Drives you already marked, and drives
+someone else drove, are never changed, and any drive can still be changed on its page. Trips added
+by hand aren't pre-marked.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back
@@ -103,6 +109,17 @@ tank. Drives marked as someone else's are left out of that distance. The first f
 starts the count, so the number appears after your second full fill-up. The **Fuel** tab shows
 the overall average and every fill-up by month, and each fill-up shows the L/100km of the stretch
 it closed. Tap a fill-up to edit or delete it.
+
+If a car's last two full-tank readings are both at least 10% worse than that car's own usual for
+the same time of year (the same months in earlier data, or its overall middle value when there
+isn't a year of history yet), its Garage page shows a card with cheap things to check first: tire
+pressure, air filter, spark plugs, oxygen sensor. **Dismiss** hides it until a later tank is still bad.
+
+## Ratings
+
+Copies installed from Google Play may show Google's rating card right after a good moment: a new
+personal record on the Hall of fame, closing a recap on its last card, or the first real L/100km.
+Never in the first 3 days, before 10 logged drives, or more than once in 90 days.
 
 ## Backup
 
