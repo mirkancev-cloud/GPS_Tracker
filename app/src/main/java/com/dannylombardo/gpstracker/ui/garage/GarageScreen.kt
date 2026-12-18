@@ -97,6 +97,7 @@ internal fun GarageScreen(
     val monthSpent by vm.monthSpent.collectAsStateWithLifecycle()
     val parked by vm.parked.collectAsStateWithLifecycle()
     val insights = rememberGarageInsights(carId)
+    val odometerPrompt by vm.odometerPrompt.collectAsStateWithLifecycle()
 
     LazyColumn(
         state = listState,
@@ -130,6 +131,17 @@ internal fun GarageScreen(
         garage?.let { g ->
             item(key = "car") {
                 CarCard(g, onEdit = { vm.open(GaragePage.Spec) })
+            }
+        }
+
+        odometerPrompt?.let { (car, year) ->
+            item(key = "odometer") {
+                OdometerPromptCard(
+                    car,
+                    year,
+                    onSave = { km -> vm.addOdometerReading(car.id, System.currentTimeMillis(), km) },
+                    onLater = { vm.dismissOdometerPrompt(car.id, year) },
+                )
             }
         }
 

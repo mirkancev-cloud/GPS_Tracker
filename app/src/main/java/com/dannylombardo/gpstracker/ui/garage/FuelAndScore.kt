@@ -166,6 +166,32 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
             }
         }
         gasPriceItems(insights)
+        garage?.let { g ->
+            val ranking = com.dannylombardo.gpstracker.garage.GradeCompare.rank(g.economy)
+            item { SectionTitle("Stations and grades", trailing = g.car.name) }
+            item {
+                GroupedSection(
+                    footer = if (ranking.size < 2) {
+                        "Fill right up at different stations or with different grades (set the grade on each fill-up) and they're compared here by what this car really used. Each needs ${com.dannylombardo.gpstracker.garage.GradeCompare.MIN_KM.roundToInt()} km of driving first."
+                    } else {
+                        "Cheapest per 100 km first: this car's real L/100km on each, at the price you paid there. Credited to the full tank that started each stretch."
+                    },
+                ) {
+                    if (ranking.isEmpty()) {
+                        GroupedRow("Not enough full tanks yet", subtitle = "Ranks appear after a few full fill-ups")
+                    }
+                    ranking.forEachIndexed { i, row ->
+                        if (i > 0) RowDivider(16.dp)
+                        GroupedRow(
+                            title = listOfNotNull(row.station ?: "No station", row.grade?.label).joinToString(" · "),
+                            subtitle = "${formatConsumption(row.litresPer100Km)} · ${row.distanceKm.roundToInt()} km, " +
+                                if (row.tanks == 1) "1 tank" else "${row.tanks} tanks",
+                            value = "${formatMoney(row.costPer100Km)}/100 km",
+                        )
+                    }
+                }
+            }
+        }
         item {
             GroupedSection(header = "Reminders") {
                 GroupedRow(

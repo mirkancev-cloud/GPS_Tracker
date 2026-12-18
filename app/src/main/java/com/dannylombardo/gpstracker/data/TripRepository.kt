@@ -31,6 +31,9 @@ class TripRepository(private val dao: TripDao) {
 
     suspend fun setCar(tripId: Long, carId: Long) = dao.setCar(tripId, carId)
 
+    /** Tolls and parking paid on a business drive; null clears one. */
+    suspend fun setBusinessCosts(tripId: Long, toll: Double?, parking: Double?) = dao.setBusinessCosts(tripId, toll, parking)
+
     /** Marks a drive business or personal; the reason is kept only for business drives. */
     suspend fun setPurpose(tripId: Long, purpose: TripPurpose?, note: String?) =
         dao.setPurpose(

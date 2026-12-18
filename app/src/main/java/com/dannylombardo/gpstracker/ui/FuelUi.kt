@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.data.FuelEconomy
+import com.dannylombardo.gpstracker.data.FuelGrade
 import com.dannylombardo.gpstracker.data.FuelUp
 import com.dannylombardo.gpstracker.data.Receipts
 import com.dannylombardo.gpstracker.ui.theme.apple
@@ -152,6 +153,7 @@ private fun FuelUpForm(
     var time by remember(draft) { mutableLongStateOf(draft.time) }
     var carId by remember(draft) { mutableStateOf(draft.carId) }
     var receipt by remember(draft) { mutableStateOf(draft.receiptFile) }
+    var grade by remember(draft) { mutableStateOf(draft.fuelGrade) }
     // A photo of the pump read into the form, and which fields it filled (until edited).
     var scan by remember(draft) { mutableStateOf<PumpScan?>(null) }
     var receiptBeforeScan by remember(draft) { mutableStateOf(draft.receiptFile) }
@@ -190,6 +192,7 @@ private fun FuelUpForm(
                     stationName = station.trim().ifEmpty { null },
                     carId = carId,
                     receiptFile = receipt,
+                    grade = grade?.name,
                 ),
             )
         }
@@ -292,6 +295,19 @@ private fun FuelUpForm(
                     unit = "/L",
                     note = READ_FROM_PHOTO.takeIf { priceFromPhoto },
                 )
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(
+                        "Fuel",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                    SegmentedControl(
+                        options = FuelGrade.entries.map { it.short },
+                        selected = grade?.ordinal,
+                        onSelect = { grade = FuelGrade.entries[it] },
+                    )
+                }
                 GroupedRow(
                     "Filled the tank right up",
                     subtitle = "Turn off for a part fill",

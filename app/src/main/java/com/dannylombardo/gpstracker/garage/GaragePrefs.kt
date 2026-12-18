@@ -49,6 +49,13 @@ object GaragePrefs {
 
     fun setBudgetAlertSent(context: Context, mark: String) = prefs(context).edit { putString(KEY_BUDGET_ALERT_SENT, mark) }
 
+    /** The New Year whose odometer question was put off for [carId], or null. */
+    fun odometerDismissedYear(context: Context, carId: Long): Int? =
+        prefs(context).getInt("odometer_dismissed_$carId", -1).takeIf { it > 0 }
+
+    fun setOdometerDismissedYear(context: Context, carId: Long, year: Int) =
+        prefs(context).edit { putInt("odometer_dismissed_$carId", year) }
+
     fun export(context: Context): Map<String, Any?> = buildMap {
         monthlyBudget(context)?.let { put(KEY_BUDGET, it) }
         put(KEY_LOW_FUEL, lowFuelReminder(context))

@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dannylombardo.gpstracker.garage.AutoBackup
 import com.dannylombardo.gpstracker.garage.AutoBackupPlan
+import com.dannylombardo.gpstracker.garage.AccountantPack
 import com.dannylombardo.gpstracker.garage.PdfReport
 import com.dannylombardo.gpstracker.garage.PlaceKind
 import com.dannylombardo.gpstracker.garage.Places
@@ -398,12 +399,27 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit) {
     val jobs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(csv)) { uri -> uri?.let { vm.exportCsv(GarageViewModel.CsvKind.MAINTENANCE, it) } }
     var logbookYear by remember { mutableStateOf(today.year) }
     val logbook = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(csv)) { uri -> uri?.let { vm.exportLogbook(logbookYear, it) } }
+    var packYear by remember { mutableStateOf(today.year) }
+    val pack = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri -> uri?.let { vm.exportAccountantPack(packYear, it) } }
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri -> uri?.let { vm.exportPdf(ranges[pdfRange], it) } }
     val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> uri?.let(vm::backup) }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { confirmRestore = it } }
     val autoBackup by vm.autoBackup.collectAsStateWithLifecycle()
     val pickAutoFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(vm::chooseAutoBackupFolder) }
     val stamp = today.toString()
+    val odometerReadings by vm.odometerReadings.collectAsStateWithLifecycle()
+    val dataCars by vm.cars.collectAsStateWithLifecycle()
+    var showOdometer by remember { mutableStateOf(false) }
+    if (showOdometer) {
+        OdometerReadingsDialog(
+            cars = dataCars,
+            readings = odometerReadings,
+            defaultCarId = vm.carId.value,
+            onAdd = { carId, time, km -> vm.addOdometerReading(carId, time, km) },
+            onDelete = { vm.deleteOdometerReading(it) },
+            onDismiss = { showOdometer = false },
+        )
+    }
 
     GarageList(title = "Your data", subtitle = "Export and backup", onBack = onBack) {
         if (busy != null) {
@@ -431,6 +447,34 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit) {
                         subtitle = "Business drives and km for $year",
                         showChevron = true,
                         onClick = { logbookYear = year; logbook.launch("business-logbook-$year.csv") },
+                    )
+                }
+                RowDivider()
+                GroupedRow(
+                    "Odometer readings",
+                    icon = Icons.Rounded.Speed,
+                    iconColor = MaterialTheme.apple.teal,
+                    subtitle = "Start and end of the year, for the logbook",
+                    value = odometerReadings.size.takeIf { it > 0 }?.toString(),
+                    showChevron = true,
+                    onClick = { showOdometer = true },
+                )
+            }
+        }
+        item {
+            GroupedSection(
+                header = "Accountant pack",
+                footer = "One ZIP with the business logbook, the year's fill-ups and maintenance as spreadsheets, and the receipt photos of that year's fill-ups.",
+            ) {
+                listOf(today.year, today.year - 1).forEachIndexed { index, year ->
+                    if (index > 0) RowDivider()
+                    GroupedRow(
+                        "Pack for $year",
+                        icon = Icons.Rounded.Folder,
+                        iconColor = MaterialTheme.apple.green,
+                        subtitle = "Logbook, fill-ups, maintenance, receipts",
+                        showChevron = true,
+                        onClick = { packYear = year; pack.launch(AccountantPack.fileName(year)) },
                     )
                 }
             }

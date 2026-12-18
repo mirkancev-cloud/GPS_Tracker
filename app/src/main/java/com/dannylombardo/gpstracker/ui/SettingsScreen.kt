@@ -308,7 +308,7 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     "Privacy",
                     icon = Icons.Rounded.Lock,
                     iconColor = MaterialTheme.apple.green,
-                    subtitle = "Everything stays on this phone. No account, no server.",
+                    subtitle = "Your drives, places and fill-ups stay on this phone. No account. Maps, gas-station lookups and the pump scanner use online services; nothing about your drives is sent.",
                 )
                 RowDivider()
                 GroupedRow(

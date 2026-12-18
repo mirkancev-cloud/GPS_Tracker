@@ -10,6 +10,7 @@ import androidx.room.PrimaryKey
  * [carId] is the car that was filled, and only that car's drives count towards its L/100km.
  * [deletedAt] is set while it sits in Recently deleted, left out of every total.
  * [receiptFile] names its receipt photo in the app's private files (see [Receipts]), if one was added.
+ * [grade] is the fuel that went in ([FuelGrade] by name), null for fill-ups logged before grades existed.
  */
 @Entity(tableName = "fuel_ups")
 data class FuelUp(
@@ -25,6 +26,9 @@ data class FuelUp(
     val carId: Long? = null,
     val deletedAt: Long? = null,
     val receiptFile: String? = null,
+    val grade: String? = null,
 ) {
     val totalCost: Double get() = litres * pricePerLitre
+
+    val fuelGrade: FuelGrade? get() = FuelGrade.fromName(grade)
 }

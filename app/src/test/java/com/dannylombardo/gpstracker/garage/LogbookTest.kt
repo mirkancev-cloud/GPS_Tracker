@@ -1,6 +1,7 @@
 package com.dannylombardo.gpstracker.garage
 
 import com.dannylombardo.gpstracker.data.Car
+import com.dannylombardo.gpstracker.data.OdometerReading
 import com.dannylombardo.gpstracker.data.Trip
 import com.dannylombardo.gpstracker.data.TripPurpose
 import org.junit.Assert.assertEquals
@@ -71,5 +72,43 @@ class LogbookTest {
         assertTrue(csv.contains("2026-03-01,09:00,09:30,BMW,Home,Office,\"Client, Laval\",40.00"))
         assertTrue(csv.contains("BMW,40.0,40.0,100.0"))
         assertTrue(csv.contains("\$29.20"))
+    }
+
+    @Test
+    fun tollsAndParkingAreListedAndTotalled() {
+        val trips = listOf(
+            trip(1, at(2026, 3, 1), 40.0, TripPurpose.BUSINESS, "Client").copy(tollCost = 4.5, parkingCost = 12.0),
+            trip(2, at(2026, 3, 2), 10.0, TripPurpose.BUSINESS, "Supplier").copy(parkingCost = 3.25),
+            // Personal drives' costs aren't claimed.
+            trip(3, at(2026, 3, 3), 10.0, TripPurpose.PERSONAL).copy(tollCost = 99.0),
+        )
+        val y = Logbook.year(2026, trips, listOf(car), zone)
+        assertEquals(4.5, y.tolls, 1e-9)
+        assertEquals(15.25, y.parking, 1e-9)
+        val csv = Logbook.csv(y, listOf(car), zone) { null to null }
+        assertTrue(csv, csv.contains("Client,40.00,4.50,12.00"))
+        assertTrue(csv, csv.contains("Supplier,10.00,,3.25"))
+        assertTrue(csv, csv.contains("Total,,,,,,,,4.50,15.25"))
+        assertTrue(csv, csv.contains("\$19.75"))
+    }
+
+    @Test
+    fun odometerReadingsFillTheCarTotals() {
+        fun reading(y: Int, m: Int, d: Int, km: Double) = OdometerReading(carId = 1, time = at(y, m, d), km = km)
+        val trips = listOf(trip(1, at(2026, 3, 1), 40.0, TripPurpose.BUSINESS, "Client"))
+        val readings = listOf(reading(2026, 1, 2, 45_210.0), reading(2026, 12, 31, 61_910.0))
+        val y = Logbook.year(2026, trips, listOf(car), zone, readings)
+        assertEquals(16_700.0, y.cars.single().odometerKm!!, 1e-9)
+        val csv = Logbook.csv(y, listOf(car), zone) { null to null }
+        assertTrue(csv, csv.contains("BMW,40.0,40.0,100.0,45210,61910,16700"))
+        assertTrue(csv, csv.contains("Odometer readings are the ones you entered"))
+    }
+
+    @Test
+    fun missingOdometerReadingsAreNamed() {
+        val trips = listOf(trip(1, at(2026, 3, 1), 40.0, TripPurpose.BUSINESS, "Client"))
+        val y = Logbook.year(2026, trips, listOf(car), zone)
+        val csv = Logbook.csv(y, listOf(car), zone) { null to null }
+        assertTrue(csv, csv.contains("Add the odometer at the start and end of the year for: BMW."))
     }
 }

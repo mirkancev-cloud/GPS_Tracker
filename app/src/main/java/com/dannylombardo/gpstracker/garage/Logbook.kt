@@ -1,6 +1,7 @@
 package com.dannylombardo.gpstracker.garage
 
 import com.dannylombardo.gpstracker.data.Car
+import com.dannylombardo.gpstracker.data.OdometerReading
 import com.dannylombardo.gpstracker.data.Trip
 import com.dannylombardo.gpstracker.data.TripPurpose
 import java.time.Instant
@@ -17,6 +18,10 @@ import java.util.Locale
  * A car's total counts every drive in it, whoever drove, since the tax rules use the car's
  * whole use. Business drives are only the ones you drove and marked business. Drives not
  * marked count as personal, so nothing is claimed by accident.
+ *
+ * Each car's odometer at the start and end of the year comes from the readings you typed
+ * in around New Year ([OdometerLog]); tolls and parking on business drives are listed and
+ * totalled, since they can be claimed on top of the per-km amount.
  */
 object Logbook {
 
@@ -37,18 +42,36 @@ object Logbook {
     fun allowanceValue(businessKm: Double, rates: Rates): Double =
         minOf(businessKm, 5000.0) * rates.first5000 + maxOf(businessKm - 5000.0, 0.0) * rates.after
 
-    data class CarYear(val car: Car?, val totalKm: Double, val businessKm: Double) {
+    data class CarYear(
+        val car: Car?,
+        val totalKm: Double,
+        val businessKm: Double,
+        val odometerStart: Double? = null,
+        val odometerEnd: Double? = null,
+    ) {
         val businessShare: Double get() = if (totalKm > 0) businessKm / totalKm else 0.0
+
+        /** The year's kilometres by the odometer, when both readings are in. */
+        val odometerKm: Double?
+            get() = if (odometerStart != null && odometerEnd != null && odometerEnd >= odometerStart) odometerEnd - odometerStart else null
     }
 
     data class Year(val year: Int, val businessTrips: List<Trip>, val cars: List<CarYear>, val rates: Rates) {
         val businessKm: Double get() = cars.sumOf { it.businessKm }
         val value: Double get() = allowanceValue(businessKm, rates)
+        val tolls: Double get() = businessTrips.sumOf { it.tollCost ?: 0.0 }
+        val parking: Double get() = businessTrips.sumOf { it.parkingCost ?: 0.0 }
     }
 
     fun isBusiness(trip: Trip) = trip.countsAsMine && trip.tripPurpose == TripPurpose.BUSINESS
 
-    fun year(year: Int, trips: List<Trip>, cars: List<Car>, zone: ZoneId): Year {
+    fun year(
+        year: Int,
+        trips: List<Trip>,
+        cars: List<Car>,
+        zone: ZoneId,
+        readings: List<OdometerReading> = emptyList(),
+    ): Year {
         val start = LocalDate.of(year, 1, 1).atStartOfDay(zone).toInstant().toEpochMilli()
         val end = LocalDate.of(year + 1, 1, 1).atStartOfDay(zone).toInstant().toEpochMilli()
         val inYear = trips.filter { it.deletedAt == null && it.endTime != null && it.startTime in start until end }
@@ -59,6 +82,8 @@ object Logbook {
                 car = cars.firstOrNull { it.id == carId },
                 totalKm = list.sumOf { it.distanceMeters } / 1000,
                 businessKm = list.filter(::isBusiness).sumOf { it.distanceMeters } / 1000,
+                odometerStart = OdometerLog.startOf(year, carId, readings, zone)?.km,
+                odometerEnd = OdometerLog.endOf(year, carId, readings, zone)?.km,
             )
         }.sortedByDescending { it.totalKm }
         return Year(year, business, carYears, ratesFor(year))
@@ -76,7 +101,7 @@ object Logbook {
         fun row(vararg cells: String?) = cells.joinToString(",") { CsvExport.escape(it) }
         val lines = mutableListOf(
             row("Business logbook ${y.year}"),
-            row("Date", "Start", "End", "Car", "From", "To", "Reason", "Distance (km)"),
+            row("Date", "Start", "End", "Car", "From", "To", "Reason", "Distance (km)", "Tolls", "Parking"),
         )
         y.businessTrips.forEach { t ->
             val s = Instant.ofEpochMilli(t.startTime).atZone(zone)
@@ -85,12 +110,22 @@ object Logbook {
             lines += row(
                 date.format(s), time.format(s), time.format(e), t.carId?.let { names[it] },
                 from, to, t.purposeNote, num(t.distanceMeters / 1000, 2),
+                t.tollCost?.let { num(it, 2) }, t.parkingCost?.let { num(it, 2) },
             )
         }
+        if (y.tolls > 0 || y.parking > 0) {
+            lines += row("Total", null, null, null, null, null, null, null, num(y.tolls, 2), num(y.parking, 2))
+        }
         lines += ""
-        lines += row("Car", "Total km", "Business km", "Business use (%)")
+        lines += row(
+            "Car", "Total km", "Business km", "Business use (%)",
+            "Odometer 1 Jan", "Odometer 31 Dec", "Km by odometer",
+        )
         y.cars.forEach { c ->
-            lines += row(c.car?.name ?: "No car", num(c.totalKm), num(c.businessKm), num(c.businessShare * 100))
+            lines += row(
+                c.car?.name ?: "No car", num(c.totalKm), num(c.businessKm), num(c.businessShare * 100),
+                c.odometerStart?.let { num(it, 0) }, c.odometerEnd?.let { num(it, 0) }, c.odometerKm?.let { num(it, 0) },
+            )
         }
         lines += ""
         lines += row(
@@ -98,7 +133,20 @@ object Logbook {
                 "(${num(y.rates.first5000 * 100, 0)}¢/km for the first 5,000, ${num(y.rates.after * 100, 0)}¢ after)",
             String.format(Locale.US, "$%.2f", y.value),
         )
-        lines += row("An estimate, not tax advice. Add each car's odometer at the start and end of the year.")
+        if (y.tolls > 0 || y.parking > 0) {
+            lines += row(
+                "Tolls and parking on business drives (claimed on top of the per-km amount)",
+                String.format(Locale.US, "$%.2f", y.tolls + y.parking),
+            )
+        }
+        val missing = y.cars.filter { it.odometerKm == null }.map { it.car?.name ?: "No car" }
+        lines += row(
+            if (missing.isEmpty()) {
+                "An estimate, not tax advice. Odometer readings are the ones you entered in the app."
+            } else {
+                "An estimate, not tax advice. Add the odometer at the start and end of the year for: ${missing.joinToString(", ")}."
+            },
+        )
         return lines.joinToString("\r\n") + "\r\n"
     }
 }
