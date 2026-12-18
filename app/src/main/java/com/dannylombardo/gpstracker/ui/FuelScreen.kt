@@ -124,7 +124,7 @@ internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padd
 
         // Quebec pump prices near the car (draws nothing elsewhere or when off).
         item(key = "gas-prices") {
-            GasPricesCard(shownCarId, fuelUps, Modifier.padding(bottom = 12.dp))
+            GasPricesCard(shownCarId, fuelUps, Modifier.padding(bottom = 12.dp), litresPer100Km = shownEconomy?.averageLitresPer100Km)
             TripCostEntry(viewModel, shownEconomy)
         }
 

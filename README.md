@@ -306,6 +306,11 @@ Government of Quebec, and prices may have changed since the file was made.
 - Prices more than 3 hours old are greyed with a note; more than a day old, they're hidden.
 - A new fill-up logged at a listed station starts with that station's posted price. Check it
   against the pump; it can be changed like any other field.
+- **Fill now or wait?** Under the list, a hint says whether today's price looks low, usual or high
+  next to the last week's (the prices this phone saw on the days you opened the Fuel tab; until
+  there are three such days, what you paid on recent fill-ups), and whether a cheaper station is
+  worth the detour on a usual fill once the extra driving is counted. It's a hint from past
+  prices, never a forecast.
 - **Settings → Gas prices nearby** turns it off.
 
 ## What will a trip cost?
