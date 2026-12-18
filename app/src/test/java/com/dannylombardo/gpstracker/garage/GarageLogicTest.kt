@@ -60,6 +60,41 @@ class GarageLogicTest {
     }
 
     @Test
+    fun gaugeAddsPartialFillUpsBackButNeverPastFull() {
+        // 50 L tank, 300 km at 8 L/100km used 24 L; a 10 L splash since puts 36 L in it.
+        assertEquals(36.0, FuelPlan.range(50.0, 8.0, 300.0, litresAddedSince = 10.0)!!.litresLeft, 1e-9)
+        assertEquals(50.0, FuelPlan.range(50.0, 8.0, 50.0, litresAddedSince = 40.0)!!.litresLeft, 1e-9)
+        // Driven further than a tank lasts: empty, not negative.
+        val dry = FuelPlan.range(50.0, 8.0, 900.0)!!
+        assertEquals(0.0, dry.litresLeft, 1e-9)
+        assertEquals(0.0, dry.tankShare, 1e-9)
+    }
+
+    @Test
+    fun partialLitresCountOnlyAfterTheLastFullTank() {
+        val fills = listOf(
+            FuelUp(id = 1, time = t0, litres = 12.0, pricePerLitre = 1.5, isFullTank = false),
+            FuelUp(id = 2, time = t0 + day, litres = 40.0, pricePerLitre = 1.5, isFullTank = true),
+            FuelUp(id = 3, time = t0 + 2 * day, litres = 10.0, pricePerLitre = 1.5, isFullTank = false),
+            FuelUp(id = 4, time = t0 + 3 * day, litres = 5.0, pricePerLitre = 1.5, isFullTank = false, deletedAt = t0),
+        )
+        assertEquals(10.0, FuelPlan.litresAddedSinceLastFull(fills), 1e-9)
+        assertEquals(0.0, FuelPlan.litresAddedSinceLastFull(fills.take(1)), 1e-9)
+    }
+
+    @Test
+    fun gaugeReadsInQuartersAndTankSizeIsSanityChecked() {
+        assertEquals("Full, or close to it", FuelPlan.gaugeLabel(0.95))
+        assertEquals("About half a tank", FuelPlan.gaugeLabel(0.5))
+        assertEquals("About a quarter tank", FuelPlan.gaugeLabel(0.2))
+        assertEquals("Nearly empty", FuelPlan.gaugeLabel(0.1))
+        assertEquals("Running on empty", FuelPlan.gaugeLabel(0.0))
+        assertEquals(47.5, FuelPlan.parseTankLitres(" 47,5 ")!!, 1e-9)
+        assertNull(FuelPlan.parseTankLitres("5"))
+        assertNull(FuelPlan.parseTankLitres("lots"))
+    }
+
+    @Test
     fun budgetProjectsFromThePaceSoFar() {
         val fills = listOf(FuelUp(id = 1, time = t0 + 5 * day, litres = 40.0, pricePerLitre = 1.5)) // 60 in March
         val b = FuelPlan.budget(fills, 200.0, LocalDate.of(2026, 3, 10), zone)

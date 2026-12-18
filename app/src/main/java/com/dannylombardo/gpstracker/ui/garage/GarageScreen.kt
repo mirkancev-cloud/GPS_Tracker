@@ -164,12 +164,14 @@ internal fun GarageScreen(
         item(key = "fuel-title") {
             SectionTitle("Fuel", action = "Plan", onAction = { vm.open(GaragePage.FuelPlanner) })
         }
+        // The virtual fuel gauge has its own card, so the budget card below leaves range out.
         item(key = "fuel") {
+            garage?.let { FuelGaugeCard(it, onSaveSpec = { spec -> vm.saveSpec(spec) }, modifier = Modifier.padding(bottom = 12.dp)) }
             FuelPreview(
                 budget = budget,
                 monthSpent = monthSpent,
-                rangeKm = garage?.range?.kmLeft,
-                tankShare = garage?.range?.tankShare,
+                rangeKm = null,
+                tankShare = null,
                 consumption = garage?.economy?.averageLitresPer100Km,
                 onClick = { vm.open(GaragePage.FuelPlanner) },
             )

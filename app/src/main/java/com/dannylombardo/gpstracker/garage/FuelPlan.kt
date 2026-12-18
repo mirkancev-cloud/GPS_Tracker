@@ -43,12 +43,37 @@ object FuelPlan {
      * since used at the car's usual L/100km. Null without a tank size, a full fill-up, or
      * a known consumption.
      */
-    fun range(tankLitres: Double?, litresPer100Km: Double?, kmSinceLastFull: Double?): Range? {
+    fun range(tankLitres: Double?, litresPer100Km: Double?, kmSinceLastFull: Double?, litresAddedSince: Double = 0.0): Range? {
         if (tankLitres == null || tankLitres <= 0 || litresPer100Km == null || litresPer100Km <= 0 || kmSinceLastFull == null) return null
         val used = kmSinceLastFull * litresPer100Km / 100
-        val left = (tankLitres - used).coerceAtLeast(0.0)
+        // Partial fill-ups since the last full tank went back in, but a tank can't hold more than full.
+        val left = (tankLitres - used + litresAddedSince).coerceIn(0.0, tankLitres)
         return Range(left, left / litresPer100Km * 100, (left / tankLitres).coerceIn(0.0, 1.0))
     }
+
+    /** Litres put in by partial fill-ups after the last full tank: fuel the gauge has to add back. */
+    fun litresAddedSinceLastFull(fuelUps: List<FuelUp>): Double {
+        val live = fuelUps.filter { it.deletedAt == null }
+        val lastFull = live.filter { it.isFullTank }.maxOfOrNull { it.time } ?: return 0.0
+        return live.filter { !it.isFullTank && it.time > lastFull }.sumOf { it.litres }
+    }
+
+    /** Under this share of a tank, the gauge warns. */
+    const val LOW_TANK_SHARE = 0.15
+
+    /** The gauge in words, to the nearest quarter, the way you'd read a needle. */
+    fun gaugeLabel(tankShare: Double): String = when {
+        tankShare <= 0.02 -> "Running on empty"
+        tankShare < LOW_TANK_SHARE -> "Nearly empty"
+        tankShare < 0.375 -> "About a quarter tank"
+        tankShare < 0.625 -> "About half a tank"
+        tankShare < 0.875 -> "About three quarters"
+        else -> "Full, or close to it"
+    }
+
+    /** A tank size someone typed, if it's believable for a car (10 to 250 litres). */
+    fun parseTankLitres(text: String): Double? =
+        text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it in 10.0..250.0 }
 
     data class PricePoint(val time: Long, val pricePerLitre: Double)
 
