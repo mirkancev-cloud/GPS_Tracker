@@ -52,6 +52,8 @@ object StationChecks {
      * [force] skips the pause between attempts (used right after a lookup worked).
      */
     suspend fun retryPending(context: Context, force: Boolean = false) {
+        // Drives whose speed-limit lookup failed share the same moments for another try.
+        runCatching { SpeedLimitChecks.retryPending(context) }
         if (!TrackingPrefs.isStationSpottingEnabled(context)) return
         val now = System.currentTimeMillis()
         if (!force && now - lastRetryAt < RETRY_GAP_MS) return
