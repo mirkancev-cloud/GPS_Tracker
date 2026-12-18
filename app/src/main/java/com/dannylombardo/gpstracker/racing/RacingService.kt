@@ -127,7 +127,7 @@ class RacingService : LifecycleService() {
         peakG = 0.0
         when (mode) {
             RacingMode.Drag -> drag = DragSession(rollout)
-            RacingMode.RollOn -> roll = RollOnSession(Metrics.def(RacingPrefs.rollOn(this)) ?: Metrics.rollOn.first())
+            RacingMode.RollOn -> roll = RollOnSession(CustomRuns.def(RacingPrefs.rollOn(this)) ?: Metrics.rollOn.first())
             RacingMode.Laps -> {
                 val trackId = intent.getLongExtra(EXTRA_TRACK, -1)
                 if (trackId >= 0) lifecycleScope.launch { dao.track(trackId)?.let { useTrack(it) } }
@@ -288,14 +288,18 @@ class RacingService : LifecycleService() {
             distance = r.distance,
             duration = r.duration,
         )
-        lifecycleScope.launch { dao.insertRun(run) }
+        lifecycleScope.launch {
+            val id = dao.insertRun(run)
+            // Where the run went, kept beside the database for GPX export.
+            RunPaths.save(this@RacingService, RunPaths.runKey(id), RunPaths.ofRun(r.fixes, r.launchT))
+        }
     }
 
     private fun saveLap(lap: Lap, best: Boolean) {
         val t = track ?: return
         lifecycleScope.launch {
             val session = lapSessionId ?: return@launch
-            dao.insertLap(
+            val lapId = dao.insertLap(
                 LapRecord(
                     sessionId = session,
                     trackId = t.id,
@@ -307,6 +311,7 @@ class RacingService : LifecycleService() {
                     finishedAt = System.currentTimeMillis(),
                 ),
             )
+            RunPaths.save(this@RacingService, RunPaths.lapKey(lapId), RunPaths.ofLap(thin(lap.path), t.lat, t.lon))
             val stored = dao.track(t.id) ?: return@launch
             if (best && (stored.bestLapTime == null || lap.time < stored.bestLapTime)) {
                 val updated = stored.copy(bestLapTime = lap.time, bestLapPath = RacingCodec.path(thin(lap.path)))

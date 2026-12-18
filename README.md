@@ -319,6 +319,28 @@ contrast in every theme, and the faintest text is nudged until it does. Numbers 
 digits so they don't jiggle as they change, cards grow and shrink smoothly, and the back gesture
 previews where it leads on Android 13 and up.
 
+## Racing extras
+
+On the **Racing** tab, on top of the performance meter and lap timer:
+
+- **Your own figures** (Live): add any speed range in km/h or mph (0-130, 50-80, or 90-0 for a
+  stop) or any distance in m, ft or miles. They're timed from each run's saved speed trace, so
+  they also appear on runs already saved, and a range can be timed on the move with **Time it**.
+- **Personal bests board** (Data): per car, the best of every figure and the best lap at every
+  track, each with a consistency score from the last 5 results (100 is identical every time).
+  When a run beats an earlier time in the same car, the live timer shows a **New personal best**
+  banner.
+- **Compare runs** (a run's page): pick a figure and up to two other runs that have it. The runs
+  are lined up from the figure's start and drawn as speed against time and against distance,
+  with each one's gap to the quickest at the finish, in seconds and metres.
+- **Export** (a run's or lap session's page): CSV (time, speed, g, distance) and GPX (time,
+  position, speed) through the system file picker. Positions are kept from this version on, in
+  small files beside the racing database, so older runs export to CSV only. These path files
+  are not part of the backup file yet.
+- **Haptics** (live timer): a light tick as the timer stages (stopped, then ready) and on each
+  lap, and a firm buzz when a launch is detected, on a best lap and on a new personal best.
+  They follow the phone's touch-feedback setting.
+
 ## Installing
 
 **[Download the latest APK](https://github.com/dannylombardo/GPS_Tracker/releases/latest/download/gps-tracker.apk)**

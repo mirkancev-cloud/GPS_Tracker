@@ -193,6 +193,7 @@ private fun LazyListScope.liveSection(
             TintedButton("Start roll-on", onClick = { vm.start(RacingMode.RollOn) }, icon = Icons.Rounded.Bolt, modifier = Modifier.fillMaxWidth())
         }
     }
+    customRunItems(vm)
     item(key = "options") {
         GroupedSection(header = "Options", footer = "Rollout starts the clock after the first foot of movement, like a drag strip's timing beam. Leave it off for true 0-60 and 0-100 times.") {
             GroupedRow("1 ft rollout", icon = Icons.Rounded.Straighten, subtitle = "Drag strip style timing", trailing = { AppSwitch(rollout, vm::setRollout) })
@@ -250,38 +251,7 @@ private fun LazyListScope.dataSection(vm: RacingViewModel, runs: List<SavedRun>,
         }
         return
     }
-    item(key = "bests-title") { SectionTitle("Personal bests") }
-    item(key = "bests") {
-        val shown = headline.mapNotNull { id -> bests.firstOrNull { it.id == id } }
-        val rest = bests.filter { it.id !in headline }
-        GlassCard(contentPadding = PaddingValues(vertical = 4.dp)) {
-            (shown + rest).forEachIndexed { i, b ->
-                if (i > 0) RowDivider(inset = 16.dp)
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { vm.open(RacingPage.Run(b.runId)) }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(b.label, style = MaterialTheme.typography.bodyLarge)
-                        Text(formatDate(b.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(formatRunSeconds(b.metric.seconds), style = MaterialTheme.typography.titleMedium.tabular(), color = MaterialTheme.apple.racing)
-                        val def = Metrics.def(b.id)
-                        val extra = when {
-                            def?.kind == com.dannylombardo.gpstracker.racing.MetricKind.Distance -> b.metric.speed?.let { "@ " + formatSpeedIn(it, mph) }
-                            def?.kind == com.dannylombardo.gpstracker.racing.MetricKind.Braking -> b.metric.meters?.let { String.format(java.util.Locale.getDefault(), "%.1f m", it) }
-                            else -> null
-                        }
-                        if (extra != null) Text(extra, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        }
-    }
+    bestsBoardItems(vm, mph)
     item(key = "runs-title") { SectionTitle("All runs", trailing = "${runs.size}") }
     items(runs, key = { "run-${it.run.id}" }) { r -> RunRow(r, mph, onClick = { vm.open(RacingPage.Run(r.run.id)) }) }
 }
@@ -301,7 +271,7 @@ private fun RunRow(r: SavedRun, mph: Boolean, onClick: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    headlineMetric?.let { (id, m) -> "${Metrics.def(id)?.label ?: id}  ${formatRunSeconds(m.seconds)}" } ?: "Run",
+                    headlineMetric?.let { (id, m) -> "${figureLabel(id)}  ${formatRunSeconds(m.seconds)}" } ?: "Run",
                     style = MaterialTheme.typography.titleMedium.tabular(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
