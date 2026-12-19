@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,20 +37,17 @@ internal fun CrashAlertSection() {
         CrashAlert.save(context, next)
     }
     GroupedSection(
-        header = "Crash alert",
-        footer = "After a hard impact at speed followed by a standstill, a loud ${CrashAlert.COUNTDOWN_SECONDS}-second countdown starts. " +
-            "If you don't tap \"I'm OK\", a message with your last known location opens for you to send to your contact. " +
-            "Driven never sends a message, places a call or contacts 911 by itself. It can miss crashes and can go off by mistake: " +
-            "it is not an emergency service. It starts with the next drive after you turn it on.",
+        header = stringResource(R.string.drv_crash_channel),
+        footer = stringResource(R.string.drv_crash_settings_footer, CrashAlert.COUNTDOWN_SECONDS),
     ) {
         GroupedRow(
-            "Crash alert",
+            stringResource(R.string.drv_crash_channel),
             icon = Icons.Rounded.Warning,
             iconColor = MaterialTheme.apple.red,
             subtitle = when {
-                !settings.enabled -> "Off"
-                settings.number == null -> "Add your contact's number below to start"
-                else -> "On during recorded drives"
+                !settings.enabled -> stringResource(R.string.drv_off)
+                settings.number == null -> stringResource(R.string.drv_crash_add_number)
+                else -> stringResource(R.string.drv_crash_on)
             },
             onClick = { change(settings.copy(enabled = !settings.enabled)) },
             trailing = { AppSwitch(checked = settings.enabled, onCheckedChange = { change(settings.copy(enabled = it)) }) },
@@ -59,14 +58,14 @@ internal fun CrashAlertSection() {
                 OutlinedTextField(
                     value = settings.contactName,
                     onValueChange = { change(settings.copy(contactName = it.take(40))) },
-                    label = { Text("Contact's name") },
+                    label = { Text(stringResource(R.string.drv_crash_contact_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = settings.contactNumber,
                     onValueChange = { change(settings.copy(contactNumber = it.take(24))) },
-                    label = { Text("Contact's phone number") },
+                    label = { Text(stringResource(R.string.drv_crash_contact_number)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth(),
@@ -74,15 +73,15 @@ internal fun CrashAlertSection() {
             }
             RowDivider(16.dp)
             GroupedRow(
-                "Open the dial screen instead of a message",
-                subtitle = if (settings.callInstead) "The contact's number is typed in for you to call" else "A text message is filled in for you to send",
+                stringResource(R.string.drv_crash_dial_instead),
+                subtitle = if (settings.callInstead) stringResource(R.string.drv_crash_dial_hint) else stringResource(R.string.drv_crash_message_hint),
                 onClick = { change(settings.copy(callInstead = !settings.callInstead)) },
                 trailing = { AppSwitch(checked = settings.callInstead, onCheckedChange = { change(settings.copy(callInstead = it)) }) },
             )
             RowDivider(16.dp)
             GroupedRow(
-                "Test the alert",
-                subtitle = "Sounds the alarm and shows the countdown. Nothing is opened or sent.",
+                stringResource(R.string.drv_crash_test),
+                subtitle = stringResource(R.string.drv_crash_test_hint),
                 showChevron = true,
                 onClick = { CrashAlert.start(context, null, null, isTest = true) },
             )

@@ -1,5 +1,9 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.tracking.ContextWords
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -64,34 +68,32 @@ internal fun DriveExtrasSection() {
     }
 
     GroupedSection(
-        header = "Optional extras",
-        footer = "All off unless you turn them on. Calendar events are read on this phone only and never stored. " +
-            "Speed limits come from OpenStreetMap, can be wrong or missing, and aren't official; the route's coordinates are sent to look them up. " +
-            "Automation lets apps like Tasker start or stop a drive and mark the last one, only with your secret token; they can't read your drives.",
+        header = stringResource(R.string.drv_extras_header),
+        footer = stringResource(R.string.drv_extras_footer),
     ) {
         GroupedRow(
-            "Business suggestions from my calendar",
+            stringResource(R.string.drv_extras_calendar),
             icon = Icons.Rounded.Event,
             iconColor = MaterialTheme.apple.red,
-            subtitle = if (calendar) "A drive near a calendar event offers its title as the reason" else "Off",
+            subtitle = if (calendar) stringResource(R.string.drv_extras_calendar_on) else stringResource(R.string.drv_off),
             onClick = { setCalendar(!calendar) },
             trailing = { AppSwitch(checked = calendar, onCheckedChange = ::setCalendar) },
         )
         RowDivider()
         GroupedRow(
-            "Speed-limit check",
+            stringResource(R.string.drv_extras_limits),
             icon = Icons.Rounded.Speed,
             iconColor = MaterialTheme.apple.orange,
-            subtitle = if (limits) "Each drive's page shows time over the mapped limits" else "Off",
+            subtitle = if (limits) stringResource(R.string.drv_extras_limits_on) else stringResource(R.string.drv_off),
             onClick = { setLimits(!limits) },
             trailing = { AppSwitch(checked = limits, onCheckedChange = ::setLimits) },
         )
         RowDivider()
         GroupedRow(
-            "Automation (Tasker, Assistant)",
+            stringResource(R.string.drv_extras_automation),
             icon = Icons.Rounded.SettingsRemote,
             iconColor = MaterialTheme.apple.indigo,
-            subtitle = if (automation) "Other apps can start and stop drives; see the README for the intents" else "Off",
+            subtitle = if (automation) stringResource(R.string.drv_extras_automation_on) else stringResource(R.string.drv_off),
             onClick = { setAutomation(!automation) },
             trailing = { AppSwitch(checked = automation, onCheckedChange = ::setAutomation) },
         )
@@ -101,15 +103,15 @@ internal fun DriveExtrasSection() {
             val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
             RowDivider()
             GroupedRow(
-                "Secret token: $token",
-                subtitle = "Every command must include this as the extra \"token\". Tap to copy." +
-                    if (rejected > 0) " $rejected command${if (rejected == 1) "" else "s"} with a wrong or missing token ${if (rejected == 1) "was" else "were"} ignored." else "",
+                stringResource(R.string.drv_extras_token, token),
+                subtitle = stringResource(R.string.drv_extras_token_hint) +
+                    if (rejected > 0) " " + pluralStringResource(R.plurals.drv_extras_token_rejected, rejected, rejected) else "",
                 onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(token)) },
             )
             RowDivider()
             GroupedRow(
-                "Make a new token",
-                subtitle = "Automations using the old one stop working until you update them",
+                stringResource(R.string.drv_extras_new_token),
+                subtitle = stringResource(R.string.drv_extras_new_token_hint),
                 titleColor = MaterialTheme.apple.red,
                 onClick = {
                     token = Automation.resetToken(context)
@@ -141,16 +143,16 @@ internal fun CalendarSuggestionCard(trip: Trip, onAccept: (String) -> Unit) {
     val reason = CalendarSuggestions.reason(found)
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("A business drive?", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.drv_calendar_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Your calendar had \"$reason\" around this drive. Mark it Business with that as the reason?",
+                stringResource(R.string.drv_calendar_text, reason),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PrimaryButton("Mark Business", onClick = { onAccept(reason) }, modifier = Modifier.weight(1f))
+                PrimaryButton(stringResource(R.string.drv_calendar_mark), onClick = { onAccept(reason) }, modifier = Modifier.weight(1f))
                 TintedButton(
-                    "No",
+                    stringResource(R.string.drv_no),
                     onClick = {
                         CalendarReader.decline(context, trip.id)
                         hidden = true
@@ -172,24 +174,23 @@ internal fun SpeedLimitCard(trip: Trip) {
     var busy by remember(trip.id) { mutableStateOf(false) }
     var failed by remember(trip.id) { mutableStateOf(false) }
     GroupedSection(
-        header = "Speed limits",
-        footer = "An estimate from OpenStreetMap, not an official record. Mapped limits can be wrong, out of date or missing, " +
-            "and a small margin is allowed for GPS error. It doesn't affect the drive's score.",
+        header = stringResource(R.string.drv_limits_header),
+        footer = stringResource(R.string.drv_limits_footer),
     ) {
         val r = result
         if (r != null) {
             GroupedRow(
-                SpeedLimits.describe(r),
-                subtitle = if (r.knownMillis > 0) "Limits were mapped for ${r.knownPercent}% of the drive" else null,
+                SpeedLimits.describe(r, ContextWords(context)),
+                subtitle = if (r.knownMillis > 0) stringResource(R.string.drv_limits_known, r.knownPercent) else null,
             )
         } else {
             GroupedRow(
                 when {
-                    busy -> "Checking…"
-                    failed -> "Couldn't reach OpenStreetMap"
-                    else -> "Check this drive"
+                    busy -> stringResource(R.string.drv_limits_checking)
+                    failed -> stringResource(R.string.drv_limits_failed)
+                    else -> stringResource(R.string.drv_limits_check)
                 },
-                subtitle = if (failed) "It will be tried again later, or tap to retry now" else "Looks up the posted limits along the route",
+                subtitle = if (failed) stringResource(R.string.drv_limits_retry) else stringResource(R.string.drv_limits_looks_up),
                 showChevron = !busy,
                 onClick = if (busy) {
                     null

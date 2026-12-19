@@ -42,9 +42,9 @@ object DriverCheck {
         )
         val notification = NotificationCompat.Builder(context, GpsTrackerApp.CHANNEL_DRIVER_CHECK)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("Were you driving?")
+            .setContentTitle(context.getString(R.string.drv_were_you_driving))
             .setContentText(
-                "Drive of ${com.dannylombardo.gpstracker.data.Units.distanceText(distanceMeters)} just ended",
+                context.getString(R.string.drv_notif_drive_ended, com.dannylombardo.gpstracker.data.Units.distanceText(distanceMeters)),
             )
             .setContentIntent(openDrive)
             .addAction(0, Driver.ME.label, answerIntent(context, tripId, Driver.ME))

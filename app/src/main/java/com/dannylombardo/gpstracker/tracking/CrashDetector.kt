@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.tracking
 
+import com.dannylombardo.gpstracker.R
 import java.util.Locale
 import kotlin.math.sqrt
 
@@ -132,10 +133,12 @@ object CrashMessage {
     fun coordinates(latitude: Double, longitude: Double): String = String.format(Locale.US, "%.5f, %.5f", latitude, longitude)
 
     /** The text message offered to the user to send. It says "may", because the app can be wrong. */
-    fun text(latitude: Double?, longitude: Double?): String =
-        "I may have been in a car crash and might need help." +
-            (if (latitude != null && longitude != null) " My last known location: ${mapsLink(latitude, longitude)}" else "") +
-            " (Sent from the Driven app.)"
+    fun text(latitude: Double?, longitude: Double?, words: Words): String =
+        if (latitude != null && longitude != null) {
+            words.get(R.string.drv_crash_sms_with_place, mapsLink(latitude, longitude))
+        } else {
+            words.get(R.string.drv_crash_sms)
+        }
 
     /** Digits and a leading plus only, so a typed "(514) 555-0100" works in the SMS and dial screens. */
     fun cleanNumber(number: String): String? {

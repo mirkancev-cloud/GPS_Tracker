@@ -120,7 +120,7 @@ object CrashAlert {
     /** The phone's own message screen, filled in for the contact. The user presses send. */
     fun messageIntent(context: Context, latitude: Double?, longitude: Double?): Intent? {
         val number = settings(context).number ?: return null
-        return Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).putExtra("sms_body", CrashMessage.text(latitude, longitude))
+        return Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).putExtra("sms_body", CrashMessage.text(latitude, longitude, ContextWords(context)))
     }
 
     /** The phone's own dial screen with [number] typed in. The user presses call. */
@@ -160,8 +160,8 @@ object CrashAlert {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Crash alert", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "The countdown after a possible crash, if you turned crash alert on"
+                NotificationChannel(CHANNEL, context.getString(R.string.drv_crash_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = context.getString(R.string.drv_crash_channel_description)
                     enableVibration(true)
                     lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
                 },
@@ -179,11 +179,11 @@ object CrashAlert {
             Intent(context, CrashAlertDismissReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val contact = settings(context).contactName.ifBlank { "your contact" }
+        val contact = settings(context).contactName.ifBlank { context.getString(R.string.drv_crash_your_contact) }
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle(if (expired) "Tap to contact $contact" else "Were you in a crash?")
-            .setContentText(if (expired) "Opens the message for you to send. Driven hasn't contacted anyone." else "Tap \"I'm OK\" if you're fine.")
+            .setContentTitle(if (expired) context.getString(R.string.drv_crash_notif_tap_contact, contact) else context.getString(R.string.drv_crash_question))
+            .setContentText(if (expired) context.getString(R.string.drv_crash_notif_expired_text) else context.getString(R.string.drv_crash_notif_tap_ok))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -191,7 +191,7 @@ object CrashAlert {
             .setContentIntent(open)
             // Shows the countdown over the lock screen where Android allows it; otherwise a heads-up.
             .setFullScreenIntent(open, true)
-            .addAction(0, "I'm OK", ok)
+            .addAction(0, context.getString(R.string.drv_crash_im_ok), ok)
             .build()
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
     }

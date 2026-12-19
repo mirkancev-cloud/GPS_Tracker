@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.share
 
+import com.dannylombardo.gpstracker.R
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -19,7 +20,7 @@ object DriveSharing {
     fun authority(context: Context) = "${context.packageName}.files"
 
     /** Saves [bitmap] as a PNG and returns the share intent for it, with [title] on the share sheet. Does file work: call off the main thread. */
-    fun prepare(context: Context, bitmap: Bitmap, name: String, title: String = "Share drive"): Intent {
+    fun prepare(context: Context, bitmap: Bitmap, name: String, title: String = context.getString(R.string.drv_share_drive)): Intent {
         val folder = File(context.cacheDir, FOLDER).apply { mkdirs() }
         // Old pictures aren't needed once shared; keep the cache from filling up.
         folder.listFiles()?.forEach { it.delete() }

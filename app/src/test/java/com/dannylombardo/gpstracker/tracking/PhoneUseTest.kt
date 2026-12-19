@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneUseTest {
+    private val en = TestWords.english
 
     @Test
     fun screenOnThenUnlockIsOnePickup() {
@@ -44,7 +45,7 @@ class PhoneUseTest {
         assertEquals(PhoneUseScore.MAX_PENALTY, PhoneUseScore.penalty(40))
         assertEquals(86, PhoneUseScore.adjusted(90, 2))
         assertEquals(0, PhoneUseScore.adjusted(5, 40))
-        assertEquals("Phone picked up once while moving", PhoneUseScore.describe(1))
-        assertEquals("Phone picked up 3 times while moving", PhoneUseScore.describe(3))
+        assertEquals("Phone picked up once while moving", PhoneUseScore.describe(1, en))
+        assertEquals("Phone picked up 3 times while moving", PhoneUseScore.describe(3, en))
     }
 }

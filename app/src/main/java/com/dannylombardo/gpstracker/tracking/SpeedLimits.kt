@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.tracking
 
+import com.dannylombardo.gpstracker.R
 import com.dannylombardo.gpstracker.tracking.TripDistanceTracker.Companion.distanceBetween
 import org.json.JSONException
 import org.json.JSONObject
@@ -137,13 +138,13 @@ object SpeedLimits {
     }
 
     /** One plain line for the drive's page. */
-    fun describe(result: Result): String {
+    fun describe(result: Result, words: Words): String {
         val minutes = Math.round(result.overMillis / 60_000.0)
         return when {
-            result.knownMillis == 0L -> "No posted limits are mapped along this drive"
-            result.overMillis < 20_000L -> "Within the mapped limits"
-            minutes < 1 -> "Under a minute over the mapped limits"
-            else -> "About $minutes min over the mapped limits"
+            result.knownMillis == 0L -> words.get(R.string.drv_limits_none)
+            result.overMillis < 20_000L -> words.get(R.string.drv_limits_within)
+            minutes < 1 -> words.get(R.string.drv_limits_under_minute)
+            else -> words.get(R.string.drv_limits_over, minutes)
         }
     }
 }

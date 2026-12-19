@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.tracking
 
+import com.dannylombardo.gpstracker.R
 import com.dannylombardo.gpstracker.data.TripPurpose
 import java.time.DayOfWeek
 import java.time.Instant
@@ -50,13 +51,15 @@ object WorkHoursRule {
     fun formatMinute(minute: Int): String = "%02d:%02d".format(minute / 60, minute % 60)
 
     /** "Mon to Fri", "Mon, Wed, Sat", "Every day" or "No days". */
-    fun describeDays(days: Set<DayOfWeek>): String {
+    fun describeDays(days: Set<DayOfWeek>, words: Words): String {
         val sorted = days.sortedBy { it.value }
-        fun short(day: DayOfWeek) = day.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+        // "Mon" in English, "lun." in French.
+        fun short(day: DayOfWeek) = day.getDisplayName(java.time.format.TextStyle.SHORT, words.locale)
         return when {
-            sorted.isEmpty() -> "No days"
-            sorted.size == 7 -> "Every day"
-            sorted.size >= 3 && sorted.last().value - sorted.first().value == sorted.size - 1 -> "${short(sorted.first())} to ${short(sorted.last())}"
+            sorted.isEmpty() -> words.get(R.string.drv_work_no_days)
+            sorted.size == 7 -> words.get(R.string.drv_work_every_day)
+            sorted.size >= 3 && sorted.last().value - sorted.first().value == sorted.size - 1 ->
+                words.get(R.string.drv_work_day_range, short(sorted.first()), short(sorted.last()))
             else -> sorted.joinToString(", ") { short(it) }
         }
     }
