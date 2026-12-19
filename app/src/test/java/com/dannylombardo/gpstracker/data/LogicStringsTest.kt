@@ -66,7 +66,11 @@ class LogicStringsTest {
         for (file in listOf("strings_logic.xml", "strings_fuel.xml")) {
             val english = read("values", file)
             val french = read("values-fr", file)
-            assertEquals("Keys in $file", english.keys, french.keys)
+            // French has one plural form English doesn't: "many" (a million and up), always the same words as "other".
+            val many = french.filterKeys { it.endsWith("#many") }
+            many.forEach { (key, text) -> assertEquals(key, french.getValue(key.removeSuffix("many") + "other"), text) }
+            assertEquals("Keys in $file", english.keys, french.keys - many.keys)
+            assertEquals("Every French plural in $file has 'many'", english.keys.count { it.endsWith("#other") }, many.size)
             english.forEach { (key, text) ->
                 assertEquals("Placeholders of $key in $file", placeholders(text), placeholders(french.getValue(key)))
             }

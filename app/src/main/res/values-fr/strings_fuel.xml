@@ -7,6 +7,7 @@
     <string name="fuel_economy">Consommation</string>
     <plurals name="fuel_suspect_title">
         <item quantity="one">%1$d plein semble anormal</item>
+        <item quantity="many">%1$d pleins semblent anormaux</item>
         <item quantity="other">%1$d pleins semblent anormaux</item>
     </plurals>
     <string name="fuel_suspect_body">Sa consommation est loin de l\'habitude de cette voiture. Touchez pour indiquer un plein partiel ou un plein oublié.</string>
@@ -27,14 +28,17 @@
     <string name="fuel_real_economy">Consommation réelle</string>
     <plurals name="fuel_measured_over_cap">
         <item quantity="one">Mesurée sur %1$d plein complet</item>
+        <item quantity="many">Mesurée sur %1$d pleins complets</item>
         <item quantity="other">Mesurée sur %1$d pleins complets</item>
     </plurals>
     <plurals name="fuel_measured_over">
         <item quantity="one">mesurée sur %1$d plein complet</item>
+        <item quantity="many">mesurée sur %1$d pleins complets</item>
         <item quantity="other">mesurée sur %1$d pleins complets</item>
     </plurals>
     <plurals name="fuel_over_tanks">
         <item quantity="one">sur %1$d plein complet</item>
+        <item quantity="many">sur %1$d pleins complets</item>
         <item quantity="other">sur %1$d pleins complets</item>
     </plurals>
     <string name="fuel_verdict_frugal">Économe</string>

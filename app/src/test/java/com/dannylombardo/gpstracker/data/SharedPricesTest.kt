@@ -71,16 +71,13 @@ class SharedPricesTest {
     @Test
     fun labelSaysADriverReportedItAndHowLongAgo() {
         val report = Report("q_1_1", FuelGrade.REGULAR, 1579, now - 2 * hour)
-        assertEquals("Reported by a driver 2 h ago: 157.9¢", SharedPrices.label(report, now, french = false))
-        assertEquals("Signalé par un conducteur il y a 2 h : 157.9¢", SharedPrices.label(report, now, french = true))
-        assertEquals("just now", SharedPrices.age(now - 30_000, now, false))
-        assertEquals("25 min ago", SharedPrices.age(now - 25 * 60_000, now, false))
-        assertEquals("3 days ago", SharedPrices.age(now - 3 * 24 * hour, now, false))
-        listOf(true, false).forEach { fr ->
-            assertFalse("offici" in SharedPrices.label(report, now, fr).lowercase())
-            assertFalse(SharedPrices.terms(fr).any { "offici" in it.lowercase() })
-            assertEquals(4, SharedPrices.terms(fr).size)
-        }
+        assertEquals("Reported by a driver 2 h ago: 157.9¢", SharedPrices.label(report, now))
+        assertEquals("just now", SharedPrices.age(now - 30_000, now))
+        assertEquals("25 min ago", SharedPrices.age(now - 25 * 60_000, now))
+        assertEquals("3 days ago", SharedPrices.age(now - 3 * 24 * hour, now))
+        assertFalse("offici" in SharedPrices.label(report, now).lowercase())
+        assertFalse(SharedPrices.terms().any { "offici" in it.lowercase() })
+        assertEquals(4, SharedPrices.terms().size)
     }
 
     @Test

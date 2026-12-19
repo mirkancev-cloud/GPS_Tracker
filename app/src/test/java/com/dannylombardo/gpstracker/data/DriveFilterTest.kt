@@ -139,4 +139,27 @@ class DriveFilterTest {
         assertEquals("home montreal nord", DriveFilter.normalise("  Home → Montréal-Nord "))
         assertEquals("st jerome", DriveFilter.normalise("St-Jérôme"))
     }
+
+    @Test
+    fun aLabelIsFoundInEitherLanguage() {
+        // The label follows the app's language; someone may still type the other one.
+        assertEquals(" maison travail vers", DriveFilter.otherLanguage("Home → To Work"))
+        assertEquals(" home work to", DriveFilter.otherLanguage("Maison, vers Travail"))
+        assertEquals(" spot from around", DriveFilter.otherLanguage("Autour de Lieu 3"))
+        assertEquals("", DriveFilter.otherLanguage("Costco Laval"))
+        assertEquals("", DriveFilter.otherLanguage(null))
+    }
+
+    @Test
+    fun theLabelWordsAreTheOnesInTheStringFiles() {
+        fun words(folder: String): Map<String, String> {
+            val xml = java.io.File("src/main/res/$folder/strings_logic.xml").readText()
+            return Regex("<string name=\"(lg_place_\\w+)\">([^<]*)</string>").findAll(xml)
+                .associate { it.groupValues[1] to DriveFilter.normalise(it.groupValues[2].replace(Regex("%\\d\\$[sd]"), "")) }
+        }
+        val english = words("values")
+        val french = words("values-fr")
+        assertEquals(6, english.size)
+        assertEquals(english.keys.map { english.getValue(it) to french.getValue(it) }.toSet(), DriveFilter.LABEL_WORDS.toSet())
+    }
 }

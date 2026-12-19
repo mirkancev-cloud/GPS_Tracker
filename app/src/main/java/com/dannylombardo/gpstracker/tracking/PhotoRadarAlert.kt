@@ -13,7 +13,6 @@ import com.dannylombardo.gpstracker.data.Units
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 /**
  * The optional heads-up while a drive is being recorded: a notification when the car comes
@@ -59,14 +58,13 @@ object PhotoRadarAlert {
                 },
             )
         }
-        val french = Locale.getDefault().language == "fr"
         val far = Units.distanceText((meters / 100).toInt().coerceAtLeast(1) * 100.0, decimals = 1)
-        val title = context.getString(R.string.drv_radar_within, if (french) site.kind.labelFr else site.kind.label, far)
+        val title = context.getString(R.string.drv_radar_within, site.kind.label, far)
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_car)
             .setContentTitle(title)
             .setContentText(site.description ?: site.municipality ?: "")
-            .setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull(site.description, PhotoRadar.attribution(french)).joinToString("\n")))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull(site.description, PhotoRadar.attribution()).joinToString("\n")))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
             .setAutoCancel(true)

@@ -87,6 +87,7 @@
     <!-- Counts and days -->
     <plurals name="lg_n_drives">
         <item quantity="one">%1$d trajet</item>
+        <item quantity="many">%1$d trajets</item>
         <item quantity="other">%1$d trajets</item>
     </plurals>
     <string name="lg_today">Aujourd\'hui</string>
@@ -98,6 +99,7 @@
     <string name="lg_garage_channel_detail">Entretien à venir, niveau d\'essence bas et budget d\'essence du mois</string>
     <plurals name="lg_recall_found">
         <item quantity="one">Un nouveau rappel est inscrit pour %2$s</item>
+        <item quantity="many">%1$d nouveaux rappels sont inscrits pour %2$s</item>
         <item quantity="other">%1$d nouveaux rappels sont inscrits pour %2$s</item>
     </plurals>
     <string name="lg_recall_detail">Source : %1$s, par marque, modèle et année. Vérifiez auprès d\'un concessionnaire si cela s\'applique à votre voiture.</string>
@@ -163,35 +165,41 @@
     <string name="lg_privacy_drives_detail">Quand et où chaque trajet est allé, sa distance et ses vitesses.</string>
     <plurals name="lg_privacy_n_points">
         <item quantity="one">%1$d point GPS</item>
+        <item quantity="many">%1$d points GPS</item>
         <item quantity="other">%1$d points GPS</item>
     </plurals>
     <string name="lg_privacy_fill_ups">Pleins</string>
     <plurals name="lg_privacy_n_fill_ups">
         <item quantity="one">%1$d plein</item>
+        <item quantity="many">%1$d pleins</item>
         <item quantity="other">%1$d pleins</item>
     </plurals>
     <string name="lg_privacy_fill_ups_detail">Litres, prix, nom et emplacement de la station.</string>
     <string name="lg_privacy_cars">Voitures</string>
     <plurals name="lg_privacy_n_cars">
         <item quantity="one">%1$d voiture</item>
+        <item quantity="many">%1$d voitures</item>
         <item quantity="other">%1$d voitures</item>
     </plurals>
     <string name="lg_privacy_cars_detail">Noms, fiches techniques et relevés d\'odomètre que vous avez entrés.</string>
     <string name="lg_privacy_places">Lieux</string>
     <plurals name="lg_privacy_n_places">
         <item quantity="one">%1$d lieu enregistré</item>
+        <item quantity="many">%1$d lieux enregistrés</item>
         <item quantity="other">%1$d lieux enregistrés</item>
     </plurals>
     <string name="lg_privacy_places_detail">Les lieux que vous avez nommés, comme Maison et Travail.</string>
     <string name="lg_privacy_maintenance">Entretien</string>
     <plurals name="lg_privacy_n_items">
         <item quantity="one">%1$d élément</item>
+        <item quantity="many">%1$d éléments</item>
         <item quantity="other">%1$d éléments</item>
     </plurals>
     <string name="lg_privacy_maintenance_detail">Travaux, coûts et rappels.</string>
     <string name="lg_privacy_racing">Course</string>
     <plurals name="lg_privacy_n_racing">
         <item quantity="one">%1$d essai ou séance</item>
+        <item quantity="many">%1$d essais ou séances</item>
         <item quantity="other">%1$d essais ou séances</item>
     </plurals>
     <string name="lg_privacy_racing_detail">Essais chronométrés, pistes et tours.</string>
@@ -224,11 +232,13 @@
     <string name="lg_tip_brake_title">Freinez plus tôt et plus doucement</string>
     <plurals name="lg_tip_brake_detail">
         <item quantity="one">%1$d freinage brusque sur vos derniers %2$s vous a coûté %3$s. Gardez 3 secondes de distance, regardez plus loin sur la route et relâchez tôt quand le feu change.</item>
+        <item quantity="many">%1$d freinages brusques sur vos derniers %2$s vous ont coûté %3$s. Gardez 3 secondes de distance, regardez plus loin sur la route et relâchez tôt quand le feu change.</item>
         <item quantity="other">%1$d freinages brusques sur vos derniers %2$s vous ont coûté %3$s. Gardez 3 secondes de distance, regardez plus loin sur la route et relâchez tôt quand le feu change.</item>
     </plurals>
     <string name="lg_tip_launch_title">Accélérez en douceur</string>
     <plurals name="lg_tip_launch_detail">
         <item quantity="one">%1$d départ brusque sur vos derniers %2$s vous a coûté %3$s. Enfoncez la pédale sur deux ou trois secondes au départ; vous économiserez aussi de l\'essence.</item>
+        <item quantity="many">%1$d départs brusques sur vos derniers %2$s vous ont coûté %3$s. Enfoncez la pédale sur deux ou trois secondes au départ; vous économiserez aussi de l\'essence.</item>
         <item quantity="other">%1$d départs brusques sur vos derniers %2$s vous ont coûté %3$s. Enfoncez la pédale sur deux ou trois secondes au départ; vous économiserez aussi de l\'essence.</item>
     </plurals>
     <string name="lg_tip_speed_title">Levez le pied sur l\'autoroute</string>
@@ -298,6 +308,7 @@
     <string name="lg_driver_week_none">Aucun trajet cette semaine.</string>
     <plurals name="lg_driver_week_line">
         <item quantity="one">%1$s km en %2$d trajet, %3$s au volant</item>
+        <item quantity="many">%1$s km en %2$d trajets, %3$s au volant</item>
         <item quantity="other">%1$s km en %2$d trajets, %3$s au volant</item>
     </plurals>
     <string name="lg_driver_week_score">Pointage de conduite : %1$d sur 100</string>
@@ -491,4 +502,37 @@
     <string name="lg_heatmap_all">Depuis le début</string>
     <string name="lg_deleted_car">Une voiture supprimée</string>
     <string name="lg_driver_you">Vous</string>
+    <!-- Gas price advice, shared prices, open-data source lines, photo radar -->
+    <string name="lg_decimal_mark">,</string>
+    <string name="lg_fill_range">%1$s–%2$s ¢</string>
+    <string name="lg_fill_basis_own">vos derniers pleins (%1$s)</string>
+    <string name="lg_fill_basis_seen">les prix vus ici ces derniers jours (%1$s)</string>
+    <string name="lg_fill_low">Le prix d\'aujourd\'hui semble bas par rapport à %1$s. Un bon moment pour faire le plein, sans garantie pour demain.</string>
+    <string name="lg_fill_high">Le prix d\'aujourd\'hui semble élevé par rapport à %1$s. Si le réservoir le permet, attendre pourrait valoir la peine, sans garantie.</string>
+    <string name="lg_fill_typical">Le prix d\'aujourd\'hui est dans la moyenne par rapport à %1$s.</string>
+    <string name="lg_fill_detour">%1$s affiche %2$s ¢ de moins que la station la plus proche : environ %3$s $ d\'économie sur %4$s L, même en comptant le détour d\'environ %5$s km.</string>
+    <string name="lg_shared_just_now">à l\'instant</string>
+    <string name="lg_shared_min_ago">il y a %1$s min</string>
+    <string name="lg_shared_h_ago">il y a %1$s h</string>
+    <string name="lg_shared_days_ago">il y a %1$s jours</string>
+    <string name="lg_shared_label">Signalé par un conducteur %1$s : %2$s ¢</string>
+    <string name="lg_shared_term_1">Signalez seulement un prix que vous venez de voir à la pompe ou sur l\'enseigne de cette station.</string>
+    <string name="lg_shared_term_2">Ce qui est partagé : la station, le type de carburant, le prix et l\'heure. Rien sur vous : pas de compte, pas d\'identifiant d\'appareil, pas votre position ni vos trajets.</string>
+    <string name="lg_shared_term_3">Les signalements sont visibles par tous les utilisateurs de Driven et supprimés après 7 jours. Ils ne peuvent pas être modifiés ni retirés une fois envoyés.</string>
+    <string name="lg_shared_term_4">Pas de faux prix ni d\'envois répétés. Les prix signalés sont fournis tels quels, sans garantie.</string>
+    <string name="lg_regie_attribution">Prix : Régie de l\'énergie (regieessencequebec.ca). Driven n\'est pas affilié au gouvernement du Québec. Les prix peuvent avoir changé.</string>
+    <string name="lg_radar_attribution">Emplacements : ministère des Transports et de la Mobilité durable, Données Québec (CC BY 4.0). Driven n\'est pas affilié au gouvernement du Québec. La liste peut être incomplète ou avoir changé, et ne comprend pas les radars mobiles.</string>
+    <string name="lg_radar_speed">Radar photo</string>
+    <string name="lg_radar_red_light">Surveillance au feu rouge</string>
+    <string name="lg_radar_both">Radar photo et feu rouge</string>
+    <!-- Found in the wave 8 sweep: backup folder, station fallback, recall source, accountant pack README -->
+    <string name="lg_backup_folder_gone">Impossible d\'accéder au dossier de sauvegarde. Il a peut-être été supprimé ou son stockage retiré. Choisissez un dossier à nouveau.</string>
+    <string name="lg_gas_station">Station-service</string>
+    <string name="lg_recalls_source">Transports Canada, base de données des rappels de véhicules</string>
+    <string name="lg_pack_title">Driven : dossiers du véhicule pour %1$s</string>
+    <string name="lg_pack_logbook">Trajets d\'affaires (date, départ, arrivée, motif, km, péages, stationnement),\ntotal et km d\'affaires de chaque voiture, relevés d\'odomètre et\nestimation de l\'allocation par km de l\'ARC (pas un conseil fiscal).</string>
+    <string name="lg_pack_fills">%1$s pleins : litres, prix au litre, total, L/100 km.</string>
+    <string name="lg_pack_jobs">%1$s travaux d\'entretien avec leurs coûts.</string>
+    <string name="lg_pack_photos">%1$s photos de reçus, nommées par date, heure et station.</string>
+    <string name="lg_pack_footer">Créé sur le téléphone par l\'application Driven. Les montants sont dans la devise du téléphone. Les en-têtes de colonnes des fichiers CSV restent en anglais.</string>
 </resources>

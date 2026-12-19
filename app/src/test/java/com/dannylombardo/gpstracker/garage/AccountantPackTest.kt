@@ -35,6 +35,20 @@ class AccountantPackTest {
             listOf("README.txt", "business-logbook-2026.csv", "fill-ups-2026.csv", "maintenance-2026.csv", "receipts/2026-03-14_1432_Shell.jpg"),
             entries.map { it.path },
         )
+        // The note for the accountant: word for word, columns lined up, Windows line ends.
+        val readme = (entries[0] as AccountantPack.Text).content
+        assertTrue(
+            readme,
+            readme.startsWith(
+                "Driven: vehicle records for 2026\r\n\r\n" +
+                    "business-logbook-2026.csv   Business drives (date, from, to, reason, km, tolls, parking),\r\n" +
+                    "                            each car's total and business km, odometer readings, and the\r\n" +
+                    "                            CRA per-km allowance estimate (not tax advice).\r\n" +
+                    "fill-ups-2026.csv           ",
+            ),
+        )
+        assertTrue(readme, "\r\nreceipts/                   1 receipt photos, named by date, time and station.\r\n\r\n" in readme)
+        assertTrue(readme, readme.endsWith("Made on the phone by the Driven app. Amounts are in the phone's currency.\r\n"))
         val fillCsv = (entries[2] as AccountantPack.Text).content
         assertTrue(fillCsv.contains("2026-03-14"))
         assertTrue(fillCsv.contains("Petro-Canada #42"))
