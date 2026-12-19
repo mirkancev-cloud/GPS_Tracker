@@ -1,3 +1,4 @@
+• New: the app is now in French too (Settings > Language).
 • New: a heatmap of the roads you drive, made on your phone.
 • New: two small widgets (this week, and fuel).
 • New: whole-car monthly budget, warranty tracker and a "Before you buy" cost calculator.

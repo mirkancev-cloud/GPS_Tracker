@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui.racing
 
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -62,7 +64,7 @@ class RacingViewModel(application: Application) : AndroidViewModel(application) 
     /** Best of each figure across every run, in the catalogue's order. */
     val bests: StateFlow<List<PersonalBest>> = runs.map { list ->
         Metrics.all.mapNotNull { def ->
-            list.mapNotNull { r -> r.metric(def.id)?.let { m -> PersonalBest(def.id, def.label, m, r.run.id, r.run.startedAt) } }
+            list.mapNotNull { r -> r.metric(def.id)?.let { m -> PersonalBest(def.id, raceLabel(def.label), m, r.run.id, r.run.startedAt) } }
                 .minByOrNull { it.metric.seconds }
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -134,7 +136,7 @@ class RacingViewModel(application: Application) : AndroidViewModel(application) 
 
     fun start(mode: RacingMode, trackId: Long? = null) {
         if (!Permissions.hasLocation(app)) {
-            _messages.trySend("Racing needs location access. Turn it on in the setup card on the Drives tab.")
+            _messages.trySend(txt(R.string.race_need_location))
             return
         }
         RacingService.start(app, mode, trackId)

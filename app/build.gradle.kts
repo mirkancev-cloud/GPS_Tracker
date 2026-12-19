@@ -25,6 +25,14 @@ android {
         resValue("string", "shared_prices_key", firebase.second)
     }
 
+    // The app has its own language picker (Settings > Language), so an app bundle must carry
+    // both languages to every phone, not only the phone's own language.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     // The release key is never stored in the repo. CI passes it in through GitHub secrets
     // (see .github/workflows/android.yml); on a computer, set the same four values in
     // ~/.gradle/gradle.properties or as environment variables. Without them, release builds

@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui.racing
 
+import com.dannylombardo.gpstracker.plural
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import android.app.Application
 import android.net.Uri
 import android.view.HapticFeedbackConstants
@@ -219,7 +222,7 @@ class RacingExtrasViewModel(application: Application) : AndroidViewModel(applica
             name,
             laps.map { lap ->
                 // A lap's path is timed from its start, which is its finish minus its lap time.
-                RunExport.Segment("Lap ${lap.number}", lap.finishedAt - (lap.time * 1000).toLong(), RunPaths.load(app, RunPaths.lapKey(lap.id)))
+                RunExport.Segment(txt(R.string.race_lap_segment, lap.number), lap.finishedAt - (lap.time * 1000).toLong(), RunPaths.load(app, RunPaths.lapKey(lap.id)))
             },
         )
     }
@@ -229,18 +232,26 @@ class RacingExtrasViewModel(application: Application) : AndroidViewModel(applica
             val message = try {
                 withContext(Dispatchers.IO) {
                     val content = text()
-                    app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(content.toByteArray(Charsets.UTF_8)) } ?: error("Couldn't open the file")
+                    app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(content.toByteArray(Charsets.UTF_8)) } ?: error(txt(R.string.race_cant_open))
                 }
-                "Saved"
+                txt(R.string.race_saved)
             } catch (e: Exception) {
-                e.message ?: "Something went wrong"
+                e.message ?: txt(R.string.race_went_wrong)
             }
             Toast.makeText(app, message, Toast.LENGTH_LONG).show()
         }
     }
 }
 
-internal fun figureLabel(id: String): String = CustomRuns.def(id)?.label ?: id
+internal fun figureLabel(id: String): String = CustomRuns.def(id)?.label?.let(::raceLabel) ?: id
+
+/**
+ * A figure's name as shown: "0-60 mph", "1/4 mile" and "60 ft" keep their numbers, and the
+ * unit words are put in the app's language ("mi/h", "mille", "pi" in French). The timing
+ * code keeps the English names, which are also what saved runs are matched by.
+ */
+internal fun raceLabel(english: String): String =
+    english.replace("mph", txt(R.string.race_unit_mph)).replace("mile", txt(R.string.race_unit_mile)).replace(" ft", " " + txt(R.string.race_unit_ft))
 
 // ---------- Your own figures (Live section) ----------
 
@@ -256,18 +267,18 @@ internal fun LazyListScope.customRunItems(vm: RacingViewModel) {
         var distanceUnit by rememberSaveable { mutableStateOf(CustomRun.M_UNIT) }
         var error by remember { mutableStateOf<String?>(null) }
         GroupedSection(
-            header = "Your own figures",
-            footer = error ?: "Any speed range (0-130, 50-80, or 90-0 for a stop) or distance. They're timed on every run from a stop, saved ones included, and show in your bests. Ranges can also be timed on the move.",
+            header = txt(R.string.race_own_figures),
+            footer = error ?: txt(R.string.race_own_figures_note),
         ) {
             Column(Modifier.padding(12.dp)) {
-                SegmentedControl(options = listOf("Speed range", "Distance"), selected = kind, onSelect = { kind = it })
+                SegmentedControl(options = listOf(txt(R.string.race_speed_range), txt(R.string.app_distance)), selected = kind, onSelect = { kind = it })
             }
             if (kind == 0) {
-                InputRow("From", from, { from = it }, "0", unit = CustomRun.unitLabel(speedUnit), number = true)
+                InputRow(txt(R.string.race_from), from, { from = it }, "0", unit = CustomRun.unitLabel(speedUnit), number = true)
                 RowDivider(16.dp)
-                InputRow("To", to, { to = it }, "130", unit = CustomRun.unitLabel(speedUnit), number = true)
+                InputRow(txt(R.string.race_to), to, { to = it }, "130", unit = CustomRun.unitLabel(speedUnit), number = true)
             } else {
-                InputRow("Distance", to, { to = it }, "200", unit = distanceUnit, number = true)
+                InputRow(txt(R.string.app_distance), to, { to = it }, "200", unit = distanceUnit, number = true)
             }
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 val units = if (kind == 0) CustomRun.speedUnits else CustomRun.distanceUnits
@@ -277,7 +288,7 @@ internal fun LazyListScope.customRunItems(vm: RacingViewModel) {
                 }
                 Spacer(Modifier.weight(1f))
                 TintedButton(
-                    "Add",
+                    txt(R.string.race_add),
                     icon = Icons.Rounded.Add,
                     onClick = {
                         val built = if (kind == 0) CustomRuns.speed(from, to, speedUnit) else CustomRuns.distance(to, distanceUnit)
@@ -288,7 +299,7 @@ internal fun LazyListScope.customRunItems(vm: RacingViewModel) {
                                 to = ""
                                 null
                             } else {
-                                "${built.run.label} is already timed"
+                                txt(R.string.race_already_timed, raceLabel(built.run.label))
                             }
                         }
                     },
@@ -297,18 +308,18 @@ internal fun LazyListScope.customRunItems(vm: RacingViewModel) {
             customs.forEach { run ->
                 RowDivider(16.dp)
                 GroupedRow(
-                    run.label,
+                    raceLabel(run.label),
                     subtitle = when (run.kind) {
-                        MetricKind.Speed -> "From a stop"
-                        MetricKind.Distance -> "Distance from a stop"
-                        MetricKind.Range -> "Roll-on"
-                        MetricKind.Braking -> "Braking to a stop"
+                        MetricKind.Speed -> txt(R.string.race_from_stop)
+                        MetricKind.Distance -> txt(R.string.race_distance_from_stop)
+                        MetricKind.Range -> txt(R.string.race_roll_on)
+                        MetricKind.Braking -> txt(R.string.race_braking_to_stop)
                     },
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (run.kind == MetricKind.Range) {
                                 TintedButton(
-                                    "Time it",
+                                    txt(R.string.race_time_it),
                                     icon = Icons.Rounded.Bolt,
                                     onClick = {
                                         vm.setRollOn(run.id)
@@ -319,7 +330,7 @@ internal fun LazyListScope.customRunItems(vm: RacingViewModel) {
                             }
                             Icon(
                                 Icons.Rounded.Close,
-                                contentDescription = "Remove ${run.label}",
+                                contentDescription = txt(R.string.race_remove_named, raceLabel(run.label)),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(32.dp).clickable { extras.removeCustom(run) }.padding(6.dp),
                             )
@@ -335,7 +346,7 @@ internal fun LazyListScope.customRunItems(vm: RacingViewModel) {
 
 /** Per-car personal bests for every figure and track, each with a consistency score. */
 internal fun LazyListScope.bestsBoardItems(vm: RacingViewModel, mph: Boolean) {
-    item(key = "bests-title") { SectionTitle("Personal bests") }
+    item(key = "bests-title") { SectionTitle(txt(R.string.race_personal_bests)) }
     item(key = "bests-board") {
         val extras: RacingExtrasViewModel = viewModel()
         val cars by extras.cars.collectAsStateWithLifecycle()
@@ -345,19 +356,19 @@ internal fun LazyListScope.bestsBoardItems(vm: RacingViewModel, mph: Boolean) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (cars.size > 1) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = car == null, onClick = { extras.showCar(null) }, label = { Text("All cars") })
+                    FilterChip(selected = car == null, onClick = { extras.showCar(null) }, label = { Text(txt(R.string.race_all_cars)) })
                     cars.forEach { c -> FilterChip(selected = car == c.id, onClick = { extras.showCar(c.id) }, label = { Text(c.name) }) }
                 }
             }
             if (board.isEmpty() && tracks.isEmpty()) {
-                GlassCard { Text("No times for this car yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                GlassCard { Text(txt(R.string.race_no_times), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             if (board.isNotEmpty()) {
                 GlassCard(contentPadding = PaddingValues(vertical = 4.dp)) {
                     board.forEachIndexed { i, b ->
                         if (i > 0) RowDivider(inset = 16.dp)
                         BestRow(
-                            title = b.def.label,
+                            title = raceLabel(b.def.label),
                             subtitle = listOfNotNull(formatDate(b.at), consistencyText(b.consistency)).joinToString(" · "),
                             value = formatRunSeconds(b.metric.seconds),
                             extra = when (b.def.kind) {
@@ -376,16 +387,16 @@ internal fun LazyListScope.bestsBoardItems(vm: RacingViewModel, mph: Boolean) {
                         if (i > 0) RowDivider(inset = 16.dp)
                         BestRow(
                             title = track.name,
-                            subtitle = listOfNotNull("${b.laps} lap${if (b.laps == 1) "" else "s"}", formatDate(b.at), consistencyText(b.consistency)).joinToString(" · "),
+                            subtitle = listOfNotNull(plural(R.plurals.race_laps, b.laps), formatDate(b.at), consistencyText(b.consistency)).joinToString(" · "),
                             value = formatLap(b.time),
-                            extra = "best lap",
+                            extra = txt(R.string.race_best_lap_lower),
                             onClick = null,
                         )
                     }
                 }
             }
             Text(
-                "Consistency is how close your last ${BestsBoard.CONSISTENCY_RUNS} results were: 100 is identical every time.",
+                txt(R.string.race_consistency_note, BestsBoard.CONSISTENCY_RUNS),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp),
@@ -395,7 +406,7 @@ internal fun LazyListScope.bestsBoardItems(vm: RacingViewModel, mph: Boolean) {
 }
 
 private fun consistencyText(c: BestsBoard.Consistency?): String? =
-    c?.let { "consistency ${it.score} (±${String.format(Locale.getDefault(), "%.2f", it.spread / 2)} s over ${it.runs})" }
+    c?.let { txt(R.string.race_consistency, it.score, String.format(Locale.getDefault(), "%.2f", it.spread / 2), it.runs) }
 
 @Composable
 private fun BestRow(title: String, subtitle: String, value: String, extra: String?, onClick: (() -> Unit)?) {
@@ -425,15 +436,15 @@ internal fun LazyListScope.runExtrasItems(run: RaceRun, title: String, mph: Bool
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val custom = customs.mapNotNull { c -> mine?.metric(c.id)?.let { c to it } }
             if (custom.isNotEmpty()) {
-                GroupedSection(header = "Your figures") {
+                GroupedSection(header = txt(R.string.race_your_figures)) {
                     custom.forEachIndexed { i, (c, m) ->
                         if (i > 0) RowDivider(inset = 16.dp)
                         GroupedRow(
-                            c.label,
+                            raceLabel(c.label),
                             subtitle = when (c.kind) {
-                                MetricKind.Distance -> m.speed?.let { "Trap speed " + formatSpeedIn(it, mph) }
-                                MetricKind.Braking -> m.meters?.let { String.format(Locale.getDefault(), "Stopped in %.1f m", it) }
-                                else -> m.meters?.let { String.format(Locale.getDefault(), "Over %.0f m", it) }
+                                MetricKind.Distance -> m.speed?.let { txt(R.string.race_trap, formatSpeedIn(it, mph)) }
+                                MetricKind.Braking -> m.meters?.let { txt(R.string.race_stopped_in, String.format(Locale.getDefault(), "%.1f", it)) }
+                                else -> m.meters?.let { txt(R.string.race_over_cap, String.format(Locale.getDefault(), "%.0f", it)) }
                             },
                             value = formatRunSeconds(m.seconds),
                         )
@@ -443,7 +454,7 @@ internal fun LazyListScope.runExtrasItems(run: RaceRun, title: String, mph: Bool
             if (mine != null) CompareCard(mine, figures, mph)
             if (mine != null) RunCardButton(mine, extras)
             ExportCard(
-                footer = "CSV has time, speed, g and distance ten times a second. GPX adds the position of every GPS fix.",
+                footer = txt(R.string.race_export_run_note),
                 gpxKey = RunPaths.runKey(run.id),
                 baseName = "driven-run-${run.id}",
                 onCsv = { extras.exportRunCsv(run, it) },
@@ -458,7 +469,7 @@ internal fun LazyListScope.sessionExportItem(sessionId: Long, trackName: String,
     item(key = "session-export") {
         val extras: RacingExtrasViewModel = viewModel()
         ExportCard(
-            footer = "CSV lists every lap with its sectors, then each lap's speed, g and distance. GPX has one segment per lap.",
+            footer = txt(R.string.race_export_session_note),
             gpxKey = RunPaths.lapKey(laps.last().id),
             baseName = "driven-laps-$sessionId",
             onCsv = { extras.exportSessionCsv(laps, it) },
@@ -476,9 +487,9 @@ private fun ExportCard(footer: String, gpxKey: String, baseName: String, onCsv: 
     val csv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { it?.let(onCsv) }
     val gpx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gpx+xml")) { it?.let(onGpx) }
     GlassCard {
-        Text("Export", style = MaterialTheme.typography.titleMedium)
+        Text(txt(R.string.race_export), style = MaterialTheme.typography.titleMedium)
         Text(
-            footer + if (hasPath) "" else " This one was recorded before positions were kept, so it has no GPX.",
+            footer + if (hasPath) "" else " " + txt(R.string.race_export_no_gpx),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -505,22 +516,22 @@ private fun RunCardButton(mine: RunFigures, extras: RacingExtrasViewModel) {
         gpsGradeLabel(runGrade(SavedRun(mine.run, mine.metrics))),
     ) ?: return
     GlassCard {
-        Text("Verified run card", style = MaterialTheme.typography.titleMedium)
+        Text(txt(R.string.race_card_title), style = MaterialTheme.typography.titleMedium)
         Text(
-            "A picture of this run with its time, car, slope, rollout, GPS accuracy and update rate. No map or location.",
+            txt(R.string.race_card_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(10.dp))
         TintedButton(
-            "Share card",
+            txt(R.string.race_share_card),
             icon = Icons.Rounded.IosShare,
             modifier = Modifier.fillMaxWidth(),
             onClick = {
                 scope.launch {
                     val intent = withContext(Dispatchers.IO) {
                         val bitmap = com.dannylombardo.gpstracker.share.RunCard.render(content, accent.toArgb(), context.getString(com.dannylombardo.gpstracker.R.string.app_name))
-                        com.dannylombardo.gpstracker.share.DriveSharing.prepare(context, bitmap, "driven-run-${mine.run.id}.png", title = "Share run card")
+                        com.dannylombardo.gpstracker.share.DriveSharing.prepare(context, bitmap, "driven-run-${mine.run.id}.png", title = txt(R.string.race_share_run_card))
                     }
                     context.startActivity(intent)
                 }
@@ -541,12 +552,12 @@ private fun CompareCard(mine: RunFigures, all: List<RunFigures>, mph: Boolean) {
     val chosen = picked.filter { p -> others.any { it.run.id == p } }
     val result = remember(mine.run.id, id, chosen) {
         val inputs = listOf(mine) + chosen.mapNotNull { p -> others.firstOrNull { it.run.id == p } }
-        RunCompare.compare(inputs.map { RunCompare.Input(it.run.id, if (it.run.id == mine.run.id) "This run" else formatDate(it.run.startedAt), RacingCodec.trace(it.run.trace)) }, def)
+        RunCompare.compare(inputs.map { RunCompare.Input(it.run.id, if (it.run.id == mine.run.id) txt(R.string.race_this_run) else formatDate(it.run.startedAt), RacingCodec.trace(it.run.trace)) }, def)
     }
     val colors = listOf(MaterialTheme.apple.racing, MaterialTheme.apple.blue, MaterialTheme.apple.green)
     GlassCard {
-        Text("Compare runs", style = MaterialTheme.typography.titleMedium)
-        Text("Pick a figure, then up to two other runs that have it.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(txt(R.string.race_compare), style = MaterialTheme.typography.titleMedium)
+        Text(txt(R.string.race_compare_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             mine.metrics.forEach { m ->
@@ -554,7 +565,7 @@ private fun CompareCard(mine: RunFigures, all: List<RunFigures>, mph: Boolean) {
             }
         }
         if (others.isEmpty()) {
-            Text("No other run has a ${def.label} yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+            Text(txt(R.string.race_no_other_run, raceLabel(def.label)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             return@GlassCard
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -578,7 +589,7 @@ private fun CompareCard(mine: RunFigures, all: List<RunFigures>, mph: Boolean) {
                 Spacer(Modifier.width(8.dp))
                 Text(s.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Text(
-                    if (s.gapSeconds <= 0.0) "quickest" else String.format(Locale.getDefault(), "+%.2f s · %.1f m back", s.gapSeconds, s.gapMeters),
+                    if (s.gapSeconds <= 0.0) txt(R.string.race_quickest) else txt(R.string.race_gap_back, String.format(Locale.getDefault(), "%.2f", s.gapSeconds), String.format(Locale.getDefault(), "%.1f", s.gapMeters)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -589,10 +600,10 @@ private fun CompareCard(mine: RunFigures, all: List<RunFigures>, mph: Boolean) {
         val lines = r.series.map { colorOf(it.runId) to it.points }
         val grid = MaterialTheme.colorScheme.outlineVariant
         Spacer(Modifier.height(10.dp))
-        ChartCaption("${speedUnit(mph)} against time", String.format(Locale.getDefault(), "%.1f s", r.maxSeconds))
+        ChartCaption(txt(R.string.race_against_time, speedUnit(mph)), String.format(Locale.getDefault(), "%.1f s", r.maxSeconds))
         OverlayChart(lines, r.maxSeconds, r.maxSpeed, grid, Modifier.fillMaxWidth().height(150.dp)) { it.t }
         Spacer(Modifier.height(12.dp))
-        ChartCaption("${speedUnit(mph)} against distance", String.format(Locale.getDefault(), "%.0f m", r.maxMeters))
+        ChartCaption(txt(R.string.race_against_distance, speedUnit(mph)), String.format(Locale.getDefault(), "%.0f m", r.maxMeters))
         OverlayChart(lines, r.maxMeters, r.maxSpeed, grid, Modifier.fillMaxWidth().height(150.dp)) { it.distance }
     }
 }
@@ -661,9 +672,9 @@ internal fun RacingLiveFeedback(state: RacingState?) {
         Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = Color.Black, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(10.dp))
         Column {
-            Text("NEW PERSONAL BEST", style = MaterialTheme.typography.labelLarge, color = Color.Black)
+            Text(txt(R.string.race_new_pb), style = MaterialTheme.typography.labelLarge, color = Color.Black)
             Text(
-                b.bests.take(3).joinToString("  ·  ") { "${it.def.label} ${formatRunSeconds(it.seconds)} (−${String.format(Locale.getDefault(), "%.2f", it.improvedBy)})" },
+                b.bests.take(3).joinToString("  ·  ") { "${raceLabel(it.def.label)} ${formatRunSeconds(it.seconds)} (−${String.format(Locale.getDefault(), "%.2f", it.improvedBy)})" },
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.Black.copy(alpha = 0.8f),
             )

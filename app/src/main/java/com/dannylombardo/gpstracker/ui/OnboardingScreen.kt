@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -106,7 +108,7 @@ internal fun OnboardingScreen(viewModel: MainViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
-                    Modifier.weight(1f).semantics { contentDescription = "Step ${step + 1} of ${lastStep + 1}" },
+                    Modifier.weight(1f).semantics { contentDescription = txt(R.string.app_onb_step, step + 1, lastStep + 1) },
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     repeat(lastStep + 1) { index ->
@@ -118,7 +120,7 @@ internal fun OnboardingScreen(viewModel: MainViewModel) {
                         Box(Modifier.width(width).height(8.dp).background(color, CircleShape))
                     }
                 }
-                if (step < lastStep) GlassTextButton("Skip", onClick = viewModel::finishOnboarding)
+                if (step < lastStep) GlassTextButton(txt(R.string.app_skip), onClick = viewModel::finishOnboarding)
             }
 
             AnimatedContent(
@@ -165,13 +167,13 @@ internal fun OnboardingScreen(viewModel: MainViewModel) {
             }
 
             val label = when (steps[step]) {
-                OnboardingDemo.Step.WELCOME -> "See how it works"
-                OnboardingDemo.Step.PREVIEW -> "Set it up"
-                OnboardingDemo.Step.LOCATION -> if (permissions.location) "Continue" else "Not now"
-                OnboardingDemo.Step.ACTIVITY -> if (permissions.activityRecognition) "Continue" else "Not now"
-                OnboardingDemo.Step.BACKGROUND -> if (permissions.backgroundLocation) "Continue" else "Not now"
-                OnboardingDemo.Step.CAR -> "Continue"
-                OnboardingDemo.Step.BLUETOOTH -> "Start driving"
+                OnboardingDemo.Step.WELCOME -> txt(R.string.app_onb_see_how)
+                OnboardingDemo.Step.PREVIEW -> txt(R.string.app_onb_set_up)
+                OnboardingDemo.Step.LOCATION -> if (permissions.location) txt(R.string.app_continue) else txt(R.string.app_not_now)
+                OnboardingDemo.Step.ACTIVITY -> if (permissions.activityRecognition) txt(R.string.app_continue) else txt(R.string.app_not_now)
+                OnboardingDemo.Step.BACKGROUND -> if (permissions.backgroundLocation) txt(R.string.app_continue) else txt(R.string.app_not_now)
+                OnboardingDemo.Step.CAR -> txt(R.string.app_continue)
+                OnboardingDemo.Step.BLUETOOTH -> txt(R.string.app_onb_start_driving)
             }
             PrimaryButton(
                 label,
@@ -200,13 +202,13 @@ private fun StepHeader(icon: ImageVector, title: String, body: String) {
 private fun WelcomeStep() {
     StepHeader(
         Icons.Rounded.DirectionsCar,
-        "Welcome to Driven",
-        "Your drives, kilometres and fuel, logged by themselves.",
+        txt(R.string.app_onb_welcome),
+        txt(R.string.app_onb_welcome_body),
     )
     Spacer(Modifier.height(8.dp))
-    Feature(Icons.Rounded.Timeline, MaterialTheme.apple.red, "Every drive, automatically", "Starts and stops on its own, with a route map and speeds.")
-    Feature(Icons.Rounded.LocalGasStation, MaterialTheme.apple.orange, "Real fuel economy", "Log fill-ups and see your true L/100km and cost per km.")
-    Feature(Icons.Rounded.Lock, MaterialTheme.apple.green, "Stays on your phone", "No account and no server. Your data never leaves the device.")
+    Feature(Icons.Rounded.Timeline, MaterialTheme.apple.red, txt(R.string.app_onb_f1_title), txt(R.string.app_onb_f1_body))
+    Feature(Icons.Rounded.LocalGasStation, MaterialTheme.apple.orange, txt(R.string.app_onb_f2_title), txt(R.string.app_onb_f2_body))
+    Feature(Icons.Rounded.Lock, MaterialTheme.apple.green, txt(R.string.app_onb_f3_title), txt(R.string.app_onb_f3_body))
 }
 
 @Composable
@@ -227,14 +229,14 @@ private fun Feature(icon: ImageVector, color: Color, title: String, body: String
 private fun CarStep(name: String, onName: (String) -> Unit) {
     StepHeader(
         Icons.Rounded.DirectionsCar,
-        "What do you drive?",
-        "Give your car a name. You can add more cars later and switch between them at the top of the screen.",
+        txt(R.string.app_onb_car_title),
+        txt(R.string.app_onb_car_body),
     )
     OutlinedTextField(
         value = name,
         onValueChange = onName,
-        label = { Text("Car name") },
-        placeholder = { Text("Golf GTI") },
+        label = { Text(txt(R.string.app_onb_car_name)) },
+        placeholder = { Text(txt(R.string.app_onb_car_example)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -245,22 +247,21 @@ private fun BluetoothStep(permissions: PermissionState, onChanged: () -> Unit, c
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { onChanged() }
     StepHeader(
         Icons.Rounded.Bluetooth,
-        "Connect to your car",
-        "Recommended: if your car has Bluetooth, drives start the moment your phone connects to it. " +
-            "Without it, the motion sensors can take a minute or two to notice a drive, so its start can be missed.",
+        txt(R.string.app_onb_bt_title),
+        txt(R.string.app_onb_bt_body),
     )
     if (permissions.bluetooth) {
         LaunchedEffect(Unit) { onChanged() }
         content()
     } else {
         TintedButton(
-            "Allow Nearby devices",
+            txt(R.string.app_onb_allow_nearby),
             onClick = { request.launch(Permissions.bluetoothPermissions) },
             icon = Icons.Rounded.Bluetooth,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            "You can skip this and turn it on later in Settings.",
+            txt(R.string.app_onb_bt_later),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Start,

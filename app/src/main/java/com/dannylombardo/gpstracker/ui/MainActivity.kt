@@ -25,14 +25,25 @@ class MainActivity : ComponentActivity() {
     private val garageViewModel: GarageViewModel by viewModels()
     private val racingViewModel: RacingViewModel by viewModels()
 
+    /** Below Android 13 the app applies its own language choice to each screen. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.dannylombardo.gpstracker.AppLanguage.localized(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.dannylombardo.gpstracker.AppText.attach(this)
         enableEdgeToEdge()
         // On recreation (e.g. rotation) the view model still has any open fill-up form or drive.
-        if (savedInstanceState == null) {
-            handle(intent)
-            // Long-press shortcuts on the app icon; republished so they follow the picked icon.
+        if (savedInstanceState == null) handle(intent)
+        // Long-press shortcuts on the app icon; republished so they follow the picked icon,
+        // and again when the language changes (the screen is rebuilt for that, not started anew).
+        val language = resources.configuration.locales[0].toLanguageTag()
+        if (savedInstanceState == null || language != shortcutsLanguage) {
             AppShortcuts.publish(this)
+            // Notification channels keep the name they were created with, so rename them too.
+            if (shortcutsLanguage != null && language != shortcutsLanguage) (application as? com.dannylombardo.gpstracker.GpsTrackerApp)?.nameChannels()
+            shortcutsLanguage = language
         }
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -73,6 +84,9 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val EXTRA_OPEN_TRIP_ID = "openTripId"
+
+        /** The language the icon's shortcuts were last published in. */
+        private var shortcutsLanguage: String? = null
 
         /** Opens the app on a drive's page. */
         fun openTripIntent(context: Context, tripId: Long): Intent =

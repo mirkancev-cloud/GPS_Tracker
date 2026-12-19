@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui.racing
 
+import com.dannylombardo.gpstracker.plural
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -101,13 +104,13 @@ fun RacingScreen(vm: RacingViewModel, listState: LazyListState, padding: Padding
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { LargeTitle("Racing", subtitle = "Performance timing and lap times") }
+        item { LargeTitle(txt(R.string.race_title), subtitle = txt(R.string.race_subtitle)) }
         live?.let { state ->
             item(key = "session") { SessionBanner(state, mph, onOpen = { vm.open(RacingPage.Live) }) }
         }
         item(key = "sections") {
             SegmentedControl(
-                options = listOf("Live", "Data", "Track"),
+                options = listOf(txt(R.string.race_tab_live), txt(R.string.race_tab_data), txt(R.string.race_tab_track)),
                 selected = section,
                 onSelect = { section = it },
                 icons = listOf(Icons.Rounded.Speed, Icons.Rounded.Timer, Icons.Rounded.SportsScore),
@@ -131,19 +134,19 @@ private fun SessionBanner(state: RacingState, mph: Boolean, onOpen: () -> Unit) 
             Column(Modifier.weight(1f)) {
                 Text(
                     when (state.mode) {
-                        RacingMode.Drag -> "Performance timing is on"
-                        RacingMode.RollOn -> "Roll-on timing is on"
-                        RacingMode.Laps -> "Lap timing is on"
+                        RacingMode.Drag -> txt(R.string.race_on_drag)
+                        RacingMode.RollOn -> txt(R.string.race_on_roll)
+                        RacingMode.Laps -> txt(R.string.race_on_laps)
                     },
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    listOfNotNull(state.speed?.let { formatSpeedIn(it, mph) }, gpsGradeLabel(state.gps.grade) + " GPS").joinToString(" · "),
+                    listOfNotNull(state.speed?.let { formatSpeedIn(it, mph) }, txt(R.string.race_gps_grade, gpsGradeLabel(state.gps.grade))).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Icon(Icons.Rounded.ChevronRight, contentDescription = "Open live timer")
+            Icon(Icons.Rounded.ChevronRight, contentDescription = txt(R.string.race_open_live))
         }
     }
 }
@@ -159,14 +162,14 @@ private fun LazyListScope.liveSection(
     item(key = "hero") {
         val red = MaterialTheme.apple.racing
         HeroCard(listOf(red, red.copy(red = 0.55f, green = 0f, blue = 0f)), watermark = Icons.Rounded.Speed) {
-            Text("Performance meter", style = MaterialTheme.typography.titleLarge, color = Color.White)
+            Text(txt(R.string.race_meter), style = MaterialTheme.typography.titleLarge, color = Color.White)
             Text(
-                "Stop, wait for Ready, launch. Times 0-60 mph, 0-100 km/h, 60 ft, 1/8, 1/4 and 1/2 mile, roll-ons and braking, with trap speeds.",
+                txt(R.string.race_meter_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.85f),
             )
             PrimaryButton(
-                if (active) "Open live timer" else "Start from a stop",
+                if (active) txt(R.string.race_open_live) else txt(R.string.race_start_stop),
                 onClick = { if (active) vm.open(RacingPage.Live) else vm.start(RacingMode.Drag) },
                 icon = Icons.Rounded.PlayArrow,
                 container = Color.White,
@@ -177,56 +180,56 @@ private fun LazyListScope.liveSection(
     }
     item(key = "rollon") {
         GlassCard {
-            Text("Roll-on", style = MaterialTheme.typography.titleMedium)
+            Text(txt(R.string.race_roll_on), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Times a pull between two speeds on the move. Drop below the first speed, then go.",
+                txt(R.string.race_roll_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(10.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Metrics.rollOn.forEach { def ->
-                    FilterChip(selected = def.id == rollOn, onClick = { vm.setRollOn(def.id) }, label = { Text(def.label) })
+                    FilterChip(selected = def.id == rollOn, onClick = { vm.setRollOn(def.id) }, label = { Text(raceLabel(def.label)) })
                 }
             }
             Spacer(Modifier.height(8.dp))
-            TintedButton("Start roll-on", onClick = { vm.start(RacingMode.RollOn) }, icon = Icons.Rounded.Bolt, modifier = Modifier.fillMaxWidth())
+            TintedButton(txt(R.string.race_start_roll), onClick = { vm.start(RacingMode.RollOn) }, icon = Icons.Rounded.Bolt, modifier = Modifier.fillMaxWidth())
         }
     }
     customRunItems(vm)
     item(key = "options") {
-        GroupedSection(header = "Options", footer = "Rollout starts the clock after the first foot of movement, like a drag strip's timing beam. Leave it off for true 0-60 and 0-100 times.") {
-            GroupedRow("1 ft rollout", icon = Icons.Rounded.Straighten, subtitle = "Drag strip style timing", trailing = { AppSwitch(rollout, vm::setRollout) })
+        GroupedSection(header = txt(R.string.race_options), footer = txt(R.string.race_options_note)) {
+            GroupedRow(txt(R.string.race_rollout), icon = Icons.Rounded.Straighten, subtitle = txt(R.string.race_rollout_sub), trailing = { AppSwitch(rollout, vm::setRollout) })
             RowDivider()
-            GroupedRow("Show speed in mph", icon = Icons.Rounded.Speed, trailing = { AppSwitch(mph, vm::setMph) })
+            GroupedRow(txt(R.string.race_show_mph), icon = Icons.Rounded.Speed, trailing = { AppSwitch(mph, vm::setMph) })
             RowDivider()
-            GroupedRow("Beeps", icon = Icons.Rounded.MusicNote, subtitle = "On launch, finish and each lap", trailing = { AppSwitch(sounds, vm::setSounds) })
+            GroupedRow(txt(R.string.race_beeps), icon = Icons.Rounded.MusicNote, subtitle = txt(R.string.race_beeps_sub), trailing = { AppSwitch(sounds, vm::setSounds) })
         }
     }
     item(key = "how") {
-        GroupedSection(header = "How it stays accurate") {
+        GroupedSection(header = txt(R.string.race_accurate)) {
             GroupedRow(
-                "Fastest GPS your phone has",
+                txt(R.string.race_acc1),
                 icon = Icons.Rounded.SatelliteAlt,
-                subtitle = "Doppler speed straight from the receiver, up to 10 times a second, with the rate and satellite count on screen.",
+                subtitle = txt(R.string.race_acc1_sub),
             )
             RowDivider()
             GroupedRow(
-                "Accelerometer between fixes",
+                txt(R.string.race_acc2),
                 icon = Icons.Rounded.Bolt,
-                subtitle = "100 readings a second fill in the speed curve between satellite fixes and pin the exact launch moment.",
+                subtitle = txt(R.string.race_acc2_sub),
             )
             RowDivider()
             GroupedRow(
-                "Exact crossings",
+                txt(R.string.race_acc3),
                 icon = Icons.Rounded.Flag,
-                subtitle = "Every target speed, distance and timing line is interpolated to the hundredth, not rounded to the nearest fix.",
+                subtitle = txt(R.string.race_acc3_sub),
             )
         }
     }
     item(key = "safety") {
         Text(
-            "Mount the phone firmly with a clear view of the sky. Only time runs on a closed track or strip.",
+            txt(R.string.race_safety),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -241,9 +244,9 @@ private fun LazyListScope.dataSection(vm: RacingViewModel, runs: List<SavedRun>,
     if (runs.isEmpty()) {
         item(key = "empty") {
             GlassCard {
-                Text("No runs yet", style = MaterialTheme.typography.titleMedium)
+                Text(txt(R.string.race_no_runs), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Start the performance meter on the Live tab. Every run is saved here with its speed graph and signal quality.",
+                    txt(R.string.race_no_runs_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -252,7 +255,7 @@ private fun LazyListScope.dataSection(vm: RacingViewModel, runs: List<SavedRun>,
         return
     }
     bestsBoardItems(vm, mph)
-    item(key = "runs-title") { SectionTitle("All runs", trailing = "${runs.size}") }
+    item(key = "runs-title") { SectionTitle(txt(R.string.race_all_runs), trailing = "${runs.size}") }
     items(runs, key = { "run-${it.run.id}" }) { r -> RunRow(r, mph, onClick = { vm.open(RacingPage.Run(r.run.id)) }) }
 }
 
@@ -271,7 +274,7 @@ private fun RunRow(r: SavedRun, mph: Boolean, onClick: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    headlineMetric?.let { (id, m) -> "${figureLabel(id)}  ${formatRunSeconds(m.seconds)}" } ?: "Run",
+                    headlineMetric?.let { (id, m) -> "${figureLabel(id)}  ${formatRunSeconds(m.seconds)}" } ?: txt(R.string.race_run),
                     style = MaterialTheme.typography.titleMedium.tabular(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -280,8 +283,8 @@ private fun RunRow(r: SavedRun, mph: Boolean, onClick: () -> Unit) {
                 Text(
                     listOfNotNull(
                         "${formatDate(r.run.startedAt)} ${formatTime(r.run.startedAt)}",
-                        quarter?.let { "1/4 ${formatRunSeconds(it.seconds)}" },
-                        "top " + formatSpeedIn(r.run.peakSpeed, mph),
+                        quarter?.let { txt(R.string.race_quarter, formatRunSeconds(it.seconds)) },
+                        txt(R.string.race_top_speed_short, formatSpeedIn(r.run.peakSpeed, mph)),
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -308,14 +311,14 @@ private fun LazyListScope.trackSection(vm: RacingViewModel, tracks: List<TrackSu
     item(key = "lap-hero") {
         val green = Color(0xFF0B7A3E)
         HeroCard(listOf(green, Color(0xFF053D20)), watermark = Icons.Rounded.SportsScore) {
-            Text("Lap timer", style = MaterialTheme.typography.titleLarge, color = Color.White)
+            Text(txt(R.string.race_lap_timer), style = MaterialTheme.typography.titleLarge, color = Color.White)
             Text(
-                "Live lap times, splits and a running gap to your best lap. Pick a saved track, or start a new one and drop the start/finish line as you cross it.",
+                txt(R.string.race_lap_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.85f),
             )
             PrimaryButton(
-                if (active) "Open lap timer" else "New track",
+                if (active) txt(R.string.race_open_laps) else txt(R.string.race_new_track),
                 onClick = { if (active) vm.open(RacingPage.Live) else vm.start(RacingMode.Laps) },
                 icon = Icons.Rounded.Flag,
                 container = Color.White,
@@ -325,20 +328,20 @@ private fun LazyListScope.trackSection(vm: RacingViewModel, tracks: List<TrackSu
         }
     }
     if (tracks.isNotEmpty()) {
-        item(key = "tracks-title") { SectionTitle("Your tracks") }
+        item(key = "tracks-title") { SectionTitle(txt(R.string.race_your_tracks)) }
         items(tracks, key = { "track-${it.track.id}" }) { t ->
             TrackRow(t, onStart = { vm.start(RacingMode.Laps, t.track.id) }, onRename = { vm.renameTrack(t.track, it) }, onDelete = { vm.deleteTrack(t.track) })
         }
     }
     if (sessions.isNotEmpty()) {
-        item(key = "sessions-title") { SectionTitle("Sessions") }
+        item(key = "sessions-title") { SectionTitle(txt(R.string.race_sessions)) }
         items(sessions, key = { "session-${it.session.id}" }) { s ->
             GlassCard(onClick = { vm.open(RacingPage.Session(s.session.id)) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(s.track?.name ?: "Track", style = MaterialTheme.typography.titleMedium)
+                        Text(s.track?.name ?: txt(R.string.race_tab_track), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "${formatDate(s.session.startedAt)} · ${s.laps.size} lap${if (s.laps.size == 1) "" else "s"}",
+                            "${formatDate(s.session.startedAt)} · ${plural(R.plurals.race_laps, s.laps.size)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -368,22 +371,22 @@ private fun TrackRow(t: TrackSummary, onStart: () -> Unit, onRename: (String) ->
                 Text(t.track.name, style = MaterialTheme.typography.titleMedium)
                 Text(
                     listOfNotNull(
-                        t.track.bestLapTime?.let { "Best ${formatLap(it)}" },
-                        "${t.laps} lap${if (t.laps == 1) "" else "s"}",
-                        "tap to start",
+                        t.track.bestLapTime?.let { txt(R.string.race_best_lap, formatLap(it)) },
+                        plural(R.plurals.race_laps, t.laps),
+                        txt(R.string.race_tap_to_start),
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = "Track options") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = txt(R.string.race_track_options)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Rename") }, onClick = {
+                    DropdownMenuItem(text = { Text(txt(R.string.race_rename)) }, onClick = {
                         menu = false
                         renaming = true
                     })
-                    DropdownMenuItem(text = { Text("Delete") }, onClick = {
+                    DropdownMenuItem(text = { Text(txt(R.string.app_delete)) }, onClick = {
                         menu = false
                         deleting = true
                     })
@@ -395,29 +398,29 @@ private fun TrackRow(t: TrackSummary, onStart: () -> Unit, onRename: (String) ->
         var name by remember { mutableStateOf(t.track.name) }
         AlertDialog(
             onDismissRequest = { renaming = false },
-            title = { Text("Rename track") },
-            text = { OutlinedTextField(name, { name = it }, singleLine = true, label = { Text("Name") }) },
+            title = { Text(txt(R.string.race_rename_track)) },
+            text = { OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(txt(R.string.app_name_field)) }) },
             confirmButton = {
                 TextButton(onClick = {
                     onRename(name)
                     renaming = false
-                }) { Text("Save") }
+                }) { Text(txt(R.string.app_save)) }
             },
-            dismissButton = { TextButton(onClick = { renaming = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { renaming = false }) { Text(txt(R.string.app_cancel)) } },
         )
     }
     if (deleting) {
         AlertDialog(
             onDismissRequest = { deleting = false },
-            title = { Text("Delete ${t.track.name}?") },
-            text = { Text("Its line, best lap and all its sessions go too.") },
+            title = { Text(txt(R.string.race_delete_track, t.track.name)) },
+            text = { Text(txt(R.string.race_delete_track_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     onDelete()
                     deleting = false
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(txt(R.string.app_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { deleting = false }) { Text(txt(R.string.app_cancel)) } },
         )
     }
 }

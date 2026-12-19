@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui.racing
 
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -84,15 +86,15 @@ private fun RunScreen(vm: RacingViewModel, id: Long) {
     val r = runs.firstOrNull { it.run.id == id }
     var confirm by remember { mutableStateOf(false) }
     val title = when {
-        r == null -> "Run"
-        r.run.mode == "drag" -> "Run from a stop"
-        else -> "Roll-on " + figureLabel(r.run.mode)
+        r == null -> txt(R.string.race_run)
+        r.run.mode == "drag" -> txt(R.string.race_run_from_stop)
+        else -> txt(R.string.race_rollon_named, figureLabel(r.run.mode))
     }
     GarageList(
         title = title,
         onBack = vm::close,
-        subtitle = r?.let { "${formatDate(it.run.startedAt)} at ${formatTime(it.run.startedAt)}" },
-        actions = { if (r != null) GlassIconButton(Icons.Rounded.Delete, contentDescription = "Delete run", onClick = { confirm = true }) },
+        subtitle = r?.let { txt(R.string.race_date_at, formatDate(it.run.startedAt), formatTime(it.run.startedAt)) },
+        actions = { if (r != null) GlassIconButton(Icons.Rounded.Delete, contentDescription = txt(R.string.race_delete_run), onClick = { confirm = true }) },
     ) {
         if (r == null) return@GarageList
         val trace = RacingCodec.trace(r.run.trace)
@@ -111,8 +113,8 @@ private fun RunScreen(vm: RacingViewModel, id: Long) {
                 }
                 Text(
                     listOfNotNull(
-                        "Top " + formatSpeedIn(r.run.peakSpeed, mph),
-                        String.format(Locale.getDefault(), "peak %.2f g", r.run.peakG),
+                        txt(R.string.race_top_cap, formatSpeedIn(r.run.peakSpeed, mph)),
+                        txt(R.string.race_peak_g, String.format(Locale.getDefault(), "%.2f", r.run.peakG)),
                         String.format(Locale.getDefault(), "%.0f m", r.run.distance),
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
@@ -123,9 +125,9 @@ private fun RunScreen(vm: RacingViewModel, id: Long) {
         if (trace.size > 1) {
             item(key = "chart") {
                 GlassCard {
-                    Text("Speed", style = MaterialTheme.typography.titleMedium)
+                    Text(txt(R.string.app_speed), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${speedUnit(mph)} over ${String.format(Locale.getDefault(), "%.1f", trace.last().t)} s",
+                        txt(R.string.race_unit_over_s, speedUnit(mph), String.format(Locale.getDefault(), "%.1f", trace.last().t)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -135,10 +137,10 @@ private fun RunScreen(vm: RacingViewModel, id: Long) {
             }
         }
         val groups = listOf(
-            "Acceleration" to MetricKind.Speed,
-            "Distance" to MetricKind.Distance,
-            "Roll-on" to MetricKind.Range,
-            "Braking" to MetricKind.Braking,
+            txt(R.string.race_group_accel) to MetricKind.Speed,
+            txt(R.string.app_distance) to MetricKind.Distance,
+            txt(R.string.race_roll_on) to MetricKind.Range,
+            txt(R.string.race_group_braking) to MetricKind.Braking,
         )
         groups.forEach { (name, kind) ->
             val inGroup = Metrics.all.filter { it.kind == kind }.mapNotNull { def -> r.metric(def.id)?.let { def to it } }
@@ -149,12 +151,12 @@ private fun RunScreen(vm: RacingViewModel, id: Long) {
                         if (i > 0) RowDivider(inset = 16.dp)
                         val isBest = bests.any { it.id == def.id && it.runId == r.run.id }
                         val detail = when (kind) {
-                            MetricKind.Distance -> m.speed?.let { "Trap speed " + formatSpeedIn(it, mph) }
-                            MetricKind.Braking -> m.meters?.let { String.format(Locale.getDefault(), "Stopped in %.1f m", it) }
-                            else -> m.meters?.let { String.format(Locale.getDefault(), "Over %.0f m", it) }
+                            MetricKind.Distance -> m.speed?.let { txt(R.string.race_trap, formatSpeedIn(it, mph)) }
+                            MetricKind.Braking -> m.meters?.let { txt(R.string.race_stopped_in, String.format(Locale.getDefault(), "%.1f", it)) }
+                            else -> m.meters?.let { txt(R.string.race_over_cap, String.format(Locale.getDefault(), "%.0f", it)) }
                         }
                         GroupedRow(
-                            def.label + if (isBest) "  ★" else "",
+                            raceLabel(def.label) + if (isBest) "  ★" else "",
                             subtitle = detail,
                             value = formatRunSeconds(m.seconds),
                         )
@@ -164,41 +166,41 @@ private fun RunScreen(vm: RacingViewModel, id: Long) {
         }
         runExtrasItems(r.run, title, mph)
         item(key = "quality") {
-            GroupedSection(header = "Signal and conditions", footer = "Times use the receiver's Doppler speed, shaped between fixes by the accelerometer, with every crossing interpolated. Above 2% grade a run is helped or held back by the hill.") {
-                GroupedRow("GPS rate", value = String.format(Locale.getDefault(), "%.1f Hz", r.run.gpsHz))
+            GroupedSection(header = txt(R.string.race_signal_header), footer = txt(R.string.race_signal_note)) {
+                GroupedRow(txt(R.string.race_gps_rate), value = String.format(Locale.getDefault(), "%.1f Hz", r.run.gpsHz))
                 RowDivider(inset = 16.dp)
-                GroupedRow("Speed accuracy", value = r.run.speedAccuracy?.let { String.format(Locale.getDefault(), "±%.1f km/h", it * 3.6) } ?: "–")
+                GroupedRow(txt(R.string.race_speed_accuracy), value = r.run.speedAccuracy?.let { String.format(Locale.getDefault(), "±%.1f km/h", it * 3.6) } ?: "–")
                 RowDivider(inset = 16.dp)
-                GroupedRow("Position accuracy", value = r.run.accuracy?.let { String.format(Locale.getDefault(), "±%.1f m", it) } ?: "–")
+                GroupedRow(txt(R.string.race_position_accuracy), value = r.run.accuracy?.let { String.format(Locale.getDefault(), "±%.1f m", it) } ?: "–")
                 RowDivider(inset = 16.dp)
-                GroupedRow("Satellites", value = r.run.satellites?.toString() ?: "–")
+                GroupedRow(txt(R.string.race_satellites), value = r.run.satellites?.toString() ?: "–")
                 RowDivider(inset = 16.dp)
-                GroupedRow("Accelerometer fusion", value = if (r.run.accelUsed) "Used" else "Not needed")
+                GroupedRow(txt(R.string.race_accel_fusion), value = if (r.run.accelUsed) txt(R.string.race_used) else txt(R.string.race_not_needed))
                 RowDivider(inset = 16.dp)
                 GroupedRow(
-                    "Road grade",
+                    txt(R.string.race_road_grade),
                     value = r.run.gradePercent?.let { String.format(Locale.getDefault(), "%+.1f%%", it) } ?: "–",
                     titleColor = if ((r.run.gradePercent?.let { abs(it) } ?: 0.0) > 2) MaterialTheme.apple.orange else MaterialTheme.colorScheme.onSurface,
                 )
                 RowDivider(inset = 16.dp)
-                GroupedRow("Rollout", value = if (r.run.rollout) "1 ft" else "Off")
+                GroupedRow(txt(R.string.race_rollout_word), value = if (r.run.rollout) txt(R.string.race_one_ft) else txt(R.string.race_off))
                 RowDivider(inset = 16.dp)
-                GroupedRow("Signal", value = gpsGradeLabel(runGrade(r)))
+                GroupedRow(txt(R.string.race_signal), value = gpsGradeLabel(runGrade(r)))
             }
         }
     }
     if (confirm && r != null) {
         AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Delete this run?") },
-            text = { Text("It comes off your bests too.") },
+            title = { Text(txt(R.string.race_delete_run_q)) },
+            text = { Text(txt(R.string.race_delete_run_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirm = false
                     vm.deleteRun(r.run.id)
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(txt(R.string.app_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(txt(R.string.app_cancel)) } },
         )
     }
 }
@@ -210,10 +212,10 @@ private fun SessionScreen(vm: RacingViewModel, id: Long) {
     val s = sessions.firstOrNull { it.session.id == id }
     var confirm by remember { mutableStateOf(false) }
     GarageList(
-        title = s?.track?.name ?: "Session",
+        title = s?.track?.name ?: txt(R.string.race_session_title),
         onBack = vm::close,
-        subtitle = s?.let { "${formatDate(it.session.startedAt)} at ${formatTime(it.session.startedAt)}" },
-        actions = { if (s != null) GlassIconButton(Icons.Rounded.Delete, contentDescription = "Delete session", onClick = { confirm = true }) },
+        subtitle = s?.let { txt(R.string.race_date_at, formatDate(it.session.startedAt), formatTime(it.session.startedAt)) },
+        actions = { if (s != null) GlassIconButton(Icons.Rounded.Delete, contentDescription = txt(R.string.race_delete_session), onClick = { confirm = true }) },
     ) {
         if (s == null) return@GarageList
         val best = s.best
@@ -222,22 +224,22 @@ private fun SessionScreen(vm: RacingViewModel, id: Long) {
             HeroCard(listOf(green, Color(0xFF053D20))) {
                 Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     Column {
-                        Text("Best lap", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f))
+                        Text(txt(R.string.race_best_lap_title), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f))
                         Text(best?.let { formatLap(it.time) } ?: "–", style = MaterialTheme.typography.headlineMedium.tabular(), color = Color.White)
                     }
                     Column {
-                        Text("Laps", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f))
+                        Text(txt(R.string.race_laps_title), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f))
                         Text("${s.laps.size}", style = MaterialTheme.typography.headlineMedium.tabular(), color = Color.White)
                     }
                     val avg = s.laps.takeIf { it.isNotEmpty() }?.map { it.time }?.average()
                     Column {
-                        Text("Average", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f))
+                        Text(txt(R.string.race_average), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f))
                         Text(avg?.let { formatLap(it) } ?: "–", style = MaterialTheme.typography.headlineMedium.tabular(), color = Color.White)
                     }
                 }
                 val trackBest = s.track?.bestLapTime
                 if (trackBest != null) {
-                    Text("Track record ${formatLap(trackBest)}", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+                    Text(txt(R.string.race_track_record, formatLap(trackBest)), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
                 }
             }
         }
@@ -247,18 +249,18 @@ private fun SessionScreen(vm: RacingViewModel, id: Long) {
         if (count > 0 && sectorLists.all { it.size == count }) {
             val bestSectors = (0 until count).map { i -> sectorLists.minOf { it[i] } }
             item(key = "theoretical") {
-                GroupedSection(header = "Sectors", footer = "Your best sectors from different laps, added up.") {
+                GroupedSection(header = txt(R.string.race_sectors), footer = txt(R.string.race_sectors_note)) {
                     bestSectors.forEachIndexed { i, t ->
                         if (i > 0) RowDivider(inset = 16.dp)
-                        GroupedRow("Sector ${i + 1}", value = String.format(Locale.getDefault(), "%.2f s", t))
+                        GroupedRow(txt(R.string.race_sector_n, i + 1), value = formatRunSeconds(t))
                     }
                     RowDivider(inset = 16.dp)
-                    GroupedRow("Theoretical best", value = formatLap(bestSectors.sum()), titleColor = MaterialTheme.apple.indigo)
+                    GroupedRow(txt(R.string.race_theoretical), value = formatLap(bestSectors.sum()), titleColor = MaterialTheme.apple.indigo)
                 }
             }
         }
-        sessionExportItem(s.session.id, s.track?.name ?: "Laps", s.laps)
-        item(key = "laps-title") { SectionTitle("Laps") }
+        sessionExportItem(s.session.id, s.track?.name ?: txt(R.string.race_laps_title), s.laps)
+        item(key = "laps-title") { SectionTitle(txt(R.string.race_laps_title)) }
         items(s.laps, key = { "lap-${it.id}" }) { lap ->
             val isBest = lap.id == best?.id
             GlassCard {
@@ -270,8 +272,8 @@ private fun SessionScreen(vm: RacingViewModel, id: Long) {
                         Text(
                             listOfNotNull(
                                 sectors.takeIf { it.isNotEmpty() }?.joinToString(" · ") { String.format(Locale.getDefault(), "%.2f", it) },
-                                "top " + formatSpeedIn(lap.topSpeed, mph),
-                                lap.minSpeed.takeIf { it > 0 }?.let { "min " + formatSpeedIn(it, mph) },
+                                txt(R.string.race_top_speed_short, formatSpeedIn(lap.topSpeed, mph)),
+                                lap.minSpeed.takeIf { it > 0 }?.let { txt(R.string.race_min_speed, formatSpeedIn(it, mph)) },
                             ).joinToString("   "),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -291,15 +293,15 @@ private fun SessionScreen(vm: RacingViewModel, id: Long) {
     if (confirm && s != null) {
         AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Delete this session?") },
-            text = { Text("Its laps are deleted. The track and its best lap stay.") },
+            title = { Text(txt(R.string.race_delete_session_q)) },
+            text = { Text(txt(R.string.race_delete_session_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirm = false
                     vm.deleteSession(s.session.id)
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(txt(R.string.app_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(txt(R.string.app_cancel)) } },
         )
     }
 }

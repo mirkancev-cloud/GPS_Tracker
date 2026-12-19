@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -71,13 +73,13 @@ internal fun ValuePreviewStep() {
     val money = NumberFormat.getCurrencyInstance()
     Header(
         Icons.Rounded.PlayCircle,
-        "Here's what you get",
-        "A sample, playing by itself. Your own drives look like this, with nothing to tap.",
+        txt(R.string.app_onb_preview_title),
+        txt(R.string.app_onb_preview_body),
     )
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (frame.done) "Drive saved" else "Recording a drive…",
+                if (frame.done) txt(R.string.app_onb_saved) else txt(R.string.app_onb_recording),
                 style = MaterialTheme.typography.titleMedium,
                 color = if (frame.done) MaterialTheme.apple.green else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
@@ -105,9 +107,9 @@ internal fun ValuePreviewStep() {
         }
         Spacer(Modifier.height(10.dp))
         Row {
-            DemoFigure(String.format(Locale.getDefault(), "%.1f km", frame.km), "Distance", Modifier.weight(1f))
-            DemoFigure("${frame.minutes} min", "Time", Modifier.weight(1f))
-            DemoFigure(if (frame.done) "68 km/h" else "${frame.speedKmh} km/h", if (frame.done) "Top speed" else "Speed", Modifier.weight(1f))
+            DemoFigure(String.format(Locale.getDefault(), "%.1f km", frame.km), txt(R.string.app_distance), Modifier.weight(1f))
+            DemoFigure(txt(R.string.app_minutes, frame.minutes), txt(R.string.app_time), Modifier.weight(1f))
+            DemoFigure(if (frame.done) "68 km/h" else "${frame.speedKmh} km/h", if (frame.done) txt(R.string.app_top_speed) else txt(R.string.app_speed), Modifier.weight(1f))
         }
     }
     GlassCard {
@@ -115,8 +117,8 @@ internal fun ValuePreviewStep() {
             IconBadge(Icons.Rounded.LocalGasStation, MaterialTheme.apple.orange.copy(alpha = 0.16f), MaterialTheme.apple.orange)
             Spacer(Modifier.width(14.dp))
             Column {
-                Text("${money.format(frame.fuelCost)} of fuel so far", style = MaterialTheme.typography.titleMedium.tabular())
-                Text("From your real L/100km once you log fill-ups", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(txt(R.string.app_onb_fuel_so_far, money.format(frame.fuelCost)), style = MaterialTheme.typography.titleMedium.tabular())
+                Text(txt(R.string.app_onb_fuel_from), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -126,15 +128,15 @@ internal fun ValuePreviewStep() {
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(
-                    String.format(Locale.getDefault(), "Oil change in %,.0f km", 1_240 - frame.km),
+                    txt(R.string.app_onb_oil_in, String.format(Locale.getDefault(), "%,.0f", 1_240 - frame.km)),
                     style = MaterialTheme.typography.titleMedium.tabular(),
                 )
-                Text("The Garage counts down upkeep by the kilometres you actually drive", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(txt(R.string.app_onb_garage_counts), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
     Text(
-        "Next: three short permission screens. Each one says what it's for, and you can say no to any of them.",
+        txt(R.string.app_onb_next),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -156,22 +158,22 @@ internal fun SinglePermissionStep(step: OnboardingDemo.Step, permissions: Permis
     when (step) {
         OnboardingDemo.Step.LOCATION -> PermissionPage(
             icon = Icons.Rounded.LocationOn,
-            title = "Location",
-            body = "This is how a drive gets its route, distance and speeds.",
+            title = txt(R.string.app_perm_location),
+            body = txt(R.string.app_perm_location_body),
             points = listOf(
-                "GPS only runs while you're driving, to save battery.",
-                "Your routes stay on this phone. There's no account and no server.",
+                txt(R.string.app_perm_location_p1),
+                txt(R.string.app_perm_location_p2),
             ),
             granted = permissions.location,
             onAllow = { requestMany.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) },
         )
         OnboardingDemo.Step.ACTIVITY -> PermissionPage(
             icon = Icons.AutoMirrored.Rounded.DirectionsWalk,
-            title = "Physical activity",
-            body = "The phone's motion sensors notice when you get in a car, so a drive can start by itself.",
+            title = txt(R.string.app_perm_activity),
+            body = txt(R.string.app_perm_activity_body),
             points = listOf(
-                "It lets GPS stay off the rest of the day.",
-                "Android asks about notifications at the same time: that's the \"Were you driving?\" question after each drive.",
+                txt(R.string.app_perm_activity_p1),
+                txt(R.string.app_perm_activity_p2),
             ),
             granted = permissions.activityRecognition,
             onAllow = {
@@ -184,11 +186,11 @@ internal fun SinglePermissionStep(step: OnboardingDemo.Step, permissions: Permis
         )
         else -> PermissionPage(
             icon = Icons.Rounded.MyLocation,
-            title = "Location all the time",
-            body = "So a drive still records when the app is closed and the phone is in your pocket.",
+            title = txt(R.string.app_perm_background),
+            body = txt(R.string.app_perm_background_body),
             points = listOf(
-                if (permissions.location) "On the next screen, pick \"Allow all the time\"." else "Allow Location on the screen before this one first.",
-                "Without it, you start each drive yourself from the Drives tab.",
+                if (permissions.location) txt(R.string.app_perm_background_pick) else txt(R.string.app_perm_background_first),
+                txt(R.string.app_perm_background_p2),
             ),
             granted = permissions.backgroundLocation,
             enabled = permissions.location,
@@ -210,12 +212,12 @@ private fun PermissionPage(icon: ImageVector, title: String, body: String, point
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.apple.green)
             Spacer(Modifier.width(10.dp))
-            Text("Allowed", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.apple.green)
+            Text(txt(R.string.app_allowed), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.apple.green)
         }
     } else {
-        PrimaryButton("Allow $title", onClick = onAllow, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp))
+        PrimaryButton(txt(R.string.app_allow_what, title), onClick = onAllow, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp))
         Text(
-            "You can say no and turn it on later in Settings.",
+            txt(R.string.app_perm_later),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

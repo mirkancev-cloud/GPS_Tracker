@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +36,7 @@ import com.dannylombardo.gpstracker.pro.Tier
  * paywall when someone on the free plan reaches a limit ([wanted] says which).
  *
  * Kept honest on purpose: what stays free comes first, every price is shown in full with
- * what happens after the trial, closing is one tap (the X, Back, or "Stay on Free") and
+ * what happens after the trial, closing is one tap (the X, Back, or txt(R.string.app_pro_stay_free)) and
  * nothing is pre-selected. None of this is reachable while [ProConfig.ENABLED] is off.
  */
 @Composable
@@ -48,28 +50,28 @@ internal fun ProScreen(wanted: ProFeature?, onClose: () -> Unit) {
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 72.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                Text(if (wanted != null) "That's part of Pro" else "Driven Pro", style = MaterialTheme.typography.headlineMedium)
+                Text(if (wanted != null) txt(R.string.app_pro_part_of) else txt(R.string.app_set_pro), style = MaterialTheme.typography.headlineMedium)
                 if (wanted != null) {
                     Text(
-                        "${wanted.label}: ${wanted.detail.replaceFirstChar { it.lowercase() }}. Everything you already have stays as it is.",
+                        txt(R.string.app_pro_wanted, wanted.label, wanted.detail.replaceFirstChar { it.lowercase() }),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
-                GroupedSection(header = "Free, and staying free") {
-                    GroupedRow("Unlimited drive logging", subtitle = "Every drive, every route, for as long as you like")
+                GroupedSection(header = txt(R.string.app_pro_free_header)) {
+                    GroupedRow(txt(R.string.app_pro_free_drives), subtitle = txt(R.string.app_pro_free_drives_sub))
                     RowDivider(16.dp)
-                    GroupedRow("Fuel and real L/100km", subtitle = "Fill-ups, receipts, pump scanning")
+                    GroupedRow(txt(R.string.app_pro_free_fuel), subtitle = txt(R.string.app_pro_free_fuel_sub))
                     RowDivider(16.dp)
-                    GroupedRow("${ProConfig.FREE_CARS} cars")
+                    GroupedRow(txt(R.string.app_pro_free_cars, ProConfig.FREE_CARS))
                     RowDivider(16.dp)
-                    GroupedRow("Backups", subtitle = "Your data is always yours to take")
+                    GroupedRow(txt(R.string.app_pro_free_backups), subtitle = txt(R.string.app_pro_free_backups_sub))
                     RowDivider(16.dp)
-                    GroupedRow("Business logbook", subtitle = "The last ${ProConfig.FREE_LOGBOOK_DAYS} days")
+                    GroupedRow(txt(R.string.app_pro_free_logbook), subtitle = txt(R.string.app_pro_free_logbook_sub, ProConfig.FREE_LOGBOOK_DAYS))
                 }
 
-                GroupedSection(header = "Pro adds") {
+                GroupedSection(header = txt(R.string.app_pro_adds)) {
                     ProFeature.entries.forEachIndexed { i, f ->
                         if (i > 0) RowDivider(16.dp)
                         GroupedRow(f.label, subtitle = f.detail)
@@ -77,17 +79,16 @@ internal fun ProScreen(wanted: ProFeature?, onClose: () -> Unit) {
                 }
 
                 when (entitlement.tier) {
-                    Tier.FOUNDING -> GroupedSection(header = "You're a founding member") {
-                        GroupedRow("Everything in Pro is yours, free, for life", subtitle = "You were here before Pro existed. Thank you.")
+                    Tier.FOUNDING -> GroupedSection(header = txt(R.string.app_pro_founding)) {
+                        GroupedRow(txt(R.string.app_pro_founding_row), subtitle = txt(R.string.app_pro_founding_sub))
                     }
-                    Tier.PRO -> GroupedSection(header = "You have Pro") {
-                        GroupedRow("Thank you for supporting Driven", subtitle = "Your price never goes up for as long as you stay subscribed.")
+                    Tier.PRO -> GroupedSection(header = txt(R.string.app_pro_have)) {
+                        GroupedRow(txt(R.string.app_pro_thanks), subtitle = txt(R.string.app_pro_price_lock))
                     }
                     Tier.FREE -> {
                         GroupedSection(
-                            header = "Plans",
-                            footer = "Prices in Canadian dollars. The yearly plan starts with ${ProConfig.TRIAL_DAYS} days free and is charged when they end unless you cancel first. " +
-                                "Price lock: the price you subscribe at never rises for you. Cancel any time in Google Play.",
+                            header = txt(R.string.app_pro_plans),
+                            footer = txt(R.string.app_pro_plans_note, ProConfig.TRIAL_DAYS),
                         ) {
                             ProPlan.entries.forEachIndexed { i, plan ->
                                 if (i > 0) RowDivider(16.dp)
@@ -96,7 +97,7 @@ internal fun ProScreen(wanted: ProFeature?, onClose: () -> Unit) {
                                     subtitle = Entitlements.priceLine(plan),
                                     trailing = {
                                         TintedButton(
-                                            if (billing.canPurchase) "Choose" else "Not available yet",
+                                            if (billing.canPurchase) txt(R.string.app_pro_choose) else txt(R.string.app_pro_not_yet),
                                             enabled = billing.canPurchase,
                                             onClick = { (context as? Activity)?.let { billing.start(it, plan) } },
                                         )
@@ -104,13 +105,13 @@ internal fun ProScreen(wanted: ProFeature?, onClose: () -> Unit) {
                                 )
                             }
                         }
-                        PrimaryButton("Stay on Free", onClick = onClose, modifier = Modifier.fillMaxWidth())
+                        PrimaryButton(txt(R.string.app_pro_stay_free), onClick = onClose, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
             GlassIconButton(
                 Icons.Rounded.Close,
-                contentDescription = "Close",
+                contentDescription = txt(R.string.app_close),
                 onClick = onClose,
                 modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
             )

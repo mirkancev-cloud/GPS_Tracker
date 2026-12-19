@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import com.dannylombardo.gpstracker.data.FuelCheck
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
@@ -84,11 +86,15 @@ import androidx.compose.foundation.layout.Row
 import java.time.LocalDate
 import java.time.YearMonth
 
-private enum class Tab(val label: String, val selectedIcon: ImageVector, val icon: ImageVector) {
-    Drives("Drives", Icons.Rounded.DirectionsCar, Icons.Outlined.DirectionsCar),
-    Fuel("Fuel", Icons.Rounded.LocalGasStation, Icons.Outlined.LocalGasStation),
-    Garage("Garage", Icons.Rounded.Garage, Icons.Outlined.Garage),
-    Racing("Racing", Icons.Rounded.SportsScore, Icons.Outlined.SportsScore),
+private enum class Tab(private val labelRes: Int, val selectedIcon: ImageVector, val icon: ImageVector) {
+    Drives(R.string.app_tab_drives, Icons.Rounded.DirectionsCar, Icons.Outlined.DirectionsCar),
+    Fuel(R.string.app_tab_fuel, Icons.Rounded.LocalGasStation, Icons.Outlined.LocalGasStation),
+    Garage(R.string.app_tab_garage, Icons.Rounded.Garage, Icons.Outlined.Garage),
+    Racing(R.string.app_tab_racing, Icons.Rounded.SportsScore, Icons.Outlined.SportsScore),
+    ;
+
+    /** Read when shown, not when the app starts, so it follows a change of language. */
+    val label: String get() = txt(labelRes)
 }
 
 /** What fills the screen, deepest last: the tabs, a day, All drives, All fill-ups or Settings, the cars page or Recently deleted, a drive's page. */
@@ -180,10 +186,10 @@ fun AppRoot(viewModel: MainViewModel, garage: GarageViewModel, racing: RacingVie
         viewModel.binnedEvents.collect { binned ->
             val result = snackbar.showSnackbar(
                 message = when (binned) {
-                    is Binned.Drive -> "Drive moved to Recently deleted"
-                    is Binned.FillUp -> "Fill-up moved to Recently deleted"
+                    is Binned.Drive -> txt(R.string.app_drive_binned)
+                    is Binned.FillUp -> txt(R.string.app_fill_binned)
                 },
-                actionLabel = "Undo",
+                actionLabel = txt(R.string.app_undo),
                 withDismissAction = true,
                 duration = SnackbarDuration.Long,
             )
@@ -395,15 +401,15 @@ private fun TabsPage(
             when (tab) {
                 Tab.Drives -> {
                     CarMenuButton(viewModel)
-                    GlassIconButton(Icons.Rounded.Add, contentDescription = "Add a trip", onClick = { viewModel.openManualTrip() })
+                    GlassIconButton(Icons.Rounded.Add, contentDescription = txt(R.string.app_add_trip), onClick = { viewModel.openManualTrip() })
                 }
                 Tab.Fuel -> {
                     CarMenuButton(viewModel)
-                    GlassIconButton(Icons.Rounded.Add, contentDescription = "Add a fill-up", onClick = { viewModel.openFuelUp() })
+                    GlassIconButton(Icons.Rounded.Add, contentDescription = txt(R.string.app_add_fill), onClick = { viewModel.openFuelUp() })
                 }
                 Tab.Garage, Tab.Racing -> Unit
             }
-            GlassIconButton(Icons.Rounded.Settings, contentDescription = "Settings", onClick = viewModel::openSettings)
+            GlassIconButton(Icons.Rounded.Settings, contentDescription = txt(R.string.app_settings), onClick = viewModel::openSettings)
         },
         bottomBar = {
             if (nav != NavStyle.Rail && nav != NavStyle.Top) {
@@ -442,7 +448,13 @@ private fun TabsPage(
 }
 
 /** The two halves of the Garage tab. */
-internal enum class GarageSection(val label: String) { Car("My car"), Stats("Stats & badges") }
+internal enum class GarageSection(private val labelRes: Int) {
+    Car(R.string.app_garage_my_car),
+    Stats(R.string.app_garage_stats),
+    ;
+
+    val label: String get() = txt(labelRes)
+}
 
 /** The My car / Stats switch pinned under the Garage tab's top bar. */
 @Composable
