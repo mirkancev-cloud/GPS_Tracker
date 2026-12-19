@@ -58,6 +58,9 @@ internal fun SpeedBand.color(): Color = when (this) {
     SpeedBand.FASTEST -> SpeedColors.fastest
 }
 
+/** False only in screen tests, where the native map can't load: [RouteMap] then leaves an empty box. */
+internal val LocalMapsEnabled = androidx.compose.runtime.staticCompositionLocalOf { true }
+
 /** Who to credit under the map: OpenFreeMap serves the tiles, made from OpenStreetMap data. */
 internal const val MAP_ATTRIBUTION = "© OpenFreeMap © OpenMapTiles © OpenStreetMap"
 
@@ -85,6 +88,11 @@ internal fun RouteMap(
     /** Off for maps that aren't one drive (the heatmap): no white casing under the line and no start and end dots. */
     outline: Boolean = true,
 ) {
+    if (!LocalMapsEnabled.current) {
+        // Screen tests run without the native map library; everything around the map still draws.
+        androidx.compose.foundation.layout.Box(modifier)
+        return
+    }
     val context = LocalContext.current
     val density = LocalDensity.current
     // Full screen, the route must clear the status bar, the close button and legend at the
