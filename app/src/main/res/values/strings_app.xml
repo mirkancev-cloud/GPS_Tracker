@@ -165,7 +165,6 @@
     <string name="app_onb_saved">Drive saved</string>
     <string name="app_onb_recording">Recording a drive…</string>
     <string name="app_distance">Distance</string>
-    <string name="app_onb_minutes">%1$d min</string>
     <string name="app_time">Time</string>
     <string name="app_top_speed">Top speed</string>
     <string name="app_speed">Speed</string>

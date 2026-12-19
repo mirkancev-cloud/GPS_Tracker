@@ -166,7 +166,6 @@
     <string name="app_onb_saved">Trajet enregistré</string>
     <string name="app_onb_recording">Enregistrement d\'un trajet…</string>
     <string name="app_distance">Distance</string>
-    <string name="app_onb_minutes">%1$d min</string>
     <string name="app_time">Durée</string>
     <string name="app_top_speed">Vitesse max</string>
     <string name="app_speed">Vitesse</string>

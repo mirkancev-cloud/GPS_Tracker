@@ -282,7 +282,10 @@ fun AppTheme(
     val context = LocalContext.current
     // Every screen is drawn inside this theme: make sure the app's words are in the current language.
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-    remember(configuration) { com.dannylombardo.gpstracker.AppText.attach(context) }
+    remember(configuration) {
+        com.dannylombardo.gpstracker.AppText.attach(context)
+        configuration
+    }
     val theme = appearance.colors
     val base = when {
         wallpaperColors && dynamicColorSupported ->
