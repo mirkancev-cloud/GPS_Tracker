@@ -6,7 +6,7 @@
     <string name="fuel_subtitle">Votre vraie consommation, d\'un plein à l\'autre</string>
     <string name="fuel_economy">Consommation</string>
     <plurals name="fuel_suspect_title">
-        <item quantity="one">Un plein semble anormal</item>
+        <item quantity="one">%1$d plein semble anormal</item>
         <item quantity="other">%1$d pleins semblent anormaux</item>
     </plurals>
     <string name="fuel_suspect_body">Sa consommation est loin de l\'habitude de cette voiture. Touchez pour indiquer un plein partiel ou un plein oublié.</string>

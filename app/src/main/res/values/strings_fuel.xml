@@ -6,7 +6,7 @@
     <string name="fuel_subtitle">Your real L/100km, from full tanks</string>
     <string name="fuel_economy">Fuel economy</string>
     <plurals name="fuel_suspect_title">
-        <item quantity="one">A fill-up looks off</item>
+        <item quantity="one">%1$d fill-up looks off</item>
         <item quantity="other">%1$d fill-ups look off</item>
     </plurals>
     <string name="fuel_suspect_body">Its L/100km is far from this car\'s usual. Tap to mark it a part fill or say a fill-up was missed.</string>
