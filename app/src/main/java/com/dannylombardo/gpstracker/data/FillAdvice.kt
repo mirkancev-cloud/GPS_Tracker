@@ -88,35 +88,27 @@ object FillAdvice {
     }
 
     /** The hint about today's price. Hedged on purpose: it describes the past week, it doesn't predict. */
-    fun standingText(standing: Standing, french: Boolean): String {
-        val cents = { price: Double -> String.format(java.util.Locale.US, "%.1f", price * 100) }
-        val range = "${cents(standing.weekLow)}–${cents(standing.weekHigh)}¢"
-        val basis = when {
-            standing.fromOwnFillUps && french -> "vos derniers pleins ($range)"
-            standing.fromOwnFillUps -> "what you paid on recent fill-ups ($range)"
-            french -> "les prix vus ici ces derniers jours ($range)"
-            else -> "prices seen here over the last few days ($range)"
-        }
+    fun standingText(standing: Standing): String {
+        val range = Words.get("lg_fill_range", cents(standing.weekLow * 100), cents(standing.weekHigh * 100))
+        val basis = Words.get(if (standing.fromOwnFillUps) "lg_fill_basis_own" else "lg_fill_basis_seen", range)
         return when (standing.level) {
-            Level.LOW -> if (french) "Le prix d'aujourd'hui semble bas par rapport à $basis. Un bon moment pour faire le plein, sans garantie pour demain."
-            else "Today's price looks low next to $basis. A fair time to fill up, though nobody knows tomorrow's price."
-            Level.HIGH -> if (french) "Le prix d'aujourd'hui semble élevé par rapport à $basis. Si le réservoir le permet, attendre pourrait valoir la peine, sans garantie."
-            else "Today's price looks high next to $basis. If the tank allows, waiting may pay off, but there's no guarantee."
-            Level.TYPICAL -> if (french) "Le prix d'aujourd'hui est dans la moyenne par rapport à $basis."
-            else "Today's price is about usual next to $basis."
+            Level.LOW -> Words.get("lg_fill_low", basis)
+            Level.HIGH -> Words.get("lg_fill_high", basis)
+            Level.TYPICAL -> Words.get("lg_fill_typical", basis)
         }
     }
 
+    // Figures are written the English way, then given the language's decimal mark ("160.0" or "160,0").
+    private fun cents(value: Double, pattern: String = "%.1f"): String =
+        String.format(java.util.Locale.US, pattern, value).replace(".", Words.get("lg_decimal_mark"))
+
     /** The hint about a cheaper station. */
-    fun detourText(detour: Detour, fillLitres: Double, french: Boolean): String {
-        val cents = String.format(java.util.Locale.US, "%.1f", detour.centsCheaper)
-        val saving = String.format(java.util.Locale.US, "%.2f", detour.netSaving)
-        val km = String.format(java.util.Locale.US, "%.0f", detour.extraKm.coerceAtLeast(1.0))
-        val litres = fillLitres.roundToInt()
-        return if (french) {
-            "${detour.station.station.title} affiche $cents¢ de moins que la station la plus proche : environ $saving $ d'économie sur $litres L, même en comptant le détour d'environ $km km."
-        } else {
-            "${detour.station.station.title} is posting $cents¢ less than the nearest station: about $$saving saved on $litres L, even counting roughly $km km of extra driving."
-        }
-    }
+    fun detourText(detour: Detour, fillLitres: Double): String = Words.get(
+        "lg_fill_detour",
+        detour.station.station.title,
+        cents(detour.centsCheaper),
+        cents(detour.netSaving, "%.2f"),
+        fillLitres.roundToInt().toString(),
+        String.format(java.util.Locale.US, "%.0f", detour.extraKm.coerceAtLeast(1.0)),
+    )
 }

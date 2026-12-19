@@ -57,7 +57,7 @@ object QuebecGasPrices {
         }
 
         /** The brand when there is one ("Shell"), else the operator's name. */
-        val title: String get() = brand?.takeIf { it.isNotBlank() } ?: name?.takeIf { it.isNotBlank() } ?: "Gas station"
+        val title: String get() = brand?.takeIf { it.isNotBlank() } ?: name?.takeIf { it.isNotBlank() } ?: Words.get("lg_gas_station")
     }
 
     /** The whole file: when the Régie made it, and every station in it. */
@@ -170,11 +170,6 @@ object QuebecGasPrices {
         return dollars.takeIf { it in 0.5..5.0 }?.let { Math.round(it * 1000) / 1000.0 }
     }
 
-    /** The line that must sit under any list of these prices, in French or English. */
-    fun attribution(french: Boolean): String =
-        if (french) {
-            "Prix : Régie de l'énergie (regieessencequebec.ca). Driven n'est pas affilié au gouvernement du Québec. Les prix peuvent avoir changé."
-        } else {
-            "Prices: Régie de l'énergie (regieessencequebec.ca). Driven is not affiliated with the Government of Quebec. Prices may have changed."
-        }
+    /** The line that must sit under any list of these prices, in the app's language. */
+    fun attribution(): String = Words.get("lg_regie_attribution")
 }

@@ -35,10 +35,14 @@ object PhotoRadar {
     /** Below this speed (m/s, about 20 km/h) there's nothing to warn about. */
     const val MIN_WARN_SPEED = 5.5
 
-    enum class Kind(val label: String, val labelFr: String) {
-        SPEED("Photo radar", "Radar photo"),
-        RED_LIGHT("Red-light camera", "Surveillance au feu rouge"),
-        BOTH("Photo radar and red-light camera", "Radar photo et feu rouge"),
+    enum class Kind(private val key: String) {
+        SPEED("lg_radar_speed"),
+        RED_LIGHT("lg_radar_red_light"),
+        BOTH("lg_radar_both"),
+        ;
+
+        /** The name in the app's language. */
+        val label: String get() = Words.get(key)
     }
 
     data class Site(val latitude: Double, val longitude: Double, val kind: Kind, val description: String?, val municipality: String?)
@@ -114,12 +118,5 @@ object PhotoRadar {
     }
 
     /** The source line shown wherever these sites are. */
-    fun attribution(french: Boolean): String =
-        if (french) {
-            "Emplacements : ministère des Transports et de la Mobilité durable, Données Québec (CC BY 4.0). " +
-                "Driven n'est pas affilié au gouvernement du Québec. La liste peut être incomplète ou avoir changé, et ne comprend pas les radars mobiles."
-        } else {
-            "Sites: ministère des Transports et de la Mobilité durable, Données Québec (CC BY 4.0). " +
-                "Driven is not affiliated with the Government of Quebec. The list may be incomplete or out of date, and leaves out mobile radar."
-        }
+    fun attribution(): String = Words.get("lg_radar_attribution")
 }

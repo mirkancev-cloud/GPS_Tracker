@@ -38,7 +38,7 @@ import java.util.Locale
  * read off the pump or the sign, checked on the phone before anything is sent.
  */
 @Composable
-internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, french: Boolean, onDone: () -> Unit) {
+internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, onDone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var agreed by remember { mutableStateOf(SharedPriceStore.termsAccepted(context)) }
@@ -48,7 +48,7 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
             title = { Text(stringResource(R.string.fuel_shared_terms_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SharedPrices.terms(french).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                    SharedPrices.terms().forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
                 }
             },
             confirmButton = {

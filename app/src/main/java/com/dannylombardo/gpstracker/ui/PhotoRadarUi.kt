@@ -21,7 +21,6 @@ import com.dannylombardo.gpstracker.data.PhotoRadar
 import com.dannylombardo.gpstracker.data.PhotoRadarStore
 import com.dannylombardo.gpstracker.ui.theme.apple
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 /**
  * The photo radar sites a drive went past, for its map. Empty unless the feature is on.
@@ -42,13 +41,12 @@ internal fun rememberRadarSites(route: List<LatLon>?): List<PhotoRadar.Site> {
 @Composable
 internal fun RadarSitesNote(sites: List<PhotoRadar.Site>, modifier: Modifier = Modifier) {
     if (sites.isEmpty()) return
-    val french = Locale.getDefault().language == "fr"
-    val names = sites.take(3).joinToString("; ") { site -> listOfNotNull(if (french) site.kind.labelFr else site.kind.label, site.description).joinToString(": ") }
+    val names = sites.take(3).joinToString("; ") { site -> listOfNotNull(site.kind.label, site.description).joinToString(": ") }
     Text(
         if (sites.size > 3) {
-            stringResource(R.string.drv_radar_on_route_more, names, sites.size - 3, PhotoRadar.attribution(french))
+            stringResource(R.string.drv_radar_on_route_more, names, sites.size - 3, PhotoRadar.attribution())
         } else {
-            stringResource(R.string.drv_radar_on_route, names, PhotoRadar.attribution(french))
+            stringResource(R.string.drv_radar_on_route, names, PhotoRadar.attribution())
         },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -76,7 +74,7 @@ internal fun PhotoRadarSettings() {
         PhotoRadarStore.setAlertsOn(context, value)
     }
     GroupedSection(
-        footer = stringResource(R.string.drv_radar_footer, PhotoRadar.attribution(french = Locale.getDefault().language == "fr")),
+        footer = stringResource(R.string.drv_radar_footer, PhotoRadar.attribution()),
     ) {
         GroupedRow(
             stringResource(R.string.drv_radar_sites),

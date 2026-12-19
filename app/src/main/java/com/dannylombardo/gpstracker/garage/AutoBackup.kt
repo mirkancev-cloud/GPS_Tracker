@@ -51,7 +51,7 @@ object AutoBackup {
     private const val CHANNEL = "backup"
     private const val NOTIFICATION_ID = 7_900
 
-    private const val FOLDER_GONE = "Can't reach the backup folder. It may have been deleted or its storage removed. Pick a folder again."
+    private val folderGone: String get() = Words.get("lg_backup_folder_gone")
 
     /** What the Data page shows. [folderUri] is null while automatic backup is off. */
     data class Status(
@@ -78,7 +78,7 @@ object AutoBackup {
 
         /** The folder is gone or access to it was lost: trying again won't help until a new one is picked. */
         data object FolderGone : Outcome {
-            override val message get() = FOLDER_GONE
+            override val message get() = folderGone
         }
 
         /** Something that may work next time (a full disk, a provider hiccup). */
@@ -293,8 +293,8 @@ object AutoBackup {
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_car)
             .setContentTitle(Words.get("lg_backup_failed_title"))
-            .setContentText(FOLDER_GONE)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(FOLDER_GONE))
+            .setContentText(folderGone)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(folderGone))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

@@ -158,7 +158,7 @@ private fun hours(millis: Long): String {
 }
 
 private fun shareText(r: Recap): String = buildString {
-    append(gs(R.string.gar_my_behind_the_wheel_over_drives, r.period.title, km(r.distanceMeters), com.dannylombardo.gpstracker.data.Units.distanceUnit(), r.driveCount))
+    append(gs(R.string.gar_my_behind_the_wheel_over_drives, r.period.phrase, km(r.distanceMeters), com.dannylombardo.gpstracker.data.Units.distanceUnit(), r.driveCount))
     append(gs(R.string.gar_hours_of_seat_time, hours(r.drivingMillis)))
     r.topSpeed?.let { append(gs(R.string.gar_top_speed_2, formatSpeed(it))) }
     r.averageScore?.let { append(gs(R.string.gar_driving_score_100, it)) }
@@ -170,7 +170,7 @@ private fun stories(r: Recap): List<Story> {
     val list = mutableListOf<Story>()
     list += Story(GarageColors.racing) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Kicker(gs(R.string.gar_your, r.period.title))
+            Kicker(gs(R.string.gar_your, r.period.phrase))
             Huge(gs(R.string.gar_wrapped_2))
             Body(if (r.driveCount == 0) gs(R.string.gar_no_drives_this_time_next_ones_yours) else gs(R.string.gar_buckle_up_heres_how_your_on_the, if (isYear) gs(R.string.gar_period_year) else gs(R.string.gar_period_month)))
         }

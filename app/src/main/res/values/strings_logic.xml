@@ -491,4 +491,37 @@
     <string name="lg_heatmap_all">All time</string>
     <string name="lg_deleted_car">A deleted car</string>
     <string name="lg_driver_you">You</string>
+    <!-- Gas price advice, shared prices, open-data source lines, photo radar -->
+    <string name="lg_decimal_mark">.</string>
+    <string name="lg_fill_range">%1$s–%2$s¢</string>
+    <string name="lg_fill_basis_own">what you paid on recent fill-ups (%1$s)</string>
+    <string name="lg_fill_basis_seen">prices seen here over the last few days (%1$s)</string>
+    <string name="lg_fill_low">Today\'s price looks low next to %1$s. A fair time to fill up, though nobody knows tomorrow\'s price.</string>
+    <string name="lg_fill_high">Today\'s price looks high next to %1$s. If the tank allows, waiting may pay off, but there\'s no guarantee.</string>
+    <string name="lg_fill_typical">Today\'s price is about usual next to %1$s.</string>
+    <string name="lg_fill_detour">%1$s is posting %2$s¢ less than the nearest station: about $%3$s saved on %4$s L, even counting roughly %5$s km of extra driving.</string>
+    <string name="lg_shared_just_now">just now</string>
+    <string name="lg_shared_min_ago">%1$s min ago</string>
+    <string name="lg_shared_h_ago">%1$s h ago</string>
+    <string name="lg_shared_days_ago">%1$s days ago</string>
+    <string name="lg_shared_label">Reported by a driver %1$s: %2$s¢</string>
+    <string name="lg_shared_term_1">Only report a price you have just seen at this station\'s pump or sign.</string>
+    <string name="lg_shared_term_2">What\'s shared: the station, the fuel grade, the price and the time. Nothing about you: no account, no device id, not your location or your drives.</string>
+    <string name="lg_shared_term_3">Reports are visible to everyone using Driven and are deleted after 7 days. They can\'t be edited or taken back once sent.</string>
+    <string name="lg_shared_term_4">No made-up prices or repeated sending. Reported prices come as they are, with no guarantee.</string>
+    <string name="lg_regie_attribution">Prices: Régie de l\'énergie (regieessencequebec.ca). Driven is not affiliated with the Government of Quebec. Prices may have changed.</string>
+    <string name="lg_radar_attribution">Sites: ministère des Transports et de la Mobilité durable, Données Québec (CC BY 4.0). Driven is not affiliated with the Government of Quebec. The list may be incomplete or out of date, and leaves out mobile radar.</string>
+    <string name="lg_radar_speed">Photo radar</string>
+    <string name="lg_radar_red_light">Red-light camera</string>
+    <string name="lg_radar_both">Photo radar and red-light camera</string>
+    <!-- Found in the wave 8 sweep: backup folder, station fallback, recall source, accountant pack README -->
+    <string name="lg_backup_folder_gone">Can\'t reach the backup folder. It may have been deleted or its storage removed. Pick a folder again.</string>
+    <string name="lg_gas_station">Gas station</string>
+    <string name="lg_recalls_source">Transport Canada, Vehicle Recalls Database</string>
+    <string name="lg_pack_title">Driven: vehicle records for %1$s</string>
+    <string name="lg_pack_logbook">Business drives (date, from, to, reason, km, tolls, parking),\neach car\'s total and business km, odometer readings, and the\nCRA per-km allowance estimate (not tax advice).</string>
+    <string name="lg_pack_fills">%1$s fill-ups: litres, price per litre, total, L/100km.</string>
+    <string name="lg_pack_jobs">%1$s maintenance jobs with costs.</string>
+    <string name="lg_pack_photos">%1$s receipt photos, named by date, time and station.</string>
+    <string name="lg_pack_footer">Made on the phone by the Driven app. Amounts are in the phone\'s currency.</string>
 </resources>

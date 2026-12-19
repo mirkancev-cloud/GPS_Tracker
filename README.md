@@ -224,6 +224,19 @@ notification to tap instead of a full screen. **Test the alert** in Settings sho
 It will not catch every crash: low-speed bumps, a crash the car rolls on from, a phone that is
 thrown clear or broken, and phones whose sensor can't read hard jolts are all missed.
 
+## Check-engine codes (Garage → Check-engine codes, off by default)
+
+With a cheap Bluetooth ELM327 adapter in the car's OBD2 port, Driven can read the trouble codes
+the car has stored, the pending ones, and whether the check-engine light is on. Pair the adapter
+in the phone's Bluetooth settings first, turn the switch on, pick the adapter and tap **Read codes
+now**. Each code is shown with a short plain meaning for about 120 common generic P0 codes (in
+English and French); other codes are only placed in a family or called manufacturer-specific,
+because their meaning depends on the make. Each car keeps a history of its readings on the phone.
+
+It only reads. It does not clear codes, and it does not diagnose or repair: a code names the
+system that reported a problem, not the part to replace. It uses the Nearby devices permission
+the app already has, asked for on that page if it wasn't given, and needs no location or scan.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back
@@ -241,7 +254,8 @@ Turn it off in **Settings → Notifications → Weekly summary**.
 **All drives** (the **See all** link on the Drives tab) has a search field and filter chips at the
 top. Type a place (the names the app shows for your drives, like "Home → Work", or the places a
 hand-typed trip went between), a word from a business reason, or a car's name; case and accents
-don't matter. The chips narrow it further: dates (this week, this month, the last 30 days, this
+don't matter, and the app's own label words are found in either language ("work" finds "Vers Travail",
+"maison" finds "Home"). The chips narrow it further: dates (this week, this month, the last 30 days, this
 year, or any days picked on a calendar), **Business**, **Personal** or **Unsorted** (your drives
 not marked yet), and, when every car's drives are listed, a car. The matching drives replace the
 week-by-week list, with how many there are and how far they add up to. **Clear**, or Back, shows
@@ -601,6 +615,24 @@ founding member with everything free for life; and the price someone subscribes 
 for them. The app records its first-install date now (and carries it in the backup file) so
 founding members can be recognised. The paywall shows the free plan first and closes in one tap.
 
+## Fleet: sharing business logbooks
+
+For a small business with a few drivers, with no server and no accounts. **Garage → Fleet**:
+
+- **A driver** types their name, ticks the sign-off and taps **Share 2026**. That makes one file
+  with their business drives for the year (date and times, vehicle, from and to as the logbook
+  prints them, reason, km, tolls, parking) and each vehicle's odometer readings. No routes and no
+  personal drives. They send it with whatever app they choose.
+- **The owner or bookkeeper** taps **Import a logbook file** for each file received. The page
+  shows totals per driver and per vehicle and what to check: two drives in the same vehicle at
+  the same time, days no file covers, missing odometer readings and business drives without a
+  reason. **Combined export** saves everything as one CSV or PDF.
+
+Imported files are kept apart from the owner's own drives, can be deleted one by one, and are
+not in the backup file. The file format is versioned and every file is checked on import; one
+that was edited after signing is refused. The sign-off is the driver's own statement and the
+check only catches accidental damage or edits: it is not a digital signature.
+
 ## Report a problem
 
 If the app crashes, it saves a short report on the phone: the error, the app version, the
@@ -730,7 +762,8 @@ newer the same choice also appears in the phone's own settings, under the app's 
 
 Numbers, dates and money follow the language: French shows "12,1 L/100 km" and "1,50 $".
 Files made for other programs (CSV, GPX, the QuickBooks and Wave files, backups) keep the
-same neutral format in both languages, so they open the same way everywhere.
+same neutral format in both languages, so they open the same way everywhere. The accountant
+pack's README.txt is the one exception: it is a note for a person, so it is written in the app's language.
 
 For developers: English text is in `res/values/strings*.xml` and French in `res/values-fr`.
 `StringsParityTest` fails when a string has no French, when the two don't have the same

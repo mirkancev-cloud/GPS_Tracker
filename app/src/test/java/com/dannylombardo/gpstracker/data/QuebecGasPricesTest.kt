@@ -137,12 +137,9 @@ class QuebecGasPricesTest {
 
     @Test
     fun attributionNeverSaysOfficial() {
-        listOf(true, false).forEach { french ->
-            val line = QuebecGasPrices.attribution(french)
-            assertTrue("regieessencequebec.ca" in line)
-            assertFalse("offici" in line.lowercase())
-        }
-        assertTrue(QuebecGasPrices.attribution(true).startsWith("Prix : Régie de l'énergie"))
-        assertTrue(QuebecGasPrices.attribution(false).startsWith("Prices: Régie de l'énergie"))
+        val line = QuebecGasPrices.attribution()
+        assertTrue("regieessencequebec.ca" in line)
+        assertFalse("offici" in line.lowercase())
+        assertTrue(line.startsWith("Prices: Régie de l'énergie"))
     }
 }

@@ -104,6 +104,15 @@ internal fun MoreRows(vm: GarageViewModel) {
             showChevron = true,
             onClick = { vm.open(GaragePage.Drivers) },
         )
+        RowDivider()
+        GroupedRow(
+            gs(R.string.gar_fleet),
+            icon = Icons.Rounded.People,
+            iconColor = MaterialTheme.apple.teal,
+            subtitle = gs(R.string.gar_fleet_row_subtitle),
+            showChevron = true,
+            onClick = { vm.open(GaragePage.Fleet) },
+        )
     }
 }
 

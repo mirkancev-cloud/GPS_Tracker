@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.data.FuelEconomy
 import com.dannylombardo.gpstracker.data.FuelUp
@@ -64,16 +65,19 @@ object AccountantPack {
         return path
     }
 
-    private fun readme(year: Int, fills: Int, jobs: Int, photos: Int) = """
-        Driven: vehicle records for $year
-        
-        business-logbook-$year.csv   Business drives (date, from, to, reason, km, tolls, parking),
-                                    each car's total and business km, odometer readings, and the
-                                    CRA per-km allowance estimate (not tax advice).
-        fill-ups-$year.csv           $fills fill-ups: litres, price per litre, total, L/100km.
-        maintenance-$year.csv        $jobs maintenance jobs with costs.
-        receipts/                   $photos receipt photos, named by date, time and station.
-        
-        Made on the phone by the Driven app. Amounts are in the phone's currency.
-    """.trimIndent().replace("\n", "\r\n") + "\r\n"
+    // The file names line up in one column, with what each holds beside them. The words follow the app's
+    // language; the files themselves keep their English names and column titles, for the programs that read them.
+    private fun readme(year: Int, fills: Int, jobs: Int, photos: Int): String {
+        fun line(name: String, about: String) =
+            about.lines().mapIndexed { i, text -> (if (i == 0) name else "").padEnd(NAME_COLUMN) + text }
+        val lines = listOf(Words.get("lg_pack_title", year.toString()), "") +
+            line("business-logbook-$year.csv", Words.get("lg_pack_logbook")) +
+            line("fill-ups-$year.csv", Words.get("lg_pack_fills", fills.toString())) +
+            line("maintenance-$year.csv", Words.get("lg_pack_jobs", jobs.toString())) +
+            line("receipts/", Words.get("lg_pack_photos", photos.toString())) +
+            listOf("", Words.get("lg_pack_footer"))
+        return lines.joinToString("\r\n") + "\r\n"
+    }
+
+    private const val NAME_COLUMN = 28
 }
