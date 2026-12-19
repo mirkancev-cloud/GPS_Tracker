@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.racing
 
+import com.dannylombardo.gpstracker.plural
+import com.dannylombardo.gpstracker.txt
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
@@ -227,7 +229,7 @@ class RacingService : LifecycleService() {
         }
         lifecycleScope.launch {
             val count = dao.tracks().size
-            val t = RaceTrack(name = "Track ${count + 1}", lat = gate.lat, lon = gate.lon, bearing = gate.bearing, createdAt = System.currentTimeMillis())
+            val t = RaceTrack(name = txt(R.string.race_track_n, count + 1), lat = gate.lat, lon = gate.lon, bearing = gate.bearing, createdAt = System.currentTimeMillis())
             val id = dao.insertTrack(t)
             useTrack(t.copy(id = id), startAt = fix.takeIf { bearing != null })
         }
@@ -516,17 +518,17 @@ class RacingService : LifecycleService() {
         )
         val stop = PendingIntent.getService(this, 41, Intent(this, RacingService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         val text = when (mode) {
-            RacingMode.Drag -> "Performance timing · ${dragRuns} run${if (dragRuns == 1) "" else "s"}"
-            RacingMode.RollOn -> "Roll-on timing · ${rollRuns} run${if (rollRuns == 1) "" else "s"}"
-            RacingMode.Laps -> "Lap timing · ${lapTimer?.laps?.size ?: 0} laps"
+            RacingMode.Drag -> txt(R.string.race_note_drag, plural(R.plurals.race_run_count, dragRuns))
+            RacingMode.RollOn -> txt(R.string.race_note_roll, plural(R.plurals.race_run_count, rollRuns))
+            RacingMode.Laps -> txt(R.string.race_note_laps, lapTimer?.laps?.size ?: 0)
         }
         return NotificationCompat.Builder(this, GpsTrackerApp.CHANNEL_TRACKING)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("Racing session on")
+            .setContentTitle(txt(R.string.race_note_title))
             .setContentText(text)
-            .setSubText("High-rate GPS")
+            .setSubText(txt(R.string.race_note_gps))
             .setContentIntent(open)
-            .addAction(0, "End session", stop)
+            .addAction(0, txt(R.string.race_end_session), stop)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)

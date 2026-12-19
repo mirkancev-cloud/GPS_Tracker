@@ -28,6 +28,10 @@ class SwitchRowTest {
     @get:Rule
     val compose = createComposeRule()
 
+    /** Later plain-Kotlin tests in the same JVM expect no Android words attached. */
+    @org.junit.After
+    fun detachWords() = com.dannylombardo.gpstracker.AppText.detach()
+
     private val isSwitch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
 
     @Test

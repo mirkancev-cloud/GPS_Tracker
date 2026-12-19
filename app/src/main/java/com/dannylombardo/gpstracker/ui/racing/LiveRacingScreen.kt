@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui.racing
 
+import com.dannylombardo.gpstracker.plural
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -102,7 +105,7 @@ internal fun LiveRacingScreen(vm: RacingViewModel, onBack: () -> Unit) {
                     Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.08f)).clickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Close (timing keeps running)", tint = Ink)
+                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = txt(R.string.race_close_keeps), tint = Ink)
                 }
                 Spacer(Modifier.weight(1f))
                 state?.let { GpsQualityChip(it.gps, Ink, Color.White.copy(alpha = 0.08f)) }
@@ -113,8 +116,8 @@ internal fun LiveRacingScreen(vm: RacingViewModel, onBack: () -> Unit) {
             val s = state
             if (s == null) {
                 Spacer(Modifier.height(80.dp))
-                Text("Session ended", style = MaterialTheme.typography.headlineSmall, color = Ink)
-                Text("Your runs and laps are on the Racing tab.", color = Muted, modifier = Modifier.padding(top = 8.dp))
+                Text(txt(R.string.race_session_ended), style = MaterialTheme.typography.headlineSmall, color = Ink)
+                Text(txt(R.string.race_session_ended_body), color = Muted, modifier = Modifier.padding(top = 8.dp))
                 return@Column
             }
             when (s.mode) {
@@ -123,9 +126,9 @@ internal fun LiveRacingScreen(vm: RacingViewModel, onBack: () -> Unit) {
                 RacingMode.Laps -> s.lap?.let { LapPanel(s, it, mph, onSetLine = vm::setStartLine, onAddSplit = vm::addSplit) }
             }
             Spacer(Modifier.height(20.dp))
-            DarkButton("End session", Icons.Rounded.Stop, Red, onClick = vm::stop)
+            DarkButton(txt(R.string.race_end_session), Icons.Rounded.Stop, Red, onClick = vm::stop)
             Text(
-                "Closed roads and tracks only. Glance, don't stare.",
+                txt(R.string.race_closed_roads),
                 style = MaterialTheme.typography.bodySmall,
                 color = Muted,
                 modifier = Modifier.padding(top = 12.dp),
@@ -142,10 +145,10 @@ private val dragTiles = listOf("0-60mph", "0-100kmh", "60ft", "1/8mi", "1/4mi", 
 private fun ColumnScope.DragPanel(s: RacingState, d: DragLive, mph: Boolean) {
     val now by rememberFixClock()
     val (label, color) = when (d.phase) {
-        DragSession.Phase.WaitingForGps -> "WAITING FOR GPS" to Amber
-        DragSession.Phase.Stop -> "COME TO A STOP" to Amber
-        DragSession.Phase.Ready -> "READY · LAUNCH WHEN YOU WANT" to Green
-        DragSession.Phase.Running -> "TIMING" to Red
+        DragSession.Phase.WaitingForGps -> txt(R.string.race_waiting_gps) to Amber
+        DragSession.Phase.Stop -> txt(R.string.race_come_to_stop) to Amber
+        DragSession.Phase.Ready -> txt(R.string.race_ready_launch) to Green
+        DragSession.Phase.Running -> txt(R.string.race_timing) to Red
     }
     PhaseBanner(label, color)
     Spacer(Modifier.height(18.dp))
@@ -158,7 +161,7 @@ private fun ColumnScope.DragPanel(s: RacingState, d: DragLive, mph: Boolean) {
     }
     Text(big, style = MaterialTheme.typography.displayLarge.copy(fontSize = 96.sp, fontWeight = FontWeight.Bold).tabular(), color = Ink)
     Text(
-        if (running) "SECONDS · ${s.speed?.let { formatSpeedIn(it, mph).uppercase() } ?: ""}" else speedUnit(mph).uppercase(),
+        if (running) txt(R.string.race_seconds_speed, s.speed?.let { formatSpeedIn(it, mph).uppercase() } ?: "") else speedUnit(mph).uppercase(),
         style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 3.sp),
         color = Muted,
     )
@@ -168,13 +171,13 @@ private fun ColumnScope.DragPanel(s: RacingState, d: DragLive, mph: Boolean) {
 
     val shown: RunResult? = d.running ?: d.last
     if (!running && d.last != null) {
-        Text("LAST RUN", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp), color = Muted, modifier = Modifier.fillMaxWidth())
+        Text(txt(R.string.race_last_run), style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp), color = Muted, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
     }
     MetricGrid(dragTiles, shown, mph)
     if (d.runs > 0) {
         Text(
-            "${d.runs} run${if (d.runs == 1) "" else "s"} saved this session",
+            plural(R.plurals.race_runs_saved, d.runs),
             style = MaterialTheme.typography.bodySmall,
             color = Muted,
             modifier = Modifier.padding(top = 10.dp),
@@ -197,7 +200,7 @@ private fun MetricGrid(ids: List<String>, result: RunResult?, mph: Boolean) {
                         def.kind == MetricKind.Braking -> m.meters?.let { String.format(Locale.getDefault(), "%.1f m", it) }
                         else -> null
                     }
-                    DarkTile(def.label, m?.let { String.format(Locale.getDefault(), "%.2f", it.seconds) } ?: "–", if (m != null) "s" else null, sub, Modifier.weight(1f), highlight = m != null)
+                    DarkTile(raceLabel(def.label), m?.let { String.format(Locale.getDefault(), "%.2f", it.seconds) } ?: "–", if (m != null) "s" else null, sub, Modifier.weight(1f), highlight = m != null)
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
@@ -208,11 +211,11 @@ private fun MetricGrid(ids: List<String>, result: RunResult?, mph: Boolean) {
 @Composable
 private fun QualityLine(r: RunResult) {
     val parts = buildList {
-        add(String.format(Locale.getDefault(), "%.0f Hz GPS", r.gpsHz))
+        add(txt(R.string.race_hz_gps, String.format(Locale.getDefault(), "%.0f", r.gpsHz)))
         r.speedAccuracy?.let { add(String.format(Locale.getDefault(), "±%.1f km/h", it * 3.6)) }
-        if (r.accelUsed) add("accelerometer fused")
-        r.gradePercent?.let { if (abs(it) >= 1) add(String.format(Locale.getDefault(), "%+.1f%% grade", it)) }
-        if (r.rollout) add("1 ft rollout")
+        if (r.accelUsed) add(txt(R.string.race_accel_fused))
+        r.gradePercent?.let { if (abs(it) >= 1) add(txt(R.string.race_grade, String.format(Locale.getDefault(), "%+.1f", it))) }
+        if (r.rollout) add(txt(R.string.race_rollout))
     }
     Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
 }
@@ -223,11 +226,11 @@ private fun GMeter(g: Double, peak: Double) {
     val shown by animateFloatAsState(g.toFloat().coerceIn(-1f, 1f), label = "g")
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth()) {
-            Text("BRAKE", style = MaterialTheme.typography.labelSmall, color = Muted)
+            Text(txt(R.string.race_brake), style = MaterialTheme.typography.labelSmall, color = Muted)
             Spacer(Modifier.weight(1f))
             Text(String.format(Locale.getDefault(), "%.2f g", g), style = MaterialTheme.typography.labelLarge.tabular(), color = Ink)
             Spacer(Modifier.weight(1f))
-            Text("PULL", style = MaterialTheme.typography.labelSmall, color = Muted)
+            Text(txt(R.string.race_pull), style = MaterialTheme.typography.labelSmall, color = Muted)
         }
         Spacer(Modifier.height(6.dp))
         Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(Tile)) {
@@ -251,7 +254,7 @@ private fun GMeter(g: Double, peak: Double) {
         }
         if (peak > 0.05) {
             Text(
-                String.format(Locale.getDefault(), "Peak pull %.2f g", peak),
+                txt(R.string.race_peak_pull, String.format(Locale.getDefault(), "%.2f", peak)),
                 style = MaterialTheme.typography.labelSmall,
                 color = Muted,
                 modifier = Modifier.padding(top = 4.dp),
@@ -266,9 +269,9 @@ private fun GMeter(g: Double, peak: Double) {
 private fun ColumnScope.RollPanel(s: RacingState, r: RollLive, mph: Boolean) {
     val from = r.def.from
     val (label, color) = when {
-        !s.gps.hasFix -> "WAITING FOR GPS" to Amber
-        r.armed -> "ARMED · GO WHEN READY" to Green
-        else -> "DROP BELOW ${formatSpeedIn(from, mph).uppercase()}" to Amber
+        !s.gps.hasFix -> txt(R.string.race_waiting_gps) to Amber
+        r.armed -> txt(R.string.race_armed) to Green
+        else -> txt(R.string.race_drop_below, formatSpeedIn(from, mph).uppercase()) to Amber
     }
     PhaseBanner(label, color)
     Spacer(Modifier.height(18.dp))
@@ -284,8 +287,8 @@ private fun ColumnScope.RollPanel(s: RacingState, r: RollLive, mph: Boolean) {
     Spacer(Modifier.height(16.dp))
     val last = r.last?.metric(r.def.id)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        DarkTile("Last ${r.def.label}", last?.let { String.format(Locale.getDefault(), "%.2f", it.seconds) } ?: "–", if (last != null) "s" else null, last?.meters?.let { String.format(Locale.getDefault(), "over %.0f m", it) }, Modifier.weight(1f), highlight = last != null)
-        DarkTile("Runs", r.runs.toString(), null, "this session", Modifier.weight(1f))
+        DarkTile(txt(R.string.race_last_figure, raceLabel(r.def.label)), last?.let { String.format(Locale.getDefault(), "%.2f", it.seconds) } ?: "–", if (last != null) "s" else null, last?.meters?.let { txt(R.string.race_over_m, String.format(Locale.getDefault(), "%.0f", it)) }, Modifier.weight(1f), highlight = last != null)
+        DarkTile(txt(R.string.race_runs), r.runs.toString(), null, txt(R.string.race_this_session), Modifier.weight(1f))
     }
     r.last?.let { QualityLine(it) }
 }
@@ -296,7 +299,7 @@ private fun ColumnScope.RollPanel(s: RacingState, r: RollLive, mph: Boolean) {
 private fun ColumnScope.LapPanel(s: RacingState, l: LapLive, mph: Boolean, onSetLine: () -> Unit, onAddSplit: () -> Unit) {
     val now by rememberFixClock()
     if (!l.lineSet) {
-        PhaseBanner(if (s.gps.hasFix) "SET THE START/FINISH LINE" else "WAITING FOR GPS", if (s.gps.hasFix) Green else Amber)
+        PhaseBanner(if (s.gps.hasFix) txt(R.string.race_set_line_banner) else txt(R.string.race_waiting_gps), if (s.gps.hasFix) Green else Amber)
         Spacer(Modifier.height(18.dp))
         Text(
             s.speed?.let { speedValue(it, mph).toInt().toString() } ?: "–",
@@ -305,9 +308,9 @@ private fun ColumnScope.LapPanel(s: RacingState, l: LapLive, mph: Boolean, onSet
         )
         Text(speedUnit(mph).uppercase(), style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 3.sp), color = Muted)
         Spacer(Modifier.height(20.dp))
-        DarkButton("Set start/finish here", Icons.Rounded.Flag, Green, enabled = s.gps.grade > 0, onClick = onSetLine)
+        DarkButton(txt(R.string.race_set_line_here), Icons.Rounded.Flag, Green, enabled = s.gps.grade > 0, onClick = onSetLine)
         Text(
-            "Tap as you cross the line at speed, so it knows which way the track runs. You can also stop on the line and tap; the first time you cross it sets the direction.",
+            txt(R.string.race_set_line_help),
             style = MaterialTheme.typography.bodySmall,
             color = Muted,
             textAlign = TextAlign.Center,
@@ -328,14 +331,14 @@ private fun ColumnScope.LapPanel(s: RacingState, l: LapLive, mph: Boolean, onSet
     val lastIsBest = last != null && l.flash?.let { it.first == last.number && it.second } == true
 
     val start = l.lapStartT
-    Text(l.trackName ?: "Track", style = MaterialTheme.typography.titleMedium, color = Ink)
+    Text(l.trackName ?: txt(R.string.race_tab_track), style = MaterialTheme.typography.titleMedium, color = Ink)
     Spacer(Modifier.height(6.dp))
     PhaseBanner(
         when {
-            holding && lastIsBest -> "LAP ${last!!.number} · BEST LAP"
-            holding -> "LAP ${last!!.number}"
-            start == null -> "OUT LAP · CROSS THE LINE TO START"
-            else -> "LAP ${l.laps.size + 1}"
+            holding && lastIsBest -> txt(R.string.race_lap_best, last!!.number)
+            holding -> txt(R.string.race_lap_n, last!!.number)
+            start == null -> txt(R.string.race_out_lap)
+            else -> txt(R.string.race_lap_n, l.laps.size + 1)
         },
         when {
             holding && lastIsBest -> Purple
@@ -368,10 +371,10 @@ private fun ColumnScope.LapPanel(s: RacingState, l: LapLive, mph: Boolean, onSet
     }
     Spacer(Modifier.height(16.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        DarkTile("Last", last?.let { formatLap(it.time) } ?: "–", null, last?.let { "top " + formatSpeedIn(it.topSpeed, mph) }, Modifier.weight(1f))
-        DarkTile("Best", l.bestTime?.let { formatLap(it) } ?: "–", null, null, Modifier.weight(1f), valueColor = Purple)
+        DarkTile(txt(R.string.race_last), last?.let { formatLap(it.time) } ?: "–", null, last?.let { txt(R.string.race_top_speed_short, formatSpeedIn(it.topSpeed, mph)) }, Modifier.weight(1f))
+        DarkTile(txt(R.string.race_best), l.bestTime?.let { formatLap(it) } ?: "–", null, null, Modifier.weight(1f), valueColor = Purple)
         val predicted = if (l.bestTime != null && l.delta != null && start != null) l.bestTime + l.delta else null
-        DarkTile("Predicted", predicted?.let { formatLap(it) } ?: "–", null, null, Modifier.weight(1f))
+        DarkTile(txt(R.string.race_predicted), predicted?.let { formatLap(it) } ?: "–", null, null, Modifier.weight(1f))
     }
     if (l.splits > 0) {
         Spacer(Modifier.height(10.dp))
@@ -379,12 +382,12 @@ private fun ColumnScope.LapPanel(s: RacingState, l: LapLive, mph: Boolean, onSet
     }
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        SmallDarkButton("Add split here", Icons.Rounded.AddLocationAlt, Modifier.weight(1f), onClick = onAddSplit)
-        SmallDarkButton("Move line here", Icons.Rounded.Flag, Modifier.weight(1f), onClick = onSetLine)
+        SmallDarkButton(txt(R.string.race_add_split), Icons.Rounded.AddLocationAlt, Modifier.weight(1f), onClick = onAddSplit)
+        SmallDarkButton(txt(R.string.race_move_line), Icons.Rounded.Flag, Modifier.weight(1f), onClick = onSetLine)
     }
     if (l.laps.isNotEmpty()) {
         Spacer(Modifier.height(16.dp))
-        Text("LAPS", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp), color = Muted, modifier = Modifier.fillMaxWidth())
+        Text(txt(R.string.race_laps_header), style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp), color = Muted, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         val best = l.laps.minOf { it.time }
         l.laps.asReversed().forEach { lap ->

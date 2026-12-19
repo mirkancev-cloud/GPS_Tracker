@@ -26,7 +26,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.room.RoomDatabase
+import com.dannylombardo.gpstracker.AppText
+import com.dannylombardo.gpstracker.R
 import com.dannylombardo.gpstracker.data.AppDatabase
+import com.dannylombardo.gpstracker.txt
 import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.data.CarExpense
 import com.dannylombardo.gpstracker.data.CarLease
@@ -114,9 +117,17 @@ class ScreenSmokeTest {
 
     @Test fun sampleData_dark_normalFont() = walk(sample = true, dark = true, fontScale = 1f)
 
+    /** The same walk in Quebec French, at the largest font, since French runs longer than English. */
+    @Test
+    @Config(qualifiers = "fr-rCA-w411dp-h891dp-xxhdpi")
+    fun sampleData_french_largestFont() = walk(sample = true, dark = false, fontScale = LARGEST_FONT, french = true)
+
     /** The databases are kept in static fields; close and forget them so each test starts from nothing. */
     @After
     fun forgetDatabases() {
+        // The app's words are held in a static too; plain-Kotlin tests that run later in the same
+        // JVM expect none attached (and certainly not French ones).
+        AppText.detach()
         for (holder in listOf(GarageRepository::class.java, AppDatabase::class.java, GarageDatabase::class.java, RacingDatabase::class.java)) {
             val field = holder.getDeclaredField("instance").apply { isAccessible = true }
             (field.get(null) as? RoomDatabase)?.close()
@@ -140,7 +151,7 @@ class ScreenSmokeTest {
         ReflectionHelpers.setStaticField(ViewModelProvider.AndroidViewModelFactory::class.java, "_instance", null)
     }
 
-    private fun walk(sample: Boolean, dark: Boolean, fontScale: Float) {
+    private fun walk(sample: Boolean, dark: Boolean, fontScale: Float, french: Boolean = false) {
         val app = compose.activity.application
         startFresh(app)
         val seeded = if (sample) seed(app) else null
@@ -178,8 +189,12 @@ class ScreenSmokeTest {
         }
         settle()
 
+        // The screen is up, so the app's words are attached: check they're in the language this run is about.
+        assertEquals(if (french) "Essence" else "Fuel", txt(R.string.app_tab_fuel))
+        assertEquals(if (french) "1,5" else "1.5", String.format(java.util.Locale.getDefault(), "%.1f", 1.5))
+
         // Onboarding first, as on a new install: every step, by its own button.
-        val onboardingButtons = listOf("See how it works", "Set it up", "Not now", "Continue", "Start driving")
+        val onboardingButtons = listOf(R.string.app_onb_see_how, R.string.app_onb_set_up, R.string.app_not_now, R.string.app_continue, R.string.app_onb_start_driving).map { txt(it) }
         assertTrue(
             "A new install starts on onboarding (done=${app.getSharedPreferences("onboarding", 0).all}, location=${com.dannylombardo.gpstracker.tracking.Permissions.hasLocation(app)})",
             main.onboardingOpen.value,
@@ -192,16 +207,16 @@ class ScreenSmokeTest {
         assertFalse("Onboarding should finish from its own buttons", main.onboardingOpen.value)
 
         // The four tabs and the sections inside them.
-        for (tab in listOf("Fuel", "Garage", "Racing", "Drives")) {
-            mustTap(tab)
+        for (tab in listOf(R.string.app_tab_fuel, R.string.app_tab_garage, R.string.app_tab_racing, R.string.app_tab_drives)) {
+            mustTap(txt(tab))
             scrollThrough()
             when (tab) {
-                "Garage" -> {
-                    mustTap("Stats & badges")
+                R.string.app_tab_garage -> {
+                    mustTap(txt(R.string.app_garage_stats))
                     scrollThrough()
                 }
-                "Racing" -> for (section in listOf("Data", "Track", "Live")) {
-                    mustTap(section)
+                R.string.app_tab_racing -> for (section in listOf(R.string.race_tab_data, R.string.race_tab_track, R.string.race_tab_live)) {
+                    mustTap(txt(section))
                     scrollThrough()
                 }
             }
@@ -240,6 +255,10 @@ class ScreenSmokeTest {
         open("open", { racing.open(RacingPage.Live) }, { racing.close() })
         open("open", { racing.open(RacingPage.Run(seeded?.runId ?: 1)) }, { racing.close() })
         open("open", { racing.open(RacingPage.Session(seeded?.sessionId ?: 1)) }, { racing.close() })
+
+        // The dialogs behind the Garage's cards are found by their English names, which the French
+        // run can't rely on (those words belong to other files' translations), so it stops here.
+        if (french) return
 
         // The dialogs behind the Garage's cards.
         stage = 1

@@ -105,6 +105,7 @@ class StringsParityTest {
             "app_th_compact", "app_th_standard", "app_th_cockpit", "app_th_minimal", "app_th_original", "app_th_nature",
             "app_th_rosso", "app_th_verde_mantis", "app_th_giallo", "app_th_rose", "app_th_cobalt", "app_th_violet",
             "app_th_lime", "app_th_graphite", "app_th_espresso",
+            "race_options", "race_gps_excellent", "race_satellites", "race_rollout_word", "race_signal",
         )
     }
 }

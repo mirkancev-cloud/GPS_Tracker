@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.racing
 
+import com.dannylombardo.gpstracker.txtOr
+import com.dannylombardo.gpstracker.R
 import org.json.JSONObject
 import kotlin.math.hypot
 
@@ -111,12 +113,12 @@ object RunCardContent {
             car = carName?.takeIf { it.isNotBlank() },
             date = date,
             conditions = listOf(
-                "Slope" to (run.gradePercent?.let { String.format(java.util.Locale.US, "%+.1f%%", it) } ?: "not measured"),
-                "Rollout" to if (run.rollout) "1 ft" else "off",
-                "GPS accuracy" to (run.accuracy?.let { String.format(java.util.Locale.US, "±%.1f m", it) } ?: "–"),
-                "Speed accuracy" to (run.speedAccuracy?.let { String.format(java.util.Locale.US, "±%.1f km/h", it * 3.6) } ?: "–"),
-                "Update rate" to String.format(java.util.Locale.US, "%.0f Hz", run.gpsHz),
-                "Satellites" to (run.satellites?.toString() ?: "–"),
+                txtOr("Slope", R.string.race_card_slope) to (run.gradePercent?.let { String.format(java.util.Locale.US, "%+.1f%%", it) } ?: txtOr("not measured", R.string.race_card_not_measured)),
+                txtOr("Rollout", R.string.race_rollout_word) to if (run.rollout) txtOr("1 ft", R.string.race_one_ft) else txtOr("off", R.string.race_card_off),
+                txtOr("GPS accuracy", R.string.race_card_gps_accuracy) to (run.accuracy?.let { String.format(java.util.Locale.US, "±%.1f m", it) } ?: "–"),
+                txtOr("Speed accuracy", R.string.race_speed_accuracy) to (run.speedAccuracy?.let { String.format(java.util.Locale.US, "±%.1f km/h", it * 3.6) } ?: "–"),
+                txtOr("Update rate", R.string.race_card_update_rate) to String.format(java.util.Locale.US, "%.0f Hz", run.gpsHz),
+                txtOr("Satellites", R.string.race_satellites) to (run.satellites?.toString() ?: "–"),
             ),
             signal = signal,
         )

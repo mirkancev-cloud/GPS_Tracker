@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui.racing
 
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -52,7 +54,7 @@ internal fun formatLap(s: Double): String {
 internal fun formatDelta(s: Double): String = (if (s < 0) "−" else "+") + String.format(Locale.getDefault(), "%.2f", abs(s))
 
 internal fun speedValue(mps: Double, mph: Boolean): Double = if (mph) mps / MPH else mps / KMH
-internal fun speedUnit(mph: Boolean) = if (mph) "mph" else "km/h"
+internal fun speedUnit(mph: Boolean) = if (mph) txt(R.string.race_unit_mph) else "km/h"
 internal fun formatSpeedIn(mps: Double, mph: Boolean): String = "${speedValue(mps, mph).toInt()} ${speedUnit(mph)}"
 
 /** Seconds on the fix clock, ticking every frame, for running timers. */
@@ -62,10 +64,10 @@ internal fun rememberFixClock(): State<Double> = produceState(SystemClock.elapse
 }
 
 internal fun gpsGradeLabel(grade: Int) = when (grade) {
-    3 -> "Excellent"
-    2 -> "Good"
-    1 -> "Weak"
-    else -> "No fix"
+    3 -> txt(R.string.race_gps_excellent)
+    2 -> txt(R.string.race_gps_good)
+    1 -> txt(R.string.race_gps_weak)
+    else -> txt(R.string.race_gps_none)
 }
 
 internal fun gpsGradeColor(grade: Int) = when (grade) {
@@ -85,8 +87,8 @@ internal fun GpsQualityChip(gps: GpsStatus, text: Color, background: Color, modi
         Box(Modifier.size(8.dp).background(gpsGradeColor(gps.grade), CircleShape))
         Spacer(Modifier.width(6.dp))
         val parts = buildList {
-            add(if (gps.hasFix) "GPS ${String.format(Locale.getDefault(), "%.0f", gps.hz)} Hz" else "Finding GPS")
-            if (gps.satellitesUsed > 0) add("${gps.satellitesUsed} sats")
+            add(if (gps.hasFix) txt(R.string.race_gps_hz, String.format(Locale.getDefault(), "%.0f", gps.hz)) else txt(R.string.race_finding_gps))
+            if (gps.satellitesUsed > 0) add(txt(R.string.race_sats, gps.satellitesUsed))
             if (gps.hasFix) gps.accuracy?.let { add(String.format(Locale.getDefault(), "±%.1f m", it)) }
         }
         Text(parts.joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = text)
@@ -106,7 +108,7 @@ internal fun RunChart(
     modifier: Modifier = Modifier,
 ) {
     if (trace.size < 2) return
-    val spoken = "Speed chart: reaches ${formatSpeedIn(trace.maxOf { it.speed }, mph)} over ${String.format(Locale.getDefault(), "%.1f", trace.last().t)} seconds"
+    val spoken = txt(R.string.race_chart_spoken, formatSpeedIn(trace.maxOf { it.speed }, mph), String.format(Locale.getDefault(), "%.1f", trace.last().t))
     Canvas(modifier.semantics { contentDescription = spoken }) {
         val maxT = trace.last().t.coerceAtLeast(1.0)
         val top = speedValue(trace.maxOf { it.speed }, mph)

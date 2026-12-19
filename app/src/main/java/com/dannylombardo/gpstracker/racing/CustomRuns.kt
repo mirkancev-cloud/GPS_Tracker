@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.racing
 
+import com.dannylombardo.gpstracker.txtOr
+import com.dannylombardo.gpstracker.R
 import android.content.Context
 import androidx.core.content.edit
 import java.util.Locale
@@ -72,29 +74,29 @@ object CustomRuns {
      * lower to higher is a roll-on (like 80-120), and down to 0 is a stop (like 100-0).
      */
     fun speed(fromText: String, toText: String, unit: String): Built {
-        val from = parse(fromText) ?: return Built.Error("Enter a start speed (0 for a standing start)")
-        val to = parse(toText) ?: return Built.Error("Enter an end speed")
+        val from = parse(fromText) ?: return Built.Error(txtOr("Enter a start speed (0 for a standing start)", R.string.race_err_start))
+        val to = parse(toText) ?: return Built.Error(txtOr("Enter an end speed", R.string.race_err_end))
         val perKmh = if (unit == CustomRun.MPH_UNIT) MPH / KMH else 1.0
-        if (from < 0 || to < 0) return Built.Error("Speeds can't be negative")
-        if (maxOf(from, to) * perKmh > MAX_KMH) return Built.Error("Keep it under ${if (unit == CustomRun.MPH_UNIT) "250 mph" else "400 km/h"}")
-        if (from == to) return Built.Error("Start and end speed are the same")
+        if (from < 0 || to < 0) return Built.Error(txtOr("Speeds can't be negative", R.string.race_err_negative))
+        if (maxOf(from, to) * perKmh > MAX_KMH) return Built.Error(txtOr("Keep it under %1\$s", R.string.race_err_max, if (unit == CustomRun.MPH_UNIT) "250 mph" else "400 km/h"))
+        if (from == to) return Built.Error(txtOr("Start and end speed are the same", R.string.race_err_same))
         val kind = when {
             from == 0.0 -> MetricKind.Speed
             to == 0.0 -> MetricKind.Braking
             to > from -> MetricKind.Range
-            else -> return Built.Error("Slowing down only times to a full stop: make the end speed 0")
+            else -> return Built.Error(txtOr("Slowing down only times to a full stop: make the end speed 0", R.string.race_err_slowing))
         }
         // Under 5 km/h is below where a run is even seen to start or stop.
-        if (maxOf(from, to) * perKmh < 5) return Built.Error("Make the range at least 5 km/h")
+        if (maxOf(from, to) * perKmh < 5) return Built.Error(txtOr("Make the range at least 5 km/h", R.string.race_err_range))
         return Built.Ok(CustomRun(kind, from, to, unit))
     }
 
     fun distance(toText: String, unit: String): Built {
-        val to = parse(toText) ?: return Built.Error("Enter a distance")
+        val to = parse(toText) ?: return Built.Error(txtOr("Enter a distance", R.string.race_err_distance))
         val run = CustomRun(MetricKind.Distance, 0.0, to, unit)
         val meters = run.def.to
-        if (meters < 5) return Built.Error("Make it at least 5 m")
-        if (meters > MAX_METERS) return Built.Error("Keep it under 5 km")
+        if (meters < 5) return Built.Error(txtOr("Make it at least 5 m", R.string.race_err_min_m))
+        if (meters > MAX_METERS) return Built.Error(txtOr("Keep it under 5 km", R.string.race_err_max_km))
         return Built.Ok(run)
     }
 
