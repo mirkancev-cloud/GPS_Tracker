@@ -24,7 +24,7 @@ object PumpPhoto {
     /** Reads the saved receipt photo [name] (already upright and shrunk by [Receipts]). */
     suspend fun read(context: Context, name: String): Result {
         val bitmap = Receipts.load(context, name, maxEdge = Receipts.MAX_EDGE)
-            ?: return Result.Failed("Couldn't open the photo.")
+            ?: return Result.Failed(Words.get("lg_pump_cant_open"))
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         return try {
             val text = recognizer.process(InputImage.fromBitmap(bitmap, 0)).await()
@@ -43,12 +43,12 @@ object PumpPhoto {
             throw e
         } catch (e: MlKitException) {
             if (e.errorCode == MlKitException.UNAVAILABLE) {
-                Result.Failed("Text reading isn't ready yet: Google Play services is still setting it up. Try again in a minute.")
+                Result.Failed(Words.get("lg_pump_not_ready"))
             } else {
-                Result.Failed("Couldn't read the photo.")
+                Result.Failed(Words.get("lg_pump_cant_read"))
             }
         } catch (e: Exception) {
-            Result.Failed("Couldn't read the photo.")
+            Result.Failed(Words.get("lg_pump_cant_read"))
         } finally {
             recognizer.close()
             bitmap.recycle()

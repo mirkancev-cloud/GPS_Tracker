@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.Image
@@ -91,31 +92,31 @@ internal fun OwningRows(vm: GarageViewModel) {
     val box by vm.glovebox.collectAsStateWithLifecycle()
     GroupedSection {
         GroupedRow(
-            "Lease kilometres",
+            gs(R.string.gar_lease_kilometres),
             icon = Icons.Rounded.Speed,
             iconColor = MaterialTheme.apple.indigo,
             subtitle = status?.let {
-                if (it.aheadKm > 0) "${formatKmWhole(it.aheadKm)} over the pace" else "${formatKmWhole(-it.aheadKm)} under the pace"
-            } ?: "Track a lease's km allowance",
+                if (it.aheadKm > 0) gs(R.string.gar_over_the_pace, formatKmWhole(it.aheadKm)) else gs(R.string.gar_under_the_pace, formatKmWhole(-it.aheadKm))
+            } ?: gs(R.string.gar_track_a_leases_km_allowance),
             showChevron = true,
             onClick = { vm.open(GaragePage.Lease) },
         )
         RowDivider()
         GroupedRow(
-            "True cost",
+            gs(R.string.gar_true_cost),
             icon = Icons.Rounded.Payments,
             iconColor = MaterialTheme.apple.green,
-            subtitle = cost?.perKm?.let { "${formatMoney(it)} per km, ${formatMoney(cost!!.perMonth)} a month" } ?: "Insurance, payments and the rest",
+            subtitle = cost?.perKm?.let { gs(R.string.gar_per_km_a_month, formatMoney(it), formatMoney(cost!!.perMonth)) } ?: gs(R.string.gar_insurance_payments_and_the_rest),
             showChevron = true,
             onClick = { vm.open(GaragePage.Costs) },
         )
         RowDivider()
         GroupedRow(
-            "Glovebox",
+            gs(R.string.gar_glovebox),
             icon = Icons.Rounded.Badge,
             iconColor = MaterialTheme.apple.orange,
             subtitle = box?.let { b -> GloveboxDates.due(b, System.currentTimeMillis(), ZoneId.systemDefault()).firstOrNull()?.let(GloveboxDates::text) }
-                ?: "Insurance, registration, roadside number",
+                ?: gs(R.string.gar_insurance_registration_roadside_number),
             showChevron = true,
             onClick = { vm.open(GaragePage.Glovebox) },
         )
@@ -139,7 +140,7 @@ internal fun LeaseScreen(vm: GarageViewModel, onBack: () -> Unit) {
     val yearlyKm = parseNumber(yearly)?.takeIf { it > 0 }
     val canSave = car != null && s != null && e != null && e > s && yearlyKm != null
 
-    GarageList(title = "Lease kilometres", subtitle = "Allowance, pace and overage", onBack = onBack) {
+    GarageList(title = gs(R.string.gar_lease_kilometres), subtitle = gs(R.string.gar_allowance_pace_and_overage), onBack = onBack) {
         val st = status
         val l = lease
         if (st != null && l != null) {
@@ -150,29 +151,29 @@ internal fun LeaseScreen(vm: GarageViewModel, onBack: () -> Unit) {
                         ProgressRing(st.progress, if (over) MaterialTheme.apple.orange else MaterialTheme.apple.green, size = 120.dp, thickness = 12.dp) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("${(st.progress * 100).roundToInt()}%", style = MaterialTheme.typography.titleLarge)
-                                GaugeLabel("used")
+                                GaugeLabel(gs(R.string.gar_used))
                             }
                         }
                         Spacer(Modifier.size(18.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Figure("Driven of ${formatKmWhole(st.allowedKm)}", formatKmWhole(st.drivenKm))
+                            Figure(gs(R.string.gar_driven_of, formatKmWhole(st.allowedKm)), formatKmWhole(st.drivenKm))
                             Figure(
-                                if (over) "Over the pace" else "Under the pace",
+                                if (over) gs(R.string.gar_over_the_pace_2) else gs(R.string.gar_under_the_pace_2),
                                 formatKmWhole(abs(st.aheadKm)),
                                 color = if (over) MaterialTheme.apple.orange else MaterialTheme.apple.green,
                             )
-                            Figure("Days left", st.daysLeft.toString())
+                            Figure(gs(R.string.gar_days_left_2), st.daysLeft.toString())
                         }
                     }
                     Spacer(Modifier.height(12.dp))
                     val bill = LeasePlan.overageBill(st, l)
                     Text(
-                        "At this pace you'll finish at ${formatKmWhole(st.projectedKm)}" +
+                        gs(R.string.gar_at_this_pace_youll_finish_at, formatKmWhole(st.projectedKm)) +
                             if (st.projectedOverKm > 0) {
-                                ", ${formatKmWhole(st.projectedOverKm)} over: about ${formatMoney(bill)} at ${formatMoney(l.feePerKm)}/km."
+                                gs(R.string.gar_over_about_at_km, formatKmWhole(st.projectedOverKm), formatMoney(bill), formatMoney(l.feePerKm))
                             } else {
-                                ", inside the allowance."
-                            } + (LeasePlan.kmPerDayLeft(st)?.let { " To land on it exactly: ${it.roundToInt()} km a day from here." } ?: ""),
+                                gs(R.string.gar_inside_the_allowance)
+                            } + (LeasePlan.kmPerDayLeft(st)?.let { gs(R.string.gar_to_land_on_it_exactly_km_a, it.roundToInt()) } ?: ""),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -181,21 +182,21 @@ internal fun LeaseScreen(vm: GarageViewModel, onBack: () -> Unit) {
         }
         item {
             GroupedSection(
-                header = "The lease",
-                footer = "Counts this car's drives since the lease began. If the car had already done some of the allowance before the app was tracking it, put those km in.",
+                header = gs(R.string.gar_the_lease),
+                footer = gs(R.string.gar_counts_this_cars_drives_since_the_lease),
             ) {
-                GroupedRow("Starts", value = s?.let(::shortDate) ?: "Pick", showChevron = true, onClick = { pickDate(context, s) { start = it } })
+                GroupedRow(gs(R.string.gar_starts), value = s?.let(::shortDate) ?: gs(R.string.gar_pick), showChevron = true, onClick = { pickDate(context, s) { start = it } })
                 RowDivider(16.dp)
-                GroupedRow("Ends", value = e?.let(::shortDate) ?: "Pick", showChevron = true, onClick = { pickDate(context, e) { end = it } })
-                InputRow("Allowance", yearly, { yearly = it }, "20000", unit = "km / year", number = true)
-                InputRow("Fee over the allowance", fee, { fee = it }, "0.15", unit = "$ / km", number = true)
-                InputRow("Already driven on the lease", already, { already = it }, "0", unit = "km", number = true)
+                GroupedRow(gs(R.string.gar_ends), value = e?.let(::shortDate) ?: gs(R.string.gar_pick), showChevron = true, onClick = { pickDate(context, e) { end = it } })
+                InputRow(gs(R.string.gar_allowance), yearly, { yearly = it }, "20000", unit = gs(R.string.gar_km_year), number = true)
+                InputRow(gs(R.string.gar_fee_over_the_allowance), fee, { fee = it }, "0.15", unit = "$ / km", number = true)
+                InputRow(gs(R.string.gar_already_driven_on_the_lease), already, { already = it }, "0", unit = "km", number = true)
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryButton(
-                    "Save",
+                    gs(R.string.gar_save),
                     enabled = canSave,
                     onClick = {
                         if (car != null && s != null && e != null && yearlyKm != null) {
@@ -203,7 +204,7 @@ internal fun LeaseScreen(vm: GarageViewModel, onBack: () -> Unit) {
                         }
                     },
                 )
-                if (l != null) TintedButton("Remove lease", color = MaterialTheme.apple.red, onClick = { vm.deleteLease(l.carId) })
+                if (l != null) TintedButton(gs(R.string.gar_remove_lease), color = MaterialTheme.apple.red, onClick = { vm.deleteLease(l.carId) })
             }
         }
     }
@@ -221,17 +222,17 @@ internal fun CostsScreen(vm: GarageViewModel, onBack: () -> Unit) {
     var monthly by remember { mutableStateOf(false) }
     var time by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
-    GarageList(title = "True cost", subtitle = "Everything this car costs", onBack = onBack) {
+    GarageList(title = gs(R.string.gar_true_cost), subtitle = gs(R.string.gar_everything_this_car_costs), onBack = onBack) {
         cost?.let { c ->
             item {
                 GlassCard {
                     Row {
-                        Figure("Per km", c.perKm?.let { formatMoney(it) } ?: "–", Modifier.weight(1f))
-                        Figure("Per month", formatMoney(c.perMonth), Modifier.weight(1f))
-                        Figure(if (c.months == 12) "Last 12 months" else "Last ${c.months} mo.", formatMoney(c.total), Modifier.weight(1f))
+                        Figure(gs(R.string.gar_per_km), c.perKm?.let { formatMoney(it) } ?: "–", Modifier.weight(1f))
+                        Figure(gs(R.string.gar_per_month), formatMoney(c.perMonth), Modifier.weight(1f))
+                        Figure(if (c.months == 12) gs(R.string.gar_last_12_months) else gs(R.string.gar_last_mo, c.months), formatMoney(c.total), Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(12.dp))
-                    val parts = listOf("Fuel" to c.fuel, "Maintenance" to c.maintenance) + c.byCategory.map { it.key.label to it.value }
+                    val parts = listOf(gs(R.string.gar_fuel) to c.fuel, gs(R.string.gar_maintenance) to c.maintenance) + c.byCategory.map { it.key.label to it.value }
                     parts.filter { it.second > 0 }.forEach { (label, value) ->
                         Row(Modifier.padding(vertical = 3.dp)) {
                             Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -240,7 +241,7 @@ internal fun CostsScreen(vm: GarageViewModel, onBack: () -> Unit) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Fuel from your fill-ups, maintenance from the upkeep log, the rest from below, over ${formatKmWhole(c.km)} driven.",
+                        gs(R.string.gar_fuel_from_your_fill_ups_maintenance_from, formatKmWhole(c.km)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -248,7 +249,7 @@ internal fun CostsScreen(vm: GarageViewModel, onBack: () -> Unit) {
             }
         }
         item {
-            GroupedSection(header = "Add a cost", footer = "Monthly costs repeat every month from their date until you delete them.") {
+            GroupedSection(header = gs(R.string.gar_add_a_cost), footer = gs(R.string.gar_monthly_costs_repeat_every_month_from_their)) {
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -267,18 +268,18 @@ internal fun CostsScreen(vm: GarageViewModel, onBack: () -> Unit) {
                         )
                     }
                 }
-                InputRow("Amount", amount, { amount = it }, "0.00", unit = "$", number = true)
-                InputRow("Note", note, { note = it.take(80) }, "Optional")
-                GroupedRow("Date", value = shortDate(time), showChevron = true, onClick = { pickDate(context, time) { time = it } })
+                InputRow(gs(R.string.gar_amount), amount, { amount = it }, "0.00", unit = "$", number = true)
+                InputRow(gs(R.string.gar_note), note, { note = it.take(80) }, gs(R.string.gar_optional))
+                GroupedRow(gs(R.string.gar_date), value = shortDate(time), showChevron = true, onClick = { pickDate(context, time) { time = it } })
                 RowDivider(16.dp)
-                GroupedRow("Every month", trailing = { AppSwitch(monthly, { monthly = it }) })
+                GroupedRow(gs(R.string.gar_every_month), trailing = { AppSwitch(monthly, { monthly = it }) })
             }
         }
         item {
             val value = parseNumber(amount)?.takeIf { it > 0 }
             val car = carId
             PrimaryButton(
-                "Add",
+                gs(R.string.gar_add),
                 enabled = value != null && car != null,
                 onClick = {
                     if (value != null && car != null) {
@@ -290,18 +291,18 @@ internal fun CostsScreen(vm: GarageViewModel, onBack: () -> Unit) {
             )
         }
         if (expenses.isNotEmpty()) {
-            item { SectionTitle("Costs entered") }
+            item { SectionTitle(gs(R.string.gar_costs_entered)) }
             item {
                 GroupedSection {
                     expenses.forEachIndexed { i, x ->
                         if (i > 0) RowDivider(16.dp)
                         GroupedRow(
                             ExpenseCategory.of(x.category).label + (x.note?.let { " · $it" } ?: ""),
-                            subtitle = (if (x.monthly) "Monthly since " else "") + shortDate(x.time),
+                            subtitle = (if (x.monthly) gs(R.string.gar_monthly_since) else "") + shortDate(x.time),
                             value = formatMoney(x.amount),
                             trailing = {
                                 IconButton(onClick = { vm.deleteExpense(x.id) }) {
-                                    Icon(Icons.Outlined.Delete, contentDescription = "Delete cost", tint = MaterialTheme.apple.red)
+                                    Icon(Icons.Outlined.Delete, contentDescription = gs(R.string.gar_delete_cost), tint = MaterialTheme.apple.red)
                                 }
                             },
                         )
@@ -336,25 +337,25 @@ internal fun GloveboxScreen(vm: GarageViewModel, onBack: () -> Unit) {
         box?.let { vm.saveGlovebox(it.copy(photos = (it.photoFiles + name).joinToString(","))) }
     })
 
-    GarageList(title = "Glovebox", subtitle = "The car's papers, on your phone", onBack = onBack) {
+    GarageList(title = gs(R.string.gar_glovebox), subtitle = gs(R.string.gar_the_cars_papers_on_your_phone), onBack = onBack) {
         if (box == null) return@GarageList
         item {
-            GroupedSection(header = "Insurance") {
-                InputRow("Insurer", insurer, { insurer = it.take(60) }, "Optional")
-                InputRow("Policy number", policy, { policy = it.take(40) }, "Optional")
-                DateRow("Renewal", box.insuranceRenewal, context, { vm.saveGlovebox(box.copy(insuranceRenewal = it)) })
-                InputRow("Roadside assistance number", roadside, { roadside = it.take(30) }, "Optional")
+            GroupedSection(header = gs(R.string.gar_insurance)) {
+                InputRow(gs(R.string.gar_insurer), insurer, { insurer = it.take(60) }, gs(R.string.gar_optional))
+                InputRow(gs(R.string.gar_policy_number), policy, { policy = it.take(40) }, gs(R.string.gar_optional))
+                DateRow(gs(R.string.gar_renewal), box.insuranceRenewal, context, { vm.saveGlovebox(box.copy(insuranceRenewal = it)) })
+                InputRow(gs(R.string.gar_roadside_assistance_number), roadside, { roadside = it.take(30) }, gs(R.string.gar_optional))
             }
         }
         item {
-            GroupedSection(header = "Expiry dates", footer = "You're reminded 30 days and 7 days before each date (with the Garage's maintenance reminders on).") {
-                DateRow("Registration", box.registrationExpiry, context, { vm.saveGlovebox(box.copy(registrationExpiry = it)) })
+            GroupedSection(header = gs(R.string.gar_expiry_dates), footer = gs(R.string.gar_youre_reminded_30_days_and_7_days)) {
+                DateRow(gs(R.string.gar_registration), box.registrationExpiry, context, { vm.saveGlovebox(box.copy(registrationExpiry = it)) })
                 RowDivider(16.dp)
-                DateRow("Driver's licence", box.licenceExpiry, context, { vm.saveGlovebox(box.copy(licenceExpiry = it)) })
+                DateRow(gs(R.string.gar_drivers_licence), box.licenceExpiry, context, { vm.saveGlovebox(box.copy(licenceExpiry = it)) })
             }
         }
         item {
-            GroupedSection(header = "Photos of the papers", footer = "Kept in the app's private storage on this phone. Like receipts, they aren't in the backup file.") {
+            GroupedSection(header = gs(R.string.gar_photos_of_the_papers), footer = gs(R.string.gar_kept_in_the_apps_private_storage_on)) {
                 if (box.photoFiles.isNotEmpty()) {
                     Row(
                         Modifier.horizontalScroll(rememberScrollState()).padding(12.dp),
@@ -364,18 +365,18 @@ internal fun GloveboxScreen(vm: GarageViewModel, onBack: () -> Unit) {
                             Box {
                                 PaperThumb(name, onOpen = { viewing = name })
                                 IconButton(onClick = { vm.removeGloveboxPhoto(box, name) }, modifier = Modifier.align(Alignment.TopEnd).size(32.dp)) {
-                                    Icon(Icons.Outlined.Delete, contentDescription = "Remove photo", tint = MaterialTheme.apple.red)
+                                    Icon(Icons.Outlined.Delete, contentDescription = gs(R.string.gar_remove_photo), tint = MaterialTheme.apple.red)
                                 }
                             }
                         }
                     }
                 }
                 if (photos.busy) {
-                    GroupedRow("Saving photo…")
+                    GroupedRow(gs(R.string.gar_saving_photo))
                 } else {
-                    GroupedRow("Take photo", icon = Icons.Rounded.PhotoCamera, iconColor = MaterialTheme.apple.orange, onClick = photos.takePhoto)
+                    GroupedRow(gs(R.string.gar_take_photo), icon = Icons.Rounded.PhotoCamera, iconColor = MaterialTheme.apple.orange, onClick = photos.takePhoto)
                     RowDivider()
-                    GroupedRow("Choose photo", icon = Icons.Rounded.PhotoLibrary, iconColor = MaterialTheme.apple.blue, onClick = photos.choosePhoto)
+                    GroupedRow(gs(R.string.gar_choose_photo), icon = Icons.Rounded.PhotoLibrary, iconColor = MaterialTheme.apple.blue, onClick = photos.choosePhoto)
                 }
             }
         }
@@ -385,7 +386,7 @@ internal fun GloveboxScreen(vm: GarageViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun DateRow(label: String, date: Long?, context: Context, onPick: (Long) -> Unit) {
-    GroupedRow(label, value = date?.let(::shortDate) ?: "Not set", showChevron = true, onClick = { pickDate(context, date, onPick) })
+    GroupedRow(label, value = date?.let(::shortDate) ?: gs(R.string.gar_not_set), showChevron = true, onClick = { pickDate(context, date, onPick) })
 }
 
 @Composable
@@ -398,6 +399,6 @@ private fun PaperThumb(name: String, onOpen: () -> Unit) {
         Modifier.size(width = 96.dp, height = 124.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.apple.fill).clickable(onClick = onOpen),
         contentAlignment = Alignment.Center,
     ) {
-        image?.let { Image(it, contentDescription = "Photo of a paper", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        image?.let { Image(it, contentDescription = gs(R.string.gar_photo_of_a_paper), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
     }
 }

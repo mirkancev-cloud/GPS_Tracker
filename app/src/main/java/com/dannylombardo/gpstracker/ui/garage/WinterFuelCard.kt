@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -25,24 +26,24 @@ internal fun WinterFuelCard(g: CarGarage) {
     } ?: return
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Winter fuel penalty", style = MaterialTheme.typography.titleMedium)
+            Text(gs(R.string.gar_winter_fuel_penalty), style = MaterialTheme.typography.titleMedium)
             if (penalty.percentMore <= 0) {
                 Text(
-                    "${g.car.name} uses about the same in winter (${formatConsumption(penalty.winterLitresPer100Km)}) as in summer (${formatConsumption(penalty.summerLitresPer100Km)}).",
+                    gs(R.string.gar_uses_about_the_same_in_winter_as, g.car.name, formatConsumption(penalty.winterLitresPer100Km), formatConsumption(penalty.summerLitresPer100Km)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 return@Column
             }
             Text(
-                "From December to March ${g.car.name} uses ${formatConsumption(penalty.winterLitresPer100Km)}, " +
-                    "against ${formatConsumption(penalty.summerLitresPer100Km)} from June to September: ${penalty.percentMore}% more.",
+                gs(R.string.gar_from_december_to_march_uses, g.car.name, formatConsumption(penalty.winterLitresPer100Km)) +
+                    gs(R.string.gar_against_from_june_to_september_more, formatConsumption(penalty.summerLitresPer100Km), penalty.percentMore),
                 style = MaterialTheme.typography.bodyMedium,
             )
             val litres = penalty.extraLitresPerMonth.roundToInt()
             Text(
-                "Over the ${penalty.winterKmPerMonth.roundToInt()} km you drive in a winter month, that's about $litres L extra" +
-                    (penalty.extraCostPerMonth?.let { ", or ${formatMoney(it)} a month at your usual price" } ?: "") + ".",
+                gs(R.string.gar_over_the_km_you_drive_in_a, penalty.winterKmPerMonth.roundToInt(), litres) +
+                    (penalty.extraCostPerMonth?.let { gs(R.string.gar_or_a_month_at_your_usual_price, formatMoney(it)) } ?: "") + ".",
                 style = MaterialTheme.typography.bodyMedium,
             )
             WinterFuel.reasons.forEach { reason ->

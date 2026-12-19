@@ -7,12 +7,14 @@ package com.dannylombardo.gpstracker.data
  * The reason itself is only a label, kept beside the trip (see NotDrivingStore), which is
  * why it needs no change to the database.
  */
-enum class NotDrivingReason(val label: String) {
-    PASSENGER("Passenger"),
-    BUS("Bus"),
-    TRAIN("Train"),
-    RIDESHARE("Rideshare"),
+enum class NotDrivingReason(private val key: String) {
+    PASSENGER("lg_not_driving_passenger"),
+    BUS("lg_not_driving_bus"),
+    TRAIN("lg_not_driving_train"),
+    RIDESHARE("lg_not_driving_rideshare"),
     ;
+
+    val label: String get() = Words.get(key)
 
     companion object {
         fun fromName(name: String?): NotDrivingReason? = entries.firstOrNull { it.name == name }

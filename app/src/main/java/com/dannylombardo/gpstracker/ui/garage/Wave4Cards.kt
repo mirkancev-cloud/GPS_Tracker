@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.app.Application
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -160,17 +161,17 @@ internal fun LazyListScope.carBudgetItem(carId: Long?, carName: String?) {
         val plan by remember(carId) { vm.plan(carId) }.collectAsStateWithLifecycle(initialValue = null)
         var text by rememberSaveable(carId) { mutableStateOf(plainNumber(vm.budgetOf(carId))) }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionTitle("Whole-car budget", trailing = carName)
-            GroupedSection(footer = "Everything this car costs in a month: fuel, upkeep, and its other expenses like insurance and payments. Leave empty for none.") {
+            SectionTitle(gs(R.string.gar_whole_car_budget), trailing = carName)
+            GroupedSection(footer = gs(R.string.gar_everything_this_car_costs_in_a_month)) {
                 InputRow(
-                    "Budget",
+                    gs(R.string.gar_budget),
                     text,
                     {
                         text = it
                         vm.setBudget(carId, parseNumber(it)?.takeIf { v -> v > 0 })
                     },
                     "900",
-                    unit = "/ month",
+                    unit = gs(R.string.gar_month),
                     number = true,
                 )
             }
@@ -179,7 +180,7 @@ internal fun LazyListScope.carBudgetItem(carId: Long?, carName: String?) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(formatMoney(p.spent.total), style = MaterialTheme.typography.headlineSmall.tabular())
                     Text(
-                        p.budget?.let { " of ${formatMoney(it)} this month" } ?: " this month",
+                        p.budget?.let { gs(R.string.gar_of_this_month, formatMoney(it)) } ?: gs(R.string.gar_this_month_3),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 3.dp),
@@ -191,33 +192,33 @@ internal fun LazyListScope.carBudgetItem(carId: Long?, carName: String?) {
                 }
                 Spacer(Modifier.height(12.dp))
                 Row {
-                    Figure("Fuel", formatMoney(p.spent.fuel), Modifier.weight(1f))
-                    Figure("Upkeep", formatMoney(p.spent.maintenance), Modifier.weight(1f))
-                    Figure("Other", formatMoney(p.spent.other), Modifier.weight(1f))
+                    Figure(gs(R.string.gar_fuel), formatMoney(p.spent.fuel), Modifier.weight(1f))
+                    Figure(gs(R.string.gar_upkeep), formatMoney(p.spent.maintenance), Modifier.weight(1f))
+                    Figure(gs(R.string.gar_other), formatMoney(p.spent.other), Modifier.weight(1f))
                 }
                 p.left?.let { left ->
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        if (left >= 0) "${formatMoney(left)} left this month" else "${formatMoney(-left)} over budget",
+                        if (left >= 0) gs(R.string.gar_left_this_month, formatMoney(left)) else gs(R.string.gar_over_budget_2, formatMoney(-left)),
                         style = MaterialTheme.typography.titleSmall,
                         color = if (left >= 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.apple.red,
                     )
                 }
             }
             GroupedSection(
-                header = "Set aside for what's coming",
+                header = gs(R.string.gar_set_aside_for_whats_coming),
                 footer = if (p.coming.isEmpty()) {
-                    "Nothing known yet. Jobs show here once they've been logged with a cost, and yearly insurance or registration once one is in the car's expenses."
+                    gs(R.string.gar_nothing_known_yet_jobs_show_here_once)
                 } else {
-                    "Each cost spread over the months left until it's due. Upkeep is priced at what the job cost last time; yearly bills are expected a year after the last one."
+                    gs(R.string.gar_each_cost_spread_over_the_months_left)
                 },
             ) {
-                GroupedRow("Suggested set-aside", value = "${formatMoney(p.setAside)} / month")
+                GroupedRow(gs(R.string.gar_suggested_set_aside), value = gs(R.string.gar_month_2, formatMoney(p.setAside)))
                 p.coming.forEach { c ->
                     RowDivider(16.dp)
                     GroupedRow(
                         c.name,
-                        subtitle = "${formatMoney(c.amount)} around ${c.due.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))}",
+                        subtitle = gs(R.string.gar_around, formatMoney(c.amount), c.due.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))),
                         value = "${formatMoney(c.perMonth)} × ${c.monthsAway}",
                     )
                 }
@@ -235,16 +236,16 @@ internal fun LazyListScope.warrantyItem(carId: Long, odometerKm: Double) {
         var editing by remember { mutableStateOf<WarrantyItem?>(null) }
         val statuses = Warranty.statuses(all.filter { it.carId == carId }, odometerKm, LocalDate.now())
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionTitle("Warranty & coverage", action = "Add", onAction = { editing = WarrantyItem(0, carId, "") })
+            SectionTitle(gs(R.string.gar_warranty_coverage), action = gs(R.string.gar_add), onAction = { editing = WarrantyItem(0, carId, "") })
             if (statuses.isEmpty()) {
                 GlassCard(onClick = { editing = WarrantyItem(0, carId, "") }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconTile(Icons.Rounded.Shield, MaterialTheme.apple.green)
                         Spacer(Modifier.width(14.dp))
                         Column {
-                            Text("Track your warranties", style = MaterialTheme.typography.titleMedium)
+                            Text(gs(R.string.gar_track_your_warranties), style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "Powertrain, battery, tires, rust: each counts down by date and by this car's odometer, with a reminder before it ends.",
+                                gs(R.string.gar_powertrain_battery_tires_rust_each_counts_do),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -252,7 +253,7 @@ internal fun LazyListScope.warrantyItem(carId: Long, odometerKm: Double) {
                     }
                 }
             } else {
-                GroupedSection(footer = "Reminders go out 30 days or 1,500 km before one ends, with the maintenance reminders.") {
+                GroupedSection(footer = gs(R.string.gar_reminders_go_out_30_days_or_1)) {
                     statuses.forEachIndexed { i, s ->
                         if (i > 0) RowDivider(16.dp)
                         GroupedRow(
@@ -260,7 +261,7 @@ internal fun LazyListScope.warrantyItem(carId: Long, odometerKm: Double) {
                             subtitle = listOfNotNull(
                                 s.item.endDate?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
                                 s.item.endKm?.let { String.format(Locale.getDefault(), "%,.0f km", it) },
-                            ).joinToString(" or ").ifEmpty { null },
+                            ).joinToString(gs(R.string.gar_or)).ifEmpty { null },
                             value = s.text,
                             titleColor = when (s.state) {
                                 Warranty.State.ENDED -> MaterialTheme.apple.secondaryLabel
@@ -304,28 +305,28 @@ private fun WarrantyDialog(item: WarrantyItem, onSave: (WarrantyItem) -> Unit, o
     Dialog(onDismissRequest = onClose) {
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (item.id == 0L) "Add a warranty" else "Edit warranty", style = MaterialTheme.typography.titleLarge)
-                GroupedSection(footer = "Fill in the date, the odometer reading, or both: it ends at whichever comes first.") {
-                    InputRow("Name", name, { name = it }, "Powertrain")
+                Text(if (item.id == 0L) gs(R.string.gar_add_a_warranty) else gs(R.string.gar_edit_warranty), style = MaterialTheme.typography.titleLarge)
+                GroupedSection(footer = gs(R.string.gar_fill_in_the_date_the_odometer_reading)) {
+                    InputRow(gs(R.string.gar_name), name, { name = it }, gs(R.string.gar_powertrain))
                     RowDivider(16.dp)
                     GroupedRow(
-                        "Ends on",
-                        value = endDate?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) ?: "Pick a date",
+                        gs(R.string.gar_ends_on),
+                        value = endDate?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) ?: gs(R.string.gar_pick_a_date),
                         showChevron = true,
                         onClick = { picking = true },
                     )
                     RowDivider(16.dp)
-                    InputRow("Ends at", endKm, { endKm = it.filter { c -> c.isDigit() }.take(7) }, "100000", unit = "km", number = true)
+                    InputRow(gs(R.string.gar_ends_at), endKm, { endKm = it.filter { c -> c.isDigit() }.take(7) }, "100000", unit = "km", number = true)
                 }
                 PrimaryButton(
-                    "Save",
+                    gs(R.string.gar_save),
                     enabled = name.isNotBlank() && (endDate != null || endKm.isNotBlank()),
                     onClick = { onSave(item.copy(name = name.trim(), endDate = endDate, endKm = endKm.toDoubleOrNull())) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (endDate != null) TintedButton("No end date", onClick = { endDate = null }, modifier = Modifier.weight(1f))
-                    if (onDelete != null) TintedButton("Delete", onClick = onDelete, color = MaterialTheme.apple.red, modifier = Modifier.weight(1f))
+                    if (endDate != null) TintedButton(gs(R.string.gar_no_end_date), onClick = { endDate = null }, modifier = Modifier.weight(1f))
+                    if (onDelete != null) TintedButton(gs(R.string.gar_delete), onClick = onDelete, color = MaterialTheme.apple.red, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -339,9 +340,9 @@ private fun WarrantyDialog(item: WarrantyItem, onSave: (WarrantyItem) -> Unit, o
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { endDate = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
                     picking = false
-                }) { Text("OK") }
+                }) { Text(gs(R.string.gar_ok)) }
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(gs(R.string.gar_cancel)) } },
         ) { DatePicker(state) }
     }
 }
@@ -356,9 +357,9 @@ internal fun LazyListScope.beforeYouBuyItem(g: CarGarage) {
                 IconTile(Icons.Rounded.Calculate, MaterialTheme.apple.indigo)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Before you buy", style = MaterialTheme.typography.titleMedium)
+                    Text(gs(R.string.gar_before_you_buy), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "What another car would really cost a month and per km, next to ${g.car.name}",
+                        gs(R.string.gar_what_another_car_would_really_cost_a, g.car.name),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -411,30 +412,30 @@ private fun BeforeYouBuyDialog(g: CarGarage, onClose: () -> Unit) {
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Before you buy", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Text(gs(R.string.gar_before_you_buy), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Rounded.Close, contentDescription = gs(R.string.gar_close), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 GlassCard {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(formatMoney(result.perMonth), style = MaterialTheme.typography.headlineMedium.tabular())
-                        Text(" a month", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
+                        Text(gs(R.string.gar_a_month), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
                     }
                     Text(
                         listOfNotNull(
-                            result.perKm?.let { "${formatMoney(it)} per km" },
-                            "car ${formatMoney(result.carPerMonth)}",
-                            "fuel ${formatMoney(result.fuelPerMonth)}",
-                            "insurance ${formatMoney(result.insurancePerMonth)}",
-                            "upkeep ${formatMoney(result.upkeepPerMonth + result.registrationPerMonth)}",
+                            result.perKm?.let { gs(R.string.gar_per_km_2, formatMoney(it)) },
+                            gs(R.string.gar_car, formatMoney(result.carPerMonth)),
+                            gs(R.string.gar_fuel_2, formatMoney(result.fuelPerMonth)),
+                            gs(R.string.gar_insurance_2, formatMoney(result.insurancePerMonth)),
+                            gs(R.string.gar_upkeep_2, formatMoney(result.upkeepPerMonth + result.registrationPerMonth)),
                         ).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (paying == 1 && result.payment > 0) {
                         Text(
-                            "Loan payment ${formatMoney(result.payment)} a month, ${formatMoney(result.totalInterest)} of it interest over the term.",
+                            gs(R.string.gar_loan_payment_a_month_of_it_interest, formatMoney(result.payment), formatMoney(result.totalInterest)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -444,62 +445,62 @@ private fun BeforeYouBuyDialog(g: CarGarage, onClose: () -> Unit) {
                     Text(
                         if (current != null) {
                             OwnershipCost.compare(result.perMonth, current.perMonth, ::formatMoney) +
-                                " (${g.car.name}: ${formatMoney(current.perMonth)} a month" + (current.perKm?.let { ", ${formatMoney(it)} per km" } ?: "") +
-                                ", from the last ${current.months} month${if (current.months == 1) "" else "s"} logged)."
+                                gs(R.string.gar_a_month_2, g.car.name, formatMoney(current.perMonth)) + (current.perKm?.let { gs(R.string.gar_per_km_3, formatMoney(it)) } ?: "") +
+                                gq(R.plurals.gar_from_last_months_logged, current.months, current.months)
                         } else {
-                            "Log fill-ups, upkeep and expenses for ${g.car.name} to compare against it."
+                            gs(R.string.gar_log_fill_ups_upkeep_and_expenses_for, g.car.name)
                         },
                         style = MaterialTheme.typography.titleSmall,
                     )
                 }
-                SegmentedControl(options = listOf("Cash", "Loan", "Lease"), selected = paying, onSelect = { paying = it })
-                GroupedSection(header = "The car") {
+                SegmentedControl(options = listOf(gs(R.string.gar_cash), gs(R.string.gar_loan), gs(R.string.gar_lease)), selected = paying, onSelect = { paying = it })
+                GroupedSection(header = gs(R.string.gar_the_car)) {
                     if (paying == 2) {
-                        InputRow("Lease payment", leasePayment, { leasePayment = it }, "520", unit = "/ month", number = true)
+                        InputRow(gs(R.string.gar_lease_payment), leasePayment, { leasePayment = it }, "520", unit = gs(R.string.gar_month), number = true)
                         RowDivider(16.dp)
-                        InputRow("Due at signing", leaseDue, { leaseDue = it }, "0", number = true)
+                        InputRow(gs(R.string.gar_due_at_signing), leaseDue, { leaseDue = it }, "0", number = true)
                         RowDivider(16.dp)
-                        InputRow("Term", months, { months = it.filter(Char::isDigit).take(3) }, "48", unit = "months", number = true)
+                        InputRow(gs(R.string.gar_term), months, { months = it.filter(Char::isDigit).take(3) }, "48", unit = gs(R.string.gar_months), number = true)
                     } else {
-                        InputRow("Price with taxes", price, { price = it }, "35000", number = true)
+                        InputRow(gs(R.string.gar_price_with_taxes), price, { price = it }, "35000", number = true)
                         if (paying == 1) {
                             RowDivider(16.dp)
-                            InputRow("Down payment", down, { down = it }, "0", number = true)
+                            InputRow(gs(R.string.gar_down_payment), down, { down = it }, "0", number = true)
                             RowDivider(16.dp)
-                            InputRow("Interest rate", rate, { rate = it }, "6.5", unit = "% a year", number = true)
+                            InputRow(gs(R.string.gar_interest_rate), rate, { rate = it }, "6.5", unit = gs(R.string.gar_a_year), number = true)
                         }
                         RowDivider(16.dp)
-                        InputRow(if (paying == 1) "Term" else "Keeping it for", months, { months = it.filter(Char::isDigit).take(3) }, "60", unit = "months", number = true)
+                        InputRow(if (paying == 1) gs(R.string.gar_term) else gs(R.string.gar_keeping_it_for), months, { months = it.filter(Char::isDigit).take(3) }, "60", unit = gs(R.string.gar_months), number = true)
                         RowDivider(16.dp)
-                        InputRow("Worth at the end", resale, { resale = it }, "15000", number = true)
+                        InputRow(gs(R.string.gar_worth_at_the_end), resale, { resale = it }, "15000", number = true)
                     }
                 }
-                SegmentedControl(options = listOf("Gasoline", "Diesel", "Electric"), selected = fuelKind, onSelect = { fuelKind = it })
-                GroupedSection(header = "Running it", footer = "Distance, consumption and fuel price start from ${g.car.name}'s own numbers where the app has them. Change them for the car you're looking at.") {
-                    InputRow("Distance", km, { km = it }, "15000", unit = "km a year", number = true)
+                SegmentedControl(options = listOf(gs(R.string.gar_gasoline), gs(R.string.gar_diesel), gs(R.string.gar_electric)), selected = fuelKind, onSelect = { fuelKind = it })
+                GroupedSection(header = gs(R.string.gar_running_it), footer = gs(R.string.gar_distance_consumption_and_fuel_price_start_fr, g.car.name)) {
+                    InputRow(gs(R.string.gar_distance), km, { km = it }, "15000", unit = gs(R.string.gar_km_a_year), number = true)
                     RowDivider(16.dp)
-                    InputRow("Consumption", consumption, { consumption = it }, if (electric) "17" else "8.0", unit = if (electric) "kWh/100km" else "L/100km", number = true)
+                    InputRow(gs(R.string.gar_consumption), consumption, { consumption = it }, if (electric) "17" else "8.0", unit = if (electric) gs(R.string.gar_kwh_100km) else gs(R.string.gar_l_100km), number = true)
                     RowDivider(16.dp)
-                    InputRow(if (electric) "Electricity" else "Fuel price", energyPrice, { energyPrice = it }, if (electric) "0.08" else "1.60", unit = if (electric) "/ kWh" else "/ L", number = true)
+                    InputRow(if (electric) gs(R.string.gar_electricity) else gs(R.string.gar_fuel_price), energyPrice, { energyPrice = it }, if (electric) "0.08" else "1.60", unit = if (electric) "/ kWh" else "/ L", number = true)
                     RowDivider(16.dp)
                     InputRow(
-                        "Insurance",
+                        gs(R.string.gar_insurance),
                         insurance,
                         {
                             insurance = it
                             insuranceTouched = true
                         },
                         "110",
-                        unit = "/ month",
+                        unit = gs(R.string.gar_month),
                         number = true,
                     )
                     RowDivider(16.dp)
-                    InputRow("Upkeep", upkeep, { upkeep = it }, "600", unit = "a year", number = true)
+                    InputRow(gs(R.string.gar_upkeep), upkeep, { upkeep = it }, "600", unit = gs(R.string.gar_a_year_2), number = true)
                     RowDivider(16.dp)
-                    InputRow("Registration", registration, { registration = it }, "240", unit = "a year", number = true)
+                    InputRow(gs(R.string.gar_registration), registration, { registration = it }, "240", unit = gs(R.string.gar_a_year_2), number = true)
                 }
                 Text(
-                    "An estimate from what you typed, not financial advice. For cash and a loan the car's cost is the value it loses (price minus what it's worth at the end) plus any loan interest.",
+                    gs(R.string.gar_an_estimate_from_what_you_typed_not),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.tracking
 
+import com.dannylombardo.gpstracker.R
 import com.dannylombardo.gpstracker.data.Units
 import java.util.Locale
 import kotlin.math.abs
@@ -35,15 +36,15 @@ object LiveNotification {
         val averageKmh: Int?,
         val topKmh: Int?,
     ) {
-        val title: String get() = if (speedKmh != null) "Recording drive · $speedKmh ${Units.speedUnit()}" else "Recording drive · stopped"
+        fun title(words: Words): String =
+            if (speedKmh != null) words.get(R.string.drv_live_title_speed, speedKmh, Units.speedUnit()) else words.get(R.string.drv_live_title_stopped)
 
-        val text: String
-            get() = listOfNotNull(
-                Units.distanceText(distanceTenths * 100.0),
-                formatMinutes(minutes),
-                averageKmh?.let { "avg $it ${Units.speedUnit()}" },
-                topKmh?.let { "top $it ${Units.speedUnit()}" },
-            ).joinToString(" · ")
+        fun text(words: Words): String = listOfNotNull(
+            Units.distanceText(distanceTenths * 100.0, words.locale),
+            formatMinutes(minutes, words),
+            averageKmh?.let { words.get(R.string.drv_live_average, it, Units.speedUnit()) },
+            topKmh?.let { words.get(R.string.drv_live_top, it, Units.speedUnit()) },
+        ).joinToString(" · ")
     }
 
     fun shown(
@@ -76,6 +77,6 @@ object LiveNotification {
         return speedNow != null && speedBefore != null && abs(speedNow - speedBefore) >= SPEED_STEP_KMH
     }
 
-    fun formatMinutes(minutes: Long): String =
-        if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
+    fun formatMinutes(minutes: Long, words: Words): String =
+        if (minutes < 60) words.get(R.string.drv_minutes, minutes) else words.get(R.string.drv_hours_minutes, minutes / 60, minutes % 60)
 }

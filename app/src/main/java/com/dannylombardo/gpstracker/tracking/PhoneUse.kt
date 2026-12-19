@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.tracking
 
+import com.dannylombardo.gpstracker.R
+
 /**
  * Counts how often the phone was picked up while the car was moving during a drive.
  * It only hears the phone's own "screen turned on" and "unlocked" announcements, which need
@@ -48,9 +50,9 @@ object PhoneUseScore {
 
     fun adjusted(score: Int, pickups: Int): Int = (score - penalty(pickups)).coerceAtLeast(0)
 
-    fun describe(pickups: Int): String = when (pickups) {
-        0 -> "Phone not picked up while moving"
-        1 -> "Phone picked up once while moving"
-        else -> "Phone picked up $pickups times while moving"
+    fun describe(pickups: Int, words: Words): String = when (pickups) {
+        0 -> words.get(R.string.drv_phone_none)
+        1 -> words.get(R.string.drv_phone_once)
+        else -> words.get(R.string.drv_phone_times, pickups)
     }
 }

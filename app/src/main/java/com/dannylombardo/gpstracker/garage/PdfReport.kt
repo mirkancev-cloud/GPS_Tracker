@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
@@ -69,7 +70,7 @@ object PdfReport {
             pageNo++
             page = doc.startPage(PdfDocument.PageInfo.Builder(W, H, pageNo).create())
             y = M
-            page!!.canvas.drawText("Driven · ${range.title} · page $pageNo", M, H - 20f, muted)
+            page!!.canvas.drawText(Words.get("lg_pdf_footer", range.title, pageNo), M, H - 20f, muted)
         }
         fun ensure(space: Float) {
             if (page == null || y + space > H - 50f) newPage()
@@ -102,7 +103,7 @@ object PdfReport {
 
         newPage()
         val c = page!!.canvas
-        c.drawText("Driving report", M, y + 18f, title)
+        c.drawText(Words.get("lg_pdf_title"), M, y + 18f, title)
         y += 34f
         c.drawText(range.title, M, y, h2)
         y += 10f
@@ -116,15 +117,15 @@ object PdfReport {
         val litres = fills.sumOf { it.litres }
         val jobCost = jobs.sumOf { it.cost ?: 0.0 }
         val summary = listOf(
-            "Distance driven (you)" to com.dannylombardo.gpstracker.data.Units.distanceText(km * 1000),
-            "Drives (you)" to mine.size.toString(),
-            "Time behind the wheel" to "${f(hours)} h",
-            "Drives by someone else" to (drives.size - mine.size).toString(),
-            "Fuel bought" to "${f(com.dannylombardo.gpstracker.data.Units.volume(litres))} ${com.dannylombardo.gpstracker.data.Units.volumeUnit()}",
-            "Fuel spent" to money.format(fuelCost),
-            "Maintenance spent" to money.format(jobCost),
-            "Total running cost" to money.format(fuelCost + jobCost),
-            "Cost per ${com.dannylombardo.gpstracker.data.Units.distanceUnit()}" to if (km > 0) money.format(com.dannylombardo.gpstracker.data.Units.costPerDistance((fuelCost + jobCost) / km)) else "–",
+            Words.get("lg_pdf_distance") to com.dannylombardo.gpstracker.data.Units.distanceText(km * 1000),
+            Words.get("lg_pdf_drives") to mine.size.toString(),
+            Words.get("lg_ins_time") to "${f(hours)} h",
+            Words.get("lg_pdf_others") to (drives.size - mine.size).toString(),
+            Words.get("lg_pdf_fuel_bought") to "${f(com.dannylombardo.gpstracker.data.Units.volume(litres))} ${com.dannylombardo.gpstracker.data.Units.volumeUnit()}",
+            Words.get("lg_pdf_fuel_spent") to money.format(fuelCost),
+            Words.get("lg_pdf_maintenance_spent") to money.format(jobCost),
+            Words.get("lg_pdf_total_cost") to money.format(fuelCost + jobCost),
+            Words.get("lg_pdf_cost_per", com.dannylombardo.gpstracker.data.Units.distanceUnit()) to if (km > 0) money.format(com.dannylombardo.gpstracker.data.Units.costPerDistance((fuelCost + jobCost) / km)) else "–",
         )
         summary.forEach { (k, v) ->
             ensure(16f)
@@ -137,10 +138,10 @@ object PdfReport {
 
         if (drives.isNotEmpty()) {
             ensure(40f)
-            page!!.canvas.drawText("Drives", M, y, h2)
+            page!!.canvas.drawText(Words.get("lg_ins_drives"), M, y, h2)
             y += 18f
             table(
-                listOf("Date", "Start", "End", "Car", "Driver", com.dannylombardo.gpstracker.data.Units.distanceUnit(), "min"),
+                listOf(Words.get("lg_col_date"), Words.get("lg_col_start"), Words.get("lg_col_end"), Words.get("lg_col_car"), Words.get("lg_col_driver"), com.dannylombardo.gpstracker.data.Units.distanceUnit(), "min"),
                 listOf(130f, 45f, 45f, 120f, 80f, 50f, 45f),
                 drives.map {
                     listOf(
@@ -157,10 +158,10 @@ object PdfReport {
         }
         if (fills.isNotEmpty()) {
             ensure(40f)
-            page!!.canvas.drawText("Fill-ups", M, y, h2)
+            page!!.canvas.drawText(Words.get("lg_privacy_fill_ups"), M, y, h2)
             y += 18f
             table(
-                listOf("Date", "Car", "Station", com.dannylombardo.gpstracker.data.Units.volumeName(), "Per ${com.dannylombardo.gpstracker.data.Units.volumeName().lowercase().removeSuffix("s")}", "Total"),
+                listOf(Words.get("lg_col_date"), Words.get("lg_col_car"), Words.get("lg_import_field_station"), com.dannylombardo.gpstracker.data.Units.volumeName(), if (com.dannylombardo.gpstracker.data.Units.volumeUnit() == "gal") Words.get("lg_pdf_per_gallon") else Words.get("lg_pdf_per_litre"), Words.get("lg_col_total")),
                 listOf(120f, 100f, 125f, 50f, 60f, 60f),
                 fills.map {
                     listOf(
@@ -176,10 +177,10 @@ object PdfReport {
         }
         if (jobs.isNotEmpty()) {
             ensure(40f)
-            page!!.canvas.drawText("Maintenance", M, y, h2)
+            page!!.canvas.drawText(Words.get("lg_privacy_maintenance"), M, y, h2)
             y += 18f
             table(
-                listOf("Date", "Car", "Job", "Odometer", "Cost"),
+                listOf(Words.get("lg_col_date"), Words.get("lg_col_car"), Words.get("lg_col_job"), Words.get("lg_col_odometer"), Words.get("lg_col_cost")),
                 listOf(120f, 110f, 150f, 70f, 65f),
                 jobs.map {
                     listOf(
@@ -194,7 +195,7 @@ object PdfReport {
         }
         page?.let { doc.finishPage(it) }
         try {
-            val out = context.contentResolver.openOutputStream(uri, "wt") ?: error("Couldn't open the file")
+            val out = context.contentResolver.openOutputStream(uri, "wt") ?: error(Words.get("lg_cant_open_file"))
             out.use { doc.writeTo(it) }
         } finally {
             doc.close()

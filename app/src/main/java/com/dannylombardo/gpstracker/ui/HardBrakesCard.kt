@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,7 +49,7 @@ internal fun HardBrakesCard(trip: Trip) {
     var dismissed by remember(trip.id) { mutableStateOf(DismissedBrakes.forTrip(context, trip.id)) }
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Hard braking", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.drv_brakes_title), style = MaterialTheme.typography.titleMedium)
             events.forEach { event ->
                 val off = event.time in dismissed
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -63,11 +65,11 @@ internal fun HardBrakesCard(trip: Trip) {
                         dismissed = DismissedBrakes.forTrip(context, trip.id)
                         // Work the drive's score out again without (or with) it.
                         scope.launch { GarageRepository.get(context).reanalyse(listOf(trip.id)) }
-                    }) { Text(if (off) "Undo" else "Not a hard brake") }
+                    }) { Text(if (off) stringResource(R.string.drv_undo) else stringResource(R.string.drv_brakes_not_one)) }
                 }
             }
             Text(
-                "Counted once per stop, from GPS speed. Wave off any that weren't real and the drive's score is worked out again.",
+                stringResource(R.string.drv_brakes_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

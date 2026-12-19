@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -64,20 +67,20 @@ internal fun SortDrivesSheet(viewModel: MainViewModel) {
     }
     ModalBottomSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Business or personal?", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.drv_sort_title), style = MaterialTheme.typography.titleLarge)
             when {
                 unsorted == null -> Unit
                 unsorted.isEmpty() -> {
                     Text(
-                        "All sorted. Nothing from the last week is waiting.",
+                        stringResource(R.string.drv_sort_all_done),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    PrimaryButton("Done", onClick = close, modifier = Modifier.fillMaxWidth())
+                    PrimaryButton(stringResource(R.string.drv_done), onClick = close, modifier = Modifier.fillMaxWidth())
                 }
                 else -> {
                     Text(
-                        "${unsorted.size} to sort from the last week. Unmarked drives count as personal.",
+                        pluralStringResource(R.plurals.drv_sort_waiting, unsorted.size, unsorted.size),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -135,10 +138,10 @@ internal fun SortReminderSettings() {
         SortReminderAlarm.setEnabled(context, value)
     }
     GroupedSection(
-        footer = "One reminder in the evening when today has drives not marked business or personal. Skipped when they're all sorted.",
+        footer = stringResource(R.string.drv_sort_reminder_footer),
     ) {
         GroupedRow(
-            "Drives to sort",
+            stringResource(R.string.drv_sort_reminder),
             icon = Icons.Rounded.WorkOutline,
             iconColor = MaterialTheme.apple.orange,
             onClick = { toggle(!on) },
@@ -147,7 +150,7 @@ internal fun SortReminderSettings() {
         if (on) {
             RowDivider()
             GroupedRow(
-                "Remind me at",
+                stringResource(R.string.drv_sort_remind_at),
                 icon = Icons.Rounded.Schedule,
                 iconColor = MaterialTheme.apple.blue,
                 onClick = { picking = true },
@@ -170,9 +173,9 @@ internal fun SortReminderSettings() {
                     picking = false
                     minutes = state.hour * 60 + state.minute
                     SortReminderAlarm.setMinutes(context, minutes)
-                }) { Text("Set") }
+                }) { Text(stringResource(R.string.drv_set)) }
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.drv_cancel)) } },
             text = { TimePicker(state) },
         )
     }

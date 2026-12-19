@@ -5,11 +5,15 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /** How distances and fuel economy are shown. Everything is stored in metric whatever is picked. */
-enum class UnitSystem(val label: String, val detail: String) {
-    METRIC("Kilometres", "km, km/h, litres, L/100km"),
-    US("Miles (US)", "mi, mph, US gallons, mpg"),
-    UK("Miles (UK)", "mi, mph, litres, mpg (imperial gallon)"),
+enum class UnitSystem(private val key: String, private val detailKey: String) {
+    METRIC("lg_unit_kilometres", "lg_units_metric_detail"),
+    US("lg_units_us", "lg_units_us_detail"),
+    UK("lg_units_uk", "lg_units_uk_detail"),
     ;
+
+    val label: String get() = Words.get(key)
+
+    val detail: String get() = Words.get(detailKey)
 
     val usesMiles: Boolean get() = this != METRIC
 
@@ -80,10 +84,14 @@ object Units {
         if (system == UnitSystem.US) pricePerVolume / LITRES_PER_US_GALLON else pricePerVolume
 
     /** "Kilometres" or "Miles", for a field's label. */
-    fun distanceName(system: UnitSystem = this.system) = if (system.usesMiles) "Miles" else "Kilometres"
+    fun distanceName(system: UnitSystem = this.system) = if (system.usesMiles) Words.get("lg_unit_miles") else Words.get("lg_unit_kilometres")
 
     /** "Litres" or "Gallons", for a field's label. */
-    fun volumeName(system: UnitSystem = this.system) = if (system == UnitSystem.US) "Gallons" else "Litres"
+    fun volumeName(system: UnitSystem = this.system) = if (system == UnitSystem.US) Words.get("lg_unit_gallons") else Words.get("lg_unit_litres")
+
+    /** "Price per litre" or "Price per gallon", for a field's label. */
+    fun pricePerVolumeName(system: UnitSystem = this.system) =
+        if (system == UnitSystem.US) Words.get("lg_unit_price_per_gallon") else Words.get("lg_unit_price_per_litre")
 
     /** "12.4 km" or "7.7 mi", for notifications and reports written outside the screens. */
     fun distanceText(meters: Double, locale: Locale = Locale.getDefault(), decimals: Int = 1, system: UnitSystem = this.system): String =

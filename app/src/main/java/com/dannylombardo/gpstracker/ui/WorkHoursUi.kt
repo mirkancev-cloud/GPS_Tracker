@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.tracking.ContextWords
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
@@ -48,22 +51,21 @@ internal fun WorkHoursSection() {
     }
 
     GroupedSection(
-        header = "Work hours",
+        header = stringResource(R.string.drv_work_header),
         footer = if (hours.enabled) {
-            "Drives that start in these hours are marked Business for the tax logbook, others Personal. " +
-                "Drives you marked yourself are never changed, and you can change any drive on its page."
+            stringResource(R.string.drv_work_footer_on)
         } else {
-            "Turn on to have drives during your work hours marked Business by themselves."
+            stringResource(R.string.drv_work_footer_off)
         },
     ) {
         GroupedRow(
-            "Mark work drives as Business",
+            stringResource(R.string.drv_work_switch),
             icon = Icons.Rounded.Work,
             iconColor = MaterialTheme.apple.indigo,
             subtitle = if (hours.enabled) {
-                "${WorkHoursRule.describeDays(hours.days)}, ${WorkHoursRule.formatMinute(hours.startMinute)} to ${WorkHoursRule.formatMinute(hours.endMinute)}"
+                    stringResource(R.string.drv_work_summary, WorkHoursRule.describeDays(hours.days, ContextWords(context)), WorkHoursRule.formatMinute(hours.startMinute), WorkHoursRule.formatMinute(hours.endMinute))
             } else {
-                "Off"
+                    stringResource(R.string.drv_off)
             },
             onClick = { change(hours.copy(enabled = !hours.enabled)) },
             trailing = { AppSwitch(checked = hours.enabled, onCheckedChange = { change(hours.copy(enabled = it)) }) },
@@ -85,7 +87,8 @@ internal fun WorkHoursSection() {
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            day.name.take(1) + day.name.substring(1, 2).lowercase(),
+                                // "Mo" in English, "lu" in French.
+                                day.getDisplayName(java.time.format.TextStyle.SHORT, ContextWords(context).locale).take(2),
                             style = MaterialTheme.typography.labelLarge,
                             color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -94,16 +97,16 @@ internal fun WorkHoursSection() {
             }
             RowDivider(16.dp)
             GroupedRow(
-                "Starts",
+                stringResource(R.string.drv_work_starts),
                 value = WorkHoursRule.formatMinute(hours.startMinute),
                 showChevron = true,
                 onClick = { pickTime(hours.startMinute) { change(hours.copy(startMinute = it)) } },
             )
             RowDivider(16.dp)
             GroupedRow(
-                "Ends",
+                stringResource(R.string.drv_work_ends),
                 value = WorkHoursRule.formatMinute(hours.endMinute),
-                subtitle = if (hours.endMinute < hours.startMinute) "The next morning" else null,
+                subtitle = if (hours.endMinute < hours.startMinute) stringResource(R.string.drv_work_next_morning) else null,
                 showChevron = true,
                 onClick = { pickTime(hours.endMinute) { change(hours.copy(endMinute = it)) } },
             )

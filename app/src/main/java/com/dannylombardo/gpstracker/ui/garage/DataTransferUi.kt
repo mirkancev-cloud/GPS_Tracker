@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
@@ -93,7 +94,7 @@ internal fun DataTransferSections() {
             val message = try {
                 withContext(Dispatchers.IO) { work() }
             } catch (e: Exception) {
-                e.message ?: "Something went wrong"
+                e.message ?: gs(R.string.gar_something_went_wrong)
             }
             working = false
             toast(message)
@@ -104,16 +105,16 @@ internal fun DataTransferSections() {
         if (uri != null) {
             scope.launch {
                 val result = runCatching { withContext(Dispatchers.IO) { load(context, uri) } }
-                result.onSuccess { picked = it }.onFailure { toast(it.message ?: "Couldn't read that file") }
+                result.onSuccess { picked = it }.onFailure { toast(it.message ?: gs(R.string.gar_couldnt_read_that_file)) }
             }
         }
     }
     val saveZip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) {
             job {
-                val out = context.contentResolver.openOutputStream(uri, "wt") ?: error("Couldn't open the file")
+                val out = context.contentResolver.openOutputStream(uri, "wt") ?: error(gs(R.string.gar_couldnt_open_the_file))
                 val (tables, routes) = out.use { OpenExport.write(context, it, zone) }
-                "Saved $tables tables and $routes routes"
+                gs(R.string.gar_saved_tables_and_routes, tables, routes)
             }
         }
     }
@@ -138,20 +139,20 @@ internal fun DataTransferSections() {
         } else {
             AccountingExport.wave(year, zone, placeOf)
         }
-        context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("Couldn't open the file")
-        return "Saved ${year.businessTrips.size} business drives"
+        context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error(gs(R.string.gar_couldnt_open_the_file))
+        return gq(R.plurals.gar_saved_business_drives, year.businessTrips.size, year.businessTrips.size)
     }
     val saveQuickBooks = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri -> uri?.let { job { accounting(it, quickBooks = true) } } }
     val saveWave = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri -> uri?.let { job { accounting(it, quickBooks = false) } } }
 
     Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
         GroupedSection(
-            header = "Import from another app",
-            footer = "Reads the CSV export from MileIQ, Driversnote, Fuelly or Drivvo, or any spreadsheet saved as CSV. " +
-                "You see what will be added before anything is saved, and drives or fill-ups already here are skipped.",
+            header = gs(R.string.gar_import_from_another_app),
+            footer = gs(R.string.gar_reads_the_csv_export_from_mileiq_driversnote) +
+                gs(R.string.gar_you_see_what_will_be_added_before),
         ) {
             GroupedRow(
-                "Choose a CSV file",
+                gs(R.string.gar_choose_a_csv_file),
                 icon = Icons.Rounded.UploadFile,
                 iconColor = MaterialTheme.apple.indigo,
                 showChevron = true,
@@ -159,29 +160,29 @@ internal fun DataTransferSections() {
             )
         }
         GroupedSection(
-            header = "Bookkeeping",
-            footer = "The year's business drives. QuickBooks: the trip layout its mileage import reads (the one MileIQ exports). " +
-                "Wave: Date, Description, Amount for its transaction import, each drive valued at the CRA per-km rate. " +
-                "Both are best effort, so check the first import.",
+            header = gs(R.string.gar_bookkeeping),
+            footer = gs(R.string.gar_the_years_business_drives_quickbooks_the_tri) +
+                gs(R.string.gar_wave_date_description_amount_for_its_transac) +
+                gs(R.string.gar_both_are_best_effort_so_check_the),
         ) {
             Row(Modifier.padding(start = 16.dp, top = 10.dp, end = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val thisYear = LocalDate.now().year
                 listOf(thisYear, thisYear - 1).forEach { y -> Capsule(y.toString(), selected = accountingYear == y, onClick = { accountingYear = y }) }
             }
-            GroupedRow("QuickBooks mileage", icon = Icons.Rounded.ReceiptLong, iconColor = MaterialTheme.apple.green, showChevron = true, onClick = { saveQuickBooks.launch("quickbooks-mileage-$accountingYear.csv") })
+            GroupedRow(gs(R.string.gar_quickbooks_mileage), icon = Icons.Rounded.ReceiptLong, iconColor = MaterialTheme.apple.green, showChevron = true, onClick = { saveQuickBooks.launch("quickbooks-mileage-$accountingYear.csv") })
             RowDivider()
-            GroupedRow("Wave expenses", icon = Icons.Rounded.ReceiptLong, iconColor = MaterialTheme.apple.blue, showChevron = true, onClick = { saveWave.launch("wave-mileage-$accountingYear.csv") })
+            GroupedRow(gs(R.string.gar_wave_expenses), icon = Icons.Rounded.ReceiptLong, iconColor = MaterialTheme.apple.blue, showChevron = true, onClick = { saveWave.launch("wave-mileage-$accountingYear.csv") })
         }
         GroupedSection(
-            header = "Everything, in open formats",
-            footer = "One ZIP: every table as a CSV file and each recorded drive's route as GPX, readable without Driven. " +
-                "Receipt photos aren't included; the backup has those.",
+            header = gs(R.string.gar_everything_in_open_formats),
+            footer = gs(R.string.gar_one_zip_every_table_as_a_csv) +
+                gs(R.string.gar_receipt_photos_arent_included_the_backup_has),
         ) {
             GroupedRow(
-                "Export everything",
+                gs(R.string.gar_export_everything),
                 icon = Icons.Rounded.FolderZip,
                 iconColor = MaterialTheme.apple.orange,
-                subtitle = if (working) "Working…" else null,
+                subtitle = if (working) gs(R.string.gar_working) else null,
                 showChevron = true,
                 onClick = { saveZip.launch("driven-export-$stamp.zip") },
             )
@@ -201,8 +202,8 @@ internal fun DataTransferSections() {
                     drives.forEach { trips.saveManualTrip(AppImport.toTrip(it, carId)) }
                     fillUps.forEach { fuel.save(AppImport.toFuelUp(it, carId)) }
                     when {
-                        drives.isNotEmpty() -> "Imported ${drives.size} drives"
-                        else -> "Imported ${fillUps.size} fill-ups"
+                        drives.isNotEmpty() -> gq(R.plurals.gar_imported_drives, drives.size, drives.size)
+                        else -> gq(R.plurals.gar_imported_fill_ups, fillUps.size, fillUps.size)
                     }
                 }
             },
@@ -218,12 +219,12 @@ private suspend fun load(context: Context, uri: Uri): Picked {
             val n = input.read(buffer)
             if (n < 0) break
             out.write(buffer, 0, n)
-            if (out.size() > MAX_IMPORT_BYTES) error("That file is too big to be an app export")
+            if (out.size() > MAX_IMPORT_BYTES) error(gs(R.string.gar_that_file_is_too_big_to_be))
         }
         out.toByteArray()
-    } ?: error("Couldn't open the file")
+    } ?: error(gs(R.string.gar_couldnt_open_the_file))
     val rows = AppImport.parseCsv(bytes.toString(Charsets.UTF_8))
-    val table = AppImport.table(rows)?.takeIf { it.rows.isNotEmpty() } ?: error("No rows found. Is it a CSV file?")
+    val table = AppImport.table(rows)?.takeIf { it.rows.isNotEmpty() } ?: error(gs(R.string.gar_no_rows_found_is_it_a_csv))
     val cars = CarRepository.get(context)
     return Picked(
         table = table,
@@ -256,8 +257,8 @@ private fun ImportSheet(
             Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Import", style = MaterialTheme.typography.titleLarge)
-            Text("This file is from", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(gs(R.string.gar_import), style = MaterialTheme.typography.titleLarge)
+            Text(gs(R.string.gar_this_file_is_from), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppImport.Source.entries.forEach { source ->
                     Capsule(source.label, selected = options.source == source, onClick = { options = AppImport.guess(file.table, source) })
@@ -265,17 +266,17 @@ private fun ImportSheet(
             }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (isDrives) {
-                    Capsule("Kilometres", selected = !options.distanceInMiles, onClick = { options = options.copy(distanceInMiles = false) })
-                    Capsule("Miles", selected = options.distanceInMiles, onClick = { options = options.copy(distanceInMiles = true) })
+                    Capsule(gs(R.string.gar_kilometres), selected = !options.distanceInMiles, onClick = { options = options.copy(distanceInMiles = false) })
+                    Capsule(gs(R.string.gar_miles), selected = options.distanceInMiles, onClick = { options = options.copy(distanceInMiles = true) })
                 } else {
-                    Capsule("Litres", selected = !options.volumeInUsGallons, onClick = { options = options.copy(volumeInUsGallons = false) })
-                    Capsule("US gallons", selected = options.volumeInUsGallons, onClick = { options = options.copy(volumeInUsGallons = true) })
+                    Capsule(gs(R.string.gar_litres), selected = !options.volumeInUsGallons, onClick = { options = options.copy(volumeInUsGallons = false) })
+                    Capsule(gs(R.string.gar_us_gallons), selected = options.volumeInUsGallons, onClick = { options = options.copy(volumeInUsGallons = true) })
                 }
-                Capsule("Day first (31/12)", selected = options.dayFirst, onClick = { options = options.copy(dayFirst = true) })
-                Capsule("Month first (12/31)", selected = !options.dayFirst, onClick = { options = options.copy(dayFirst = false) })
+                Capsule(gs(R.string.gar_day_first_31_12), selected = options.dayFirst, onClick = { options = options.copy(dayFirst = true) })
+                Capsule(gs(R.string.gar_month_first_12_31), selected = !options.dayFirst, onClick = { options = options.copy(dayFirst = false) })
             }
 
-            GroupedSection(header = "Columns", footer = "Matched by their titles. Change any that are wrong; the ones marked needed must be set.") {
+            GroupedSection(header = gs(R.string.gar_columns), footer = gs(R.string.gar_matched_by_their_titles_change_any_that)) {
                 AppImport.Field.entries.filter { it.kind == options.source.kind }.forEachIndexed { index, field ->
                     if (index > 0) RowDivider(inset = 16.dp)
                     ColumnPicker(
@@ -288,31 +289,31 @@ private fun ImportSheet(
             }
 
             val found = if (isDrives) drives else fillUps
-            val noun = if (isDrives) "drives" else "fill-ups"
+            val noun = if (isDrives) gs(R.string.gar_drives) else gs(R.string.gar_fill_ups)
             Text(
                 when {
-                    missing.isNotEmpty() -> "Pick the column for: ${missing.joinToString(", ") { it.label.lowercase() }}."
+                    missing.isNotEmpty() -> gs(R.string.gar_pick_the_column_for, missing.joinToString(", ") { it.label.lowercase() })
                     else -> buildString {
-                        append("${found.first.size} $noun to import")
-                        if (found.second > 0) append(" · ${found.second} already here, skipped")
-                        if (read.unreadable > 0) append(" · ${read.unreadable} rows couldn't be read")
+                        append(gs(R.string.gar_to_import, found.first.size, noun))
+                        if (found.second > 0) append(gs(R.string.gar_already_here_skipped, found.second))
+                        if (read.unreadable > 0) append(gs(R.string.gar_rows_couldnt_be_read, read.unreadable))
                         append(".")
-                        if (isDrives) append(" They come in as trips added by hand (no route), marked as driven by you.")
+                        if (isDrives) append(gs(R.string.gar_they_come_in_as_trips_added_by))
                     }
                 },
                 style = MaterialTheme.typography.bodyLarge,
             )
             if (file.cars.size > 1) {
-                Text("Add them to", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(gs(R.string.gar_add_them_to), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 CarChoiceChips(file.cars, carId, onSelect = { carId = it })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryButton(
-                    if (found.first.isEmpty()) "Nothing to import" else "Import ${found.first.size} $noun",
+                    if (found.first.isEmpty()) gs(R.string.gar_nothing_to_import) else gs(R.string.gar_import_2, found.first.size, noun),
                     enabled = missing.isEmpty() && found.first.isNotEmpty(),
                     onClick = { onImport(if (isDrives) drives.first else emptyList(), if (isDrives) emptyList() else fillUps.first, carId) },
                 )
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(gs(R.string.gar_cancel)) }
             }
         }
     }
@@ -324,14 +325,14 @@ private fun ColumnPicker(field: AppImport.Field, header: List<String>, selected:
     var open by remember { mutableStateOf(false) }
     Box {
         GroupedRow(
-            field.label + if (field.required) " (needed)" else "",
-            value = selected?.let { header.getOrNull(it) } ?: "Not in this file",
+            field.label + if (field.required) gs(R.string.gar_needed) else "",
+            value = selected?.let { header.getOrNull(it) } ?: gs(R.string.gar_not_in_this_file),
             onClick = { open = true },
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (!field.required) {
                 DropdownMenuItem(
-                    text = { Text("Not in this file") },
+                    text = { Text(gs(R.string.gar_not_in_this_file)) },
                     onClick = {
                         open = false
                         onSelect(null)
@@ -340,7 +341,7 @@ private fun ColumnPicker(field: AppImport.Field, header: List<String>, selected:
             }
             header.forEachIndexed { index, title ->
                 DropdownMenuItem(
-                    text = { Text(title.ifBlank { "Column ${index + 1}" }) },
+                    text = { Text(title.ifBlank { gs(R.string.gar_column, index + 1) }) },
                     onClick = {
                         open = false
                         onSelect(index)

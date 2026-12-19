@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -82,7 +83,7 @@ object LeaveReminderAlarm {
         val destination = places
             .minByOrNull { DriveAnalysis.metersBetween(it.latitude, it.longitude, habit.route.endLat, habit.route.endLon) }
             ?.takeIf { DriveAnalysis.metersBetween(it.latitude, it.longitude, habit.route.endLat, habit.route.endLon) <= Places.RADIUS_M }
-            ?.name ?: "your regular drive"
+            ?.name ?: Words.get("lg_leave_regular")
         if (notify(context, LeaveReminder.text(destination, habit))) prefs(context).edit { putLong(KEY_SENT_DAY, today.toEpochDay()) }
     }
 
@@ -92,8 +93,8 @@ object LeaveReminderAlarm {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Time to leave", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "A reminder at your usual leaving time for a regular route"
+                NotificationChannel(CHANNEL, Words.get("lg_leave_channel"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = Words.get("lg_leave_channel_detail")
                 },
             )
         }
@@ -105,7 +106,7 @@ object LeaveReminderAlarm {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("About time to leave")
+            .setContentTitle(Words.get("lg_leave_title"))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)

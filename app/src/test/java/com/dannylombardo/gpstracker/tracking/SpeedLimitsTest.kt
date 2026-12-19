@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpeedLimitsTest {
+    private val en = TestWords.english
     private val metersPerDegreeLat = 111_195.0
 
     private fun lat(northMeters: Double) = 45.0 + northMeters / metersPerDegreeLat
@@ -43,7 +44,7 @@ class SpeedLimitsTest {
         assertEquals(60_000L, result.overMillis)
         assertEquals(125_000L, result.totalMillis)
         assertEquals(100, result.knownPercent)
-        assertEquals("About 1 min over the mapped limits", SpeedLimits.describe(result))
+        assertEquals("About 1 min over the mapped limits", SpeedLimits.describe(result, en))
     }
 
     @Test
@@ -52,11 +53,11 @@ class SpeedLimitsTest {
         // A 30 km/h street 60 m to the side must not be picked.
         val result = SpeedLimits.measure(route, listOf(road(30.0, -100.0, 5_000.0, eastMeters = 60.0)))
         assertEquals(0L, result.knownMillis)
-        assertEquals("No posted limits are mapped along this drive", SpeedLimits.describe(result))
+        assertEquals("No posted limits are mapped along this drive", SpeedLimits.describe(result, en))
         // With a mapped 90 road underneath, the nearer road wins.
         val both = SpeedLimits.measure(route, listOf(road(30.0, -100.0, 5_000.0, eastMeters = 18.0), road(90.0, -100.0, 5_000.0)))
         assertEquals(0L, both.overMillis)
-        assertEquals("Within the mapped limits", SpeedLimits.describe(both))
+        assertEquals("Within the mapped limits", SpeedLimits.describe(both, en))
     }
 
     @Test

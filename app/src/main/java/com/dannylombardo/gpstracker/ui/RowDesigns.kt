@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,10 +59,11 @@ import com.dannylombardo.gpstracker.ui.theme.tabular
  */
 
 /** The time range, and how long and how fast (or the places, for a trip added by hand). */
+@Composable
 private fun driveSubtitle(trip: Trip, carName: String?): String {
     val end = trip.endTime ?: trip.startTime
-    return (if (trip.isManual) manualRouteLabel(trip) ?: "Added by hand" else
-        "${formatDuration(end - trip.startTime)} · avg ${formatSpeed(trip.averageSpeedMetersPerSecond)}") +
+    return (if (trip.isManual) manualRouteLabel(trip) ?: stringResource(R.string.drv_added_by_hand) else
+            stringResource(R.string.drv_row_duration_avg, formatDuration(end - trip.startTime), formatSpeed(trip.averageSpeedMetersPerSecond))) +
         (carName?.let { " · $it" } ?: "")
 }
 
@@ -69,12 +72,12 @@ private fun driveSubtitle(trip: Trip, carName: String?): String {
 private fun DrivePills(trip: Trip) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         when (val driver = trip.driver) {
-            null -> Pill("Who drove?", MaterialTheme.apple.orange.copy(alpha = 0.16f), MaterialTheme.apple.orange)
+            null -> Pill(stringResource(R.string.drv_who_drove), MaterialTheme.apple.orange.copy(alpha = 0.16f), MaterialTheme.apple.orange)
             Driver.SOMEONE_ELSE, Driver.NOT_MY_CAR ->
                 Pill(driver.label, MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
             Driver.ME -> Unit
         }
-        if (trip.isManual) Pill("Added by hand", MaterialTheme.apple.blue.copy(alpha = 0.14f), MaterialTheme.apple.blue)
+        if (trip.isManual) Pill(stringResource(R.string.drv_added_by_hand), MaterialTheme.apple.blue.copy(alpha = 0.14f), MaterialTheme.apple.blue)
     }
 }
 
@@ -156,7 +159,7 @@ private fun CompactDriveRow(trip: Trip, carName: String?, onClick: () -> Unit, m
                 )
                 Text(
                     driveSubtitle(trip, carName) + when (trip.driver) {
-                        null -> " · who drove?"
+                        null -> " · " + stringResource(R.string.drv_who_drove_lower)
                         Driver.SOMEONE_ELSE, Driver.NOT_MY_CAR -> " · ${trip.driver?.label?.lowercase()}"
                         else -> ""
                     },
@@ -257,7 +260,7 @@ private fun CompactFuelUpRow(fuelUp: FuelUp, stats: FuelEconomy.FuelUpStats?, ca
                 Text(
                     listOfNotNull(
                         if (fuelUp.stationName != null) formatDayAndDate(fuelUp.time) else null,
-                        formatLitres(fuelUp.litres) + if (fuelUp.isFullTank) "" else " part",
+                        formatLitres(fuelUp.litres) + if (fuelUp.isFullTank) "" else " " + stringResource(R.string.drv_fuel_part),
                         stats?.litresPer100Km?.let(::formatConsumption),
                         carName,
                     ).joinToString(" · "),
@@ -280,7 +283,7 @@ private fun ReceiptFuelUpRow(fuelUp: FuelUp, stats: FuelEconomy.FuelUpStats?, ca
     val faint = MaterialTheme.colorScheme.onSurfaceVariant
     GlassCard(onClick = onClick, contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)) {
         Text(
-            (fuelUp.stationName ?: "Fill-up").uppercase(),
+            (fuelUp.stationName ?: stringResource(R.string.drv_fillup)).uppercase(),
             style = mono.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 1.sp),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
@@ -294,13 +297,13 @@ private fun ReceiptFuelUpRow(fuelUp: FuelUp, stats: FuelEconomy.FuelUpStats?, ca
             modifier = Modifier.fillMaxWidth(),
         )
         DottedRule()
-        ReceiptLine(if (fuelUp.isFullTank) "LITRES (FULL)" else "LITRES (PART)", formatLitres(fuelUp.litres), mono)
-        ReceiptLine("PRICE / L", formatPricePerLitre(fuelUp.pricePerLitre), mono)
-        stats?.distanceSincePreviousMeters?.let { ReceiptLine("KM SINCE LAST", formatKm(it), mono) }
+        ReceiptLine(if (fuelUp.isFullTank) stringResource(R.string.drv_receipt_litres_full) else stringResource(R.string.drv_receipt_litres_part), formatLitres(fuelUp.litres), mono)
+        ReceiptLine(stringResource(R.string.drv_receipt_price), formatPricePerLitre(fuelUp.pricePerLitre), mono)
+        stats?.distanceSincePreviousMeters?.let { ReceiptLine(stringResource(R.string.drv_receipt_km_since), formatKm(it), mono) }
         stats?.litresPer100Km?.let { ReceiptLine("L/100KM", consumptionNumber(it), mono) }
-        stats?.costPerKm?.let { ReceiptLine("COST / KM", formatCostPerKm(it), mono) }
+        stats?.costPerKm?.let { ReceiptLine(stringResource(R.string.drv_receipt_cost_km), formatCostPerKm(it), mono) }
         DottedRule()
-        ReceiptLine("TOTAL", formatMoney(fuelUp.totalCost), mono.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp))
+        ReceiptLine(stringResource(R.string.drv_receipt_total), formatMoney(fuelUp.totalCost), mono.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp))
     }
 }
 

@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
@@ -45,24 +47,24 @@ internal fun DriveEditCard(trip: Trip, viewModel: MainViewModel) {
 
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Fix this drive", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.drv_edit_title), style = MaterialTheme.typography.titleMedium)
             before?.let { other ->
-                TintedButton("Join with the drive before (${formatTime(other.startTime)})", onClick = {
-                    confirm = "Join these two drives into one?" to { editor.merge(other.id, trip.id, System.currentTimeMillis()) }
+                TintedButton(stringResource(R.string.drv_edit_join_before, formatTime(other.startTime)), onClick = {
+                    confirm = context.getString(R.string.drv_edit_join_question) to { editor.merge(other.id, trip.id, System.currentTimeMillis()) }
                 })
             }
             after?.let { other ->
-                TintedButton("Join with the drive after (${formatTime(other.startTime)})", onClick = {
-                    confirm = "Join these two drives into one?" to { editor.merge(trip.id, other.id, System.currentTimeMillis()) }
+                TintedButton(stringResource(R.string.drv_edit_join_after, formatTime(other.startTime)), onClick = {
+                    confirm = context.getString(R.string.drv_edit_join_question) to { editor.merge(trip.id, other.id, System.currentTimeMillis()) }
                 })
             }
             stops.forEach { stop ->
-                TintedButton("Split at the ${formatTime(stop)} stop", onClick = {
-                    confirm = "Split this drive in two at the ${formatTime(stop)} stop?" to { editor.split(trip.id, stop, System.currentTimeMillis()) }
+                TintedButton(stringResource(R.string.drv_edit_split, formatTime(stop)), onClick = {
+                    confirm = context.getString(R.string.drv_edit_split_question, formatTime(stop)) to { editor.split(trip.id, stop, System.currentTimeMillis()) }
                 })
             }
             Text(
-                "The drives as they are now go to Recently deleted for 30 days. To undo, delete the new drive and restore them.",
+                stringResource(R.string.drv_edit_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -73,14 +75,14 @@ internal fun DriveEditCard(trip: Trip, viewModel: MainViewModel) {
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(question) },
-            text = { Text("Distance, route, purpose and fill-ups carry over.") },
+            text = { Text(stringResource(R.string.drv_edit_carry_over)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirm = null
                     scope.launch { action()?.let(viewModel::openTrip) }
-                }) { Text("Do it") }
+                }) { Text(stringResource(R.string.drv_edit_do_it)) }
             },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.drv_cancel)) } },
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.content.Intent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -119,17 +120,17 @@ internal fun WrappedScreen(vm: GarageViewModel, period: Recap.Period, onBack: ()
             }
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "${period.title} · Wrapped",
+                    gs(R.string.gar_wrapped, period.title),
                     style = MaterialTheme.typography.titleSmall,
                     color = Color.White,
                     modifier = Modifier.weight(1f),
                 )
-                RoundButton(Icons.Rounded.IosShare, "Share") {
+                RoundButton(Icons.Rounded.IosShare, gs(R.string.gar_share)) {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText(r))
-                    context.startActivity(Intent.createChooser(send, "Share your recap"))
+                    context.startActivity(Intent.createChooser(send, gs(R.string.gar_share_your_recap)))
                 }
                 Spacer(Modifier.width(8.dp))
-                RoundButton(Icons.Rounded.Close, "Close") {
+                RoundButton(Icons.Rounded.Close, gs(R.string.gar_close)) {
                     // Finishing a recap is a good moment to ask for a rating.
                     if (pager.currentPage == stories.lastIndex) ReviewPrompt.ask(context)
                     onBack()
@@ -157,10 +158,10 @@ private fun hours(millis: Long): String {
 }
 
 private fun shareText(r: Recap): String = buildString {
-    append("My ${r.period.title} behind the wheel: ${km(r.distanceMeters)} ${com.dannylombardo.gpstracker.data.Units.distanceUnit()} over ${r.driveCount} drives")
-    append(", ${hours(r.drivingMillis)} hours of seat time")
-    r.topSpeed?.let { append(", top speed ${formatSpeed(it)}") }
-    r.averageScore?.let { append(", driving score $it/100") }
+    append(gs(R.string.gar_my_behind_the_wheel_over_drives, r.period.title, km(r.distanceMeters), com.dannylombardo.gpstracker.data.Units.distanceUnit(), r.driveCount))
+    append(gs(R.string.gar_hours_of_seat_time, hours(r.drivingMillis)))
+    r.topSpeed?.let { append(gs(R.string.gar_top_speed_2, formatSpeed(it))) }
+    r.averageScore?.let { append(gs(R.string.gar_driving_score_100, it)) }
     append(".")
 }
 
@@ -169,28 +170,28 @@ private fun stories(r: Recap): List<Story> {
     val list = mutableListOf<Story>()
     list += Story(GarageColors.racing) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Kicker("Your ${r.period.title}")
-            Huge("Wrapped.")
-            Body(if (r.driveCount == 0) "No drives this time. Next one's yours." else "Buckle up. Here's how your ${if (isYear) "year" else "month"} on the road went.")
+            Kicker(gs(R.string.gar_your, r.period.title))
+            Huge(gs(R.string.gar_wrapped_2))
+            Body(if (r.driveCount == 0) gs(R.string.gar_no_drives_this_time_next_ones_yours) else gs(R.string.gar_buckle_up_heres_how_your_on_the, if (isYear) gs(R.string.gar_period_year) else gs(R.string.gar_period_month)))
         }
     }
     if (r.driveCount == 0) return list
     list += Story(GarageColors.night) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Kicker("You drove")
+            Kicker(gs(R.string.gar_you_drove))
             CountUp(com.dannylombardo.gpstracker.data.Units.distance(r.distanceMeters), suffix = " " + com.dannylombardo.gpstracker.data.Units.distanceUnit())
             val laps = r.earthLaps
             Body(
-                if (laps >= 1) String.format(Locale.getDefault(), "That's %.1f times around the Earth.", laps)
-                else "That's ${(laps * 100).roundToInt().coerceAtLeast(1)}% of the way around the Earth.",
+                if (laps >= 1) String.format(Locale.getDefault(), gs(R.string.gar_thats_times_around_the_earth), laps)
+                else gs(R.string.gar_thats_of_the_way_around_the_earth, (laps * 100).roundToInt().coerceAtLeast(1)),
             )
             r.changeVsPrevious?.let {
                 val pct = (it * 100).roundToInt()
                 Body(
                     when {
-                        pct > 0 -> "$pct% more than the ${if (isYear) "year" else "month"} before."
-                        pct < 0 -> "${-pct}% less than the ${if (isYear) "year" else "month"} before."
-                        else -> "Exactly the same as before. Consistent."
+                        pct > 0 -> gs(R.string.gar_more_than_the_before, pct, if (isYear) gs(R.string.gar_period_year_before) else gs(R.string.gar_period_month_before))
+                        pct < 0 -> gs(R.string.gar_less_than_the_before, -pct, if (isYear) gs(R.string.gar_period_year_before) else gs(R.string.gar_period_month_before))
+                        else -> gs(R.string.gar_exactly_the_same_as_before_consistent)
                     },
                 )
             }
@@ -198,80 +199,80 @@ private fun stories(r: Recap): List<Story> {
     }
     list += Story(GarageColors.ocean) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Kicker("Seat time")
+            Kicker(gs(R.string.gar_seat_time))
             Huge("${hours(r.drivingMillis)} h")
-            Body("Across ${r.driveCount} drives on ${r.activeDays} different days.")
-            r.averageSpeed?.let { Body("Averaging ${formatSpeed(it)}, stops and all.") }
-            Buckets(r.buckets, if (isYear) "Jan" to "Dec" else "1st" to "${r.buckets.size}th")
+            Body(gs(R.string.gar_across_drives_on_different_days, r.driveCount, r.activeDays))
+            r.averageSpeed?.let { Body(gs(R.string.gar_averaging_stops_and_all, formatSpeed(it))) }
+            Buckets(r.buckets, if (isYear) gs(R.string.gar_jan) to gs(R.string.gar_dec) else gs(R.string.gar_1st) to gs(R.string.gar_th, r.buckets.size))
         }
     }
     if (r.topSpeed != null || r.longestDriveMeters != null) {
         list += Story(GarageColors.sunset) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 r.topSpeed?.let {
-                    Kicker("Top speed")
+                    Kicker(gs(R.string.gar_top_speed))
                     Huge(formatSpeed(it))
-                    r.topSpeedTime?.let { t -> Body("Set on ${shortDate(t)}.") }
+                    r.topSpeedTime?.let { t -> Body(gs(R.string.gar_set_on, shortDate(t))) }
                     Spacer(Modifier.height(18.dp))
                 }
                 r.longestDriveMeters?.let {
-                    Kicker("Longest drive")
+                    Kicker(gs(R.string.gar_longest_drive))
                     Big("${km(it)} ${com.dannylombardo.gpstracker.data.Units.distanceUnit()}")
-                    r.longestDriveTime?.let { t -> Body("On ${shortDate(t)}. Road trip energy.") }
+                    r.longestDriveTime?.let { t -> Body(gs(R.string.gar_on_road_trip_energy, shortDate(t))) }
                 }
             }
         }
     }
     list += Story(GarageColors.night) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Kicker("Your habits")
+            Kicker(gs(R.string.gar_your_habits))
             r.busiestDay?.let { Big("${it.getDisplayName(TextStyle.FULL, Locale.getDefault())}s") }
-            Body("were your biggest driving day.")
-            r.favouriteHour?.let { Body("You hit the road most around ${it}:00.") }
-            if (r.nightDrives > 0) Body("${r.nightDrives} drives after dark. Night rider.")
-            r.topPlace?.let { Body("Favourite spot that isn't home or work: $it.") }
+            Body(gs(R.string.gar_were_your_biggest_driving_day))
+            r.favouriteHour?.let { Body(gs(R.string.gar_you_hit_the_road_most_around_00, it)) }
+            if (r.nightDrives > 0) Body(gq(R.plurals.gar_drives_after_dark_night_rider, r.nightDrives, r.nightDrives))
+            r.topPlace?.let { Body(gs(R.string.gar_favourite_spot_that_isnt_home_or_work, it)) }
         }
     }
     if (r.fillUps > 0) {
         list += Story(GarageColors.gold) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Kicker("At the pump")
+                Kicker(gs(R.string.gar_at_the_pump))
                 Huge(formatMoney(r.moneySpent))
-                Body(String.format(Locale.getDefault(), "%.0f %s over %d fill-ups.", com.dannylombardo.gpstracker.data.Units.volume(r.litres), com.dannylombardo.gpstracker.data.Units.volumeName().lowercase(), r.fillUps))
-                r.litresPer100Km?.let { Body("Averaging ${formatConsumption(it)}.") }
+                Body(String.format(Locale.getDefault(), gs(R.string.gar_over_fill_ups), com.dannylombardo.gpstracker.data.Units.volume(r.litres), com.dannylombardo.gpstracker.data.Units.volumeName().lowercase(), r.fillUps))
+                r.litresPer100Km?.let { Body(gs(R.string.gar_averaging, formatConsumption(it))) }
             }
         }
     }
     r.averageScore?.let { score ->
         list += Story(GarageColors.live) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Kicker("Driving score")
+                Kicker(gs(R.string.gar_driving_score))
                 CountUp(score.toDouble(), suffix = "/100", decimals = 0)
                 Body(
                     when {
-                        score >= 90 -> "Silky smooth. Your passengers thank you."
-                        score >= 75 -> "Solid and smooth, with the odd spirited moment."
-                        else -> "Plenty of spirit. Easing off earlier would lift this."
+                        score >= 90 -> gs(R.string.gar_silky_smooth_your_passengers_thank_you)
+                        score >= 75 -> gs(R.string.gar_solid_and_smooth_with_the_odd_spirited)
+                        else -> gs(R.string.gar_plenty_of_spirit_easing_off_earlier_would)
                     },
                 )
-                Body("${r.hardBrakes} hard brakes in total.")
+                Body(gq(R.plurals.gar_hard_brakes_in_total, r.hardBrakes, r.hardBrakes))
             }
         }
     }
     list += Story(GarageColors.carbon) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Kicker("${r.period.title} in one look")
+            Kicker(gs(R.string.gar_in_one_look, r.period.title))
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Stat(com.dannylombardo.gpstracker.data.Units.distanceUnit(), km(r.distanceMeters))
-                Stat("drives", r.driveCount.toString())
-                Stat("hours", hours(r.drivingMillis))
+                Stat(gs(R.string.gar_drives), r.driveCount.toString())
+                Stat(gs(R.string.gar_hours), hours(r.drivingMillis))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                r.topSpeed?.let { Stat("top", formatSpeed(it)) }
-                if (r.fillUps > 0) Stat("on fuel", formatMoney(r.moneySpent))
-                r.averageScore?.let { Stat("score", it.toString()) }
+                r.topSpeed?.let { Stat(gs(R.string.gar_top_2), formatSpeed(it)) }
+                if (r.fillUps > 0) Stat(gs(R.string.gar_on_fuel), formatMoney(r.moneySpent))
+                r.averageScore?.let { Stat(gs(R.string.gar_score), it.toString()) }
             }
-            Body("Tap share to show it off.")
+            Body(gs(R.string.gar_tap_share_to_show_it_off))
         }
     }
     return list

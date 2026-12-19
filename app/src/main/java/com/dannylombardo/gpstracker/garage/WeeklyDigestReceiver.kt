@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -93,8 +94,8 @@ object WeeklyDigestAlarm {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Weekly summary", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "Monday morning: last week's kilometres, drives and fuel spend"
+                NotificationChannel(CHANNEL, Words.get("lg_weekly_channel"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = Words.get("lg_weekly_channel_detail")
                 },
             )
         }
@@ -106,7 +107,7 @@ object WeeklyDigestAlarm {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("Your week on the road")
+            .setContentTitle(Words.get("lg_weekly_title"))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)

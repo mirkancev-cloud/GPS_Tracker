@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.Glovebox
 import java.time.Instant
 import java.time.ZoneId
@@ -10,10 +11,13 @@ import java.time.temporal.ChronoUnit
  * licence. Each gets a reminder 30 days ahead and again 7 days ahead, once each.
  */
 object GloveboxDates {
-    enum class Paper(val label: String) {
-        INSURANCE("Insurance renewal"),
-        REGISTRATION("Registration"),
-        LICENCE("Driver's licence"),
+    enum class Paper(private val key: String) {
+        INSURANCE("lg_paper_insurance"),
+        REGISTRATION("lg_paper_registration"),
+        LICENCE("lg_paper_licence"),
+        ;
+
+        val label: String get() = Words.get(key)
     }
 
     data class Due(val paper: Paper, val date: Long, val daysLeft: Long)
@@ -50,9 +54,9 @@ object GloveboxDates {
     }
 
     fun text(due: Due): String = when {
-        due.daysLeft < 0 -> "${due.paper.label} was due ${-due.daysLeft} days ago"
-        due.daysLeft == 0L -> "${due.paper.label} is due today"
-        due.daysLeft == 1L -> "${due.paper.label} is due tomorrow"
-        else -> "${due.paper.label} is due in ${due.daysLeft} days"
+        due.daysLeft < 0 -> Words.get("lg_paper_overdue", due.paper.label, -due.daysLeft)
+        due.daysLeft == 0L -> Words.get("lg_paper_today", due.paper.label)
+        due.daysLeft == 1L -> Words.get("lg_paper_tomorrow", due.paper.label)
+        else -> Words.get("lg_paper_in_days", due.paper.label, due.daysLeft)
     }
 }

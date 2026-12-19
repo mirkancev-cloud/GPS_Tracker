@@ -9,6 +9,7 @@ import kotlin.math.sin
 
 /** Made-up accelerometer and GPS traces: 50 readings a second, a fix every 2 s while moving. */
 class CrashDetectorTest {
+    private val en = TestWords.english
     private val g = CrashDetector.G
 
     private class Trace(val detector: CrashDetector = CrashDetector()) {
@@ -150,10 +151,10 @@ class CrashDetectorTest {
 
     @Test
     fun theMessageSaysMayAndCarriesTheLocation() {
-        val text = CrashMessage.text(45.50170, -73.56731)
+        val text = CrashMessage.text(45.50170, -73.56731, en)
         assertTrue(text.startsWith("I may have been in a car crash"))
         assertTrue(text.contains("https://maps.google.com/?q=45.50170,-73.56731"))
-        assertTrue(CrashMessage.text(null, null).contains("might need help. (Sent"))
+        assertTrue(CrashMessage.text(null, null, en).contains("might need help. (Sent"))
         assertEquals("45.50170, -73.56731", CrashMessage.coordinates(45.5017, -73.56731))
     }
 

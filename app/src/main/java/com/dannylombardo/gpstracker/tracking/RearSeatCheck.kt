@@ -42,15 +42,15 @@ object RearSeatCheck {
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
                 // High importance: it has to be noticed as you get out, not found later.
-                NotificationChannel(CHANNEL, "Rear-seat check", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "A reminder to check the back seat when a drive ends"
+                NotificationChannel(CHANNEL, context.getString(R.string.drv_rear_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = context.getString(R.string.drv_rear_channel_description)
                 },
             )
         }
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("Check the back seat")
-            .setContentText("Drive ended. Take a look before you lock up.")
+            .setContentTitle(context.getString(R.string.drv_rear_title))
+            .setContentText(context.getString(R.string.drv_rear_text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)

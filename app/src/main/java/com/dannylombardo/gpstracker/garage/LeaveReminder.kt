@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
@@ -71,7 +72,7 @@ object LeaveReminder {
 
     fun text(destination: String, habit: Habit): String {
         val minutes = (habit.usualMillis / 60_000.0).let { Math.round(it) }
-        return "You usually leave for $destination around ${formatMinute(habit.minuteOfDay)}. The drive usually takes about $minutes min."
+        return Words.get("lg_leave_text", destination, formatMinute(habit.minuteOfDay), minutes)
     }
 
     fun formatMinute(minute: Int): String = "%d:%02d".format(minute / 60, minute % 60)

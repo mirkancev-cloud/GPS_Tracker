@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.FuelEconomy
 import java.time.Instant
 import java.time.ZoneId
@@ -36,11 +37,11 @@ object EconomyDrop {
     )
 
     /** Cheap things to check first, in rough order of cost. */
-    val likelyCauses: List<String> = listOf(
-        "Tire pressure: a few PSI low adds drag. Free to check at any gas station.",
-        "Engine air filter: a clogged one makes the engine work harder. A few minutes to swap.",
-        "Spark plugs: worn plugs waste fuel, mostly on older or high-mileage engines.",
-        "Oxygen sensor: a tired one makes the engine run rich, often with a check-engine light.",
+    val likelyCauses: List<String> get() = listOf(
+        Words.get("lg_economy_drop_1"),
+        Words.get("lg_economy_drop_2"),
+        Words.get("lg_economy_drop_3"),
+        Words.get("lg_economy_drop_4"),
     )
 
     fun check(intervals: List<FuelEconomy.Interval>, zone: ZoneId): Alert? {

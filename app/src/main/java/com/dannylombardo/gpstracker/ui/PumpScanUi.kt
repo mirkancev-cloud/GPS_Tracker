@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,7 +36,7 @@ internal class PumpScan(val photo: String, val result: PumpPhoto.Result) {
 }
 
 /**
- * "Scan pump display" at the top of a new fill-up: a photo of the pump's screen (camera or
+ * stringResource(R.string.fuel_scan_title) at the top of a new fill-up: a photo of the pump's screen (camera or
  * gallery) is read on the phone and the litres and price fill themselves in. Nothing is ever
  * saved from it directly: the fields are marked for checking, and the panel says what was
  * read, what was worked out and when nothing could be. [keepPhoto] keeps the photo as the
@@ -55,10 +57,9 @@ internal fun PumpScanSection(
     }
 
     GroupedSection(
-        header = "Scan pump display",
+        header = stringResource(R.string.fuel_scan_title),
         footer = if (scan == null) {
-            "Take a photo of the pump's screen and the litres and price fill themselves in. It's read on this phone and " +
-                "the photo is never uploaded. Google's text reader (ML Kit) sends Google anonymous usage statistics, not the photo or its text."
+            stringResource(R.string.fuel_scan_footer)
         } else {
             null
         },
@@ -67,28 +68,28 @@ internal fun PumpScanSection(
             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(16.dp))
-                Text("Reading the pump…", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.fuel_scan_reading), style = MaterialTheme.typography.bodyLarge)
             }
             return@GroupedSection
         }
         if (scan != null) {
             ScanResult(scan)
             GroupedRow(
-                "Keep photo as receipt",
+                stringResource(R.string.fuel_scan_keep),
                 onClick = { onKeepPhotoChange(!keepPhoto) },
                 trailing = { Checkbox(checked = keepPhoto, onCheckedChange = onKeepPhotoChange) },
             )
             RowDivider(inset = 16.dp)
         }
         GroupedRow(
-            if (scan == null) "Photo of the pump" else "Scan again",
+            if (scan == null) stringResource(R.string.fuel_scan_photo) else stringResource(R.string.fuel_scan_again),
             icon = Icons.Rounded.DocumentScanner,
             iconColor = MaterialTheme.apple.teal,
             onClick = photos.takePhoto,
         )
         RowDivider()
         GroupedRow(
-            "Choose a photo",
+            stringResource(R.string.fuel_scan_choose),
             icon = Icons.Rounded.PhotoLibrary,
             iconColor = MaterialTheme.apple.blue,
             onClick = photos.choosePhoto,
@@ -101,13 +102,13 @@ internal fun PumpScanSection(
 private fun ScanResult(scan: PumpScan) {
     val reading = scan.reading
     val (title, detail) = when {
-        scan.result is PumpPhoto.Result.Failed -> "Couldn't read the photo" to scan.result.message
+        scan.result is PumpPhoto.Result.Failed -> stringResource(R.string.fuel_scan_failed) to scan.result.message
         reading == null || !scan.filledSomething ->
-            "No pump figures found" to listOfNotNull(
-                reading?.total?.let { "Only the total (${formatMoney(it)}) could be read." },
-                "Fill in the litres and price yourself, or try again closer and straight on, without glare.",
+            stringResource(R.string.fuel_scan_nothing) to listOfNotNull(
+                reading?.total?.let { stringResource(R.string.fuel_scan_only_total, formatMoney(it)) },
+                stringResource(R.string.fuel_scan_try_again),
             ).joinToString(" ")
-        else -> "Read from photo — check" to scanSummary(reading)
+        else -> stringResource(R.string.fuel_read_from_photo) to scanSummary(reading)
     }
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -123,18 +124,19 @@ private fun ScanResult(scan: PumpScan) {
 }
 
 /** "47.123 L at $1.592/L = $75.03", then what to double-check. */
+@Composable
 private fun scanSummary(reading: PumpReading.Reading): String {
     val figures = listOfNotNull(
         reading.litres?.let { "${plainFigure(it)} L" },
-        reading.pricePerLitre?.let { "at ${formatPricePerLitre(it)}" },
+        reading.pricePerLitre?.let { stringResource(R.string.fuel_scan_at, formatPricePerLitre(it)) },
         reading.total?.let { "= ${formatMoney(it)}" },
     ).joinToString(" ")
     val check = when {
-        reading.confident -> "Litres × price matches the total. Check them against the pump, then save."
-        reading.derived == PumpReading.Field.PRICE -> "The price was worked out from the total and litres. Check it against the pump."
-        reading.derived == PumpReading.Field.LITRES -> "The litres were worked out from the total and price. Check them against the pump."
-        reading.derived == PumpReading.Field.TOTAL -> "The total wasn't readable. Check the litres and price against the pump."
-        else -> "Only part of the display could be read. Fill in the rest and check it against the pump."
+        reading.confident -> stringResource(R.string.fuel_scan_confident)
+        reading.derived == PumpReading.Field.PRICE -> stringResource(R.string.fuel_scan_derived_price)
+        reading.derived == PumpReading.Field.LITRES -> stringResource(R.string.fuel_scan_derived_litres)
+        reading.derived == PumpReading.Field.TOTAL -> stringResource(R.string.fuel_scan_no_total)
+        else -> stringResource(R.string.fuel_scan_partial)
     }
     return "$figures. $check"
 }

@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -44,7 +45,7 @@ data class ScoreTrend(
  * out off the main thread whenever the drives or fill-ups change.
  */
 class InsightsViewModel(application: Application) : AndroidViewModel(application) {
-    private val app = application
+    private val app = application.also { GarageText.attach(it) }
     private val zone: ZoneId get() = ZoneId.systemDefault()
 
     private val trips = TripRepository.get(application).observeFinishedTrips()
@@ -105,9 +106,9 @@ class InsightsViewModel(application: Application) : AndroidViewModel(application
                     TripRepository.get(app).observeFinishedTrips().first(), insights.first(), range.from, range.until, zone,
                 )
                 com.dannylombardo.gpstracker.garage.InsuranceReportPdf.write(app, uri, range.title, summary)
-                "Summary saved"
+                gs(R.string.gar_summary_saved)
             } catch (e: Exception) {
-                e.message ?: "Something went wrong"
+                e.message ?: gs(R.string.gar_something_went_wrong)
             }
             android.widget.Toast.makeText(app, message, android.widget.Toast.LENGTH_LONG).show()
         }

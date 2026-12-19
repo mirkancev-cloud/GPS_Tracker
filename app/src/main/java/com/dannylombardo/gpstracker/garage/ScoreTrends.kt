@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.Trip
 import com.dannylombardo.gpstracker.data.WeeklySummary
 import java.time.Instant
@@ -142,8 +143,8 @@ object ScoreTrends {
         if (average.total < GOOD_ENOUGH_PENALTY) {
             return Tip(
                 weakness = null,
-                title = "Keep it up",
-                detail = "Your recent drives are smooth: almost no hard braking or launches and little time over 120 km/h.",
+                title = Words.get("lg_tip_keep_title"),
+                detail = Words.get("lg_tip_keep_detail"),
                 pointsLost = average.total,
             )
         }
@@ -151,15 +152,14 @@ object ScoreTrends {
         val worst = Weakness.entries.maxWith(compareBy<Weakness> { average.of(it) }.thenByDescending { it.ordinal })
         val km = meters / 1000
         val lost = average.of(worst)
-        val points = "about ${lost.roundToInt().coerceAtLeast(1)} points a drive"
+        val points = Words.get("lg_tip_points", lost.roundToInt().coerceAtLeast(1))
         return when (worst) {
             Weakness.BRAKING -> {
                 val n = recent.sumOf { it.insight.hardBrakes }
                 Tip(
                     worst,
-                    "Brake earlier and softer",
-                    "${plural(n, "hard brake")} in your last ${kmText(km)} cost $points. " +
-                        "Keep a 3-second gap, look further up the road, and lift off early when lights change.",
+                    Words.get("lg_tip_brake_title"),
+                    Words.count("lg_tip_brake_detail", n, n, kmText(km), points),
                     lost,
                 )
             }
@@ -167,9 +167,8 @@ object ScoreTrends {
                 val n = recent.sumOf { it.insight.hardAccels }
                 Tip(
                     worst,
-                    "Roll on the throttle",
-                    "${plural(n, "hard launch", "hard launches")} in your last ${kmText(km)} cost $points. " +
-                        "Squeeze the pedal over two or three seconds when pulling away; it saves fuel too.",
+                    Words.get("lg_tip_launch_title"),
+                    Words.count("lg_tip_launch_detail", n, n, kmText(km), points),
                     lost,
                 )
             }
@@ -177,25 +176,21 @@ object ScoreTrends {
                 val minutes = recent.sumOf { it.insight.secondsOver120 } / 60
                 Tip(
                     worst,
-                    "Ease off on the highway",
-                    "$minutes min over 120 km/h in your last ${kmText(km)} cost $points. " +
-                        "Setting cruise control at the limit keeps the score up and the fuel bill down.",
+                    Words.get("lg_tip_speed_title"),
+                    Words.get("lg_tip_speed_detail", minutes, kmText(km), points),
                     lost,
                 )
             }
             Weakness.NIGHT -> Tip(
                 worst,
-                "Take extra care at night",
-                "Night driving is the only thing costing points ($points). " +
-                    "When you can, drive in daylight; when you can't, slow down a little and keep a longer gap.",
+                Words.get("lg_tip_night_title"),
+                Words.get("lg_tip_night_detail", points),
                 lost,
             )
         }
     }
 
     private fun dateOf(trip: Trip, zone: ZoneId): LocalDate = Instant.ofEpochMilli(trip.startTime).atZone(zone).toLocalDate()
-
-    private fun plural(n: Int, one: String, many: String = one + "s") = if (n == 1) "1 $one" else "$n $many"
 
     private fun kmText(km: Double) = if (km >= 10) "${km.roundToInt()} km" else String.format(java.util.Locale.US, "%.1f km", km)
 }

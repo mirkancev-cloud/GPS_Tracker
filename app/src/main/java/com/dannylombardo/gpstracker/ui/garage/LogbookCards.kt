@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,28 +36,28 @@ internal fun LogbookCompletenessSection(
     onOpenOdometer: () -> Unit,
 ) {
     GroupedSection(
-        header = "Logbook check for ${report.year}",
+        header = gs(R.string.gar_logbook_check_for, report.year),
         footer = if (report.isComplete) {
-            "Every drive has a purpose, every business drive a reason, and the odometer readings are in."
+            gs(R.string.gar_every_drive_has_a_purpose_every_business)
         } else {
-            "Tap a row to fix the first one. Unmarked drives count as personal in the export."
+            gs(R.string.gar_tap_a_row_to_fix_the_first)
         },
     ) {
         GroupedRow(
-            "${report.percentWithPurpose}% of drives have a purpose",
+            gs(R.string.gar_of_drives_have_a_purpose, report.percentWithPurpose),
             icon = if (report.withPurpose == report.drives) Icons.Rounded.CheckCircle else Icons.Rounded.Flag,
             iconColor = if (report.withPurpose == report.drives) MaterialTheme.apple.green else MaterialTheme.apple.orange,
-            subtitle = if (report.drives == 0) "No drives yet this year" else "${report.withPurpose} of ${report.drives} marked Business or Personal",
+            subtitle = if (report.drives == 0) gs(R.string.gar_no_drives_yet_this_year) else gs(R.string.gar_of_marked_business_or_personal, report.withPurpose, report.drives),
             showChevron = report.firstUnmarkedTripId != null,
             onClick = report.firstUnmarkedTripId?.let { id -> { onOpenTrip(id) } },
         )
         if (report.businessMissingReason > 0) {
             RowDivider()
             GroupedRow(
-                if (report.businessMissingReason == 1) "1 business drive has no reason" else "${report.businessMissingReason} business drives have no reason",
+                if (report.businessMissingReason == 1) gs(R.string.gar_1_business_drive_has_no_reason) else gs(R.string.gar_business_drives_have_no_reason, report.businessMissingReason),
                 icon = Icons.Rounded.Work,
                 iconColor = MaterialTheme.apple.orange,
-                subtitle = "The tax office expects the reason for each business drive",
+                subtitle = gs(R.string.gar_the_tax_office_expects_the_reason_for),
                 showChevron = true,
                 onClick = report.firstMissingReasonTripId?.let { id -> { onOpenTrip(id) } },
             )
@@ -64,10 +65,10 @@ internal fun LogbookCompletenessSection(
         if (report.carsMissingOdometer.isNotEmpty()) {
             RowDivider()
             GroupedRow(
-                "Odometer readings missing",
+                gs(R.string.gar_odometer_readings_missing),
                 icon = Icons.Rounded.Speed,
                 iconColor = MaterialTheme.apple.orange,
-                subtitle = "${report.carsMissingOdometer.joinToString(", ")}: add the reading from the start and the end of the year",
+                subtitle = gs(R.string.gar_add_the_reading_from_the_start_and, report.carsMissingOdometer.joinToString(", ")),
                 showChevron = true,
                 onClick = onOpenOdometer,
             )
@@ -86,19 +87,19 @@ internal fun BusinessRouteCard(
 ) {
     GlassCard(contentPadding = PaddingValues(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("A regular business route?", style = MaterialTheme.typography.titleLarge)
+            Text(gs(R.string.gar_a_regular_business_route), style = MaterialTheme.typography.titleLarge)
             val past = suggestion.unmarkedTripIds.size
             Text(
-                "You've marked the drive from $from to $to as Business ${suggestion.businessCount} times. " +
-                    "Mark it Business by itself from now on" +
-                    (if (past > 0) ", and the $past earlier unmarked ${if (past == 1) "drive" else "drives"} on this route too" else "") +
-                    "? You can still change any drive on its page.",
+                gs(R.string.gar_youve_marked_the_drive_from_to_as, from, to, suggestion.businessCount) +
+                    gs(R.string.gar_mark_it_business_by_itself_from_now) +
+                    (if (past > 0) gq(R.plurals.gar_and_earlier_unmarked_on_route, past, past) else "") +
+                    gs(R.string.gar_you_can_still_change_any_drive_on),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PrimaryButton("Yes, always", onClick = onAccept, modifier = Modifier.weight(1f))
-                TintedButton("No thanks", onClick = onDecline, modifier = Modifier.weight(1f))
+                PrimaryButton(gs(R.string.gar_yes_always), onClick = onAccept, modifier = Modifier.weight(1f))
+                TintedButton(gs(R.string.gar_no_thanks), onClick = onDecline, modifier = Modifier.weight(1f))
             }
         }
     }

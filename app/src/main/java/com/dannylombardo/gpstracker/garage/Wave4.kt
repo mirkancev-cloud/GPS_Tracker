@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.CarExpense
 import com.dannylombardo.gpstracker.data.ExpenseCategory
 import com.dannylombardo.gpstracker.data.FuelUp
@@ -22,8 +23,8 @@ object WidgetText {
 
     fun week(week: WeeklySummary, money: (Double) -> String): Week = Week(
         km = String.format(Locale.getDefault(), "%.0f", week.distanceMeters / 1000),
-        drives = if (week.driveCount == 1) "1 drive" else "${week.driveCount} drives",
-        fuel = if (week.fuelUps.isEmpty()) "No fuel bought" else "${money(week.moneySpent)} on fuel",
+        drives = Words.count("lg_n_drives", week.driveCount, week.driveCount),
+        fuel = if (week.fuelUps.isEmpty()) Words.get("lg_widget_no_fuel") else Words.get("lg_weekly_on_fuel", money(week.moneySpent)),
     )
 
     data class Fuel(val consumption: String, val consumptionLabel: String, val last: String)
@@ -31,20 +32,20 @@ object WidgetText {
     /** [average] is the car's real L/100km, or null until two full tanks are logged. */
     fun fuel(last: FuelUp?, average: Double?, today: LocalDate, zone: ZoneId, money: (Double) -> String): Fuel {
         val lastLine = if (last == null) {
-            "No fill-ups yet"
+            Words.get("lg_widget_no_fills")
         } else {
             val date = Instant.ofEpochMilli(last.time).atZone(zone).toLocalDate()
             val days = ChronoUnit.DAYS.between(date, today)
             val whenText = when {
-                days <= 0L -> "today"
-                days == 1L -> "yesterday"
-                else -> "$days days ago"
+                days <= 0L -> Words.get("lg_today_lower")
+                days == 1L -> Words.get("lg_yesterday_lower")
+                else -> Words.get("lg_days_ago", days)
             }
-            "Last fill-up $whenText · ${String.format(Locale.getDefault(), "%.1f", last.litres)} L · ${money(last.totalCost)}"
+            Words.get("lg_widget_last_fill", whenText, String.format(Locale.getDefault(), "%.1f", last.litres), money(last.totalCost))
         }
         return Fuel(
             consumption = average?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: "–",
-            consumptionLabel = if (average == null) "L/100km after two full tanks" else "L/100km average",
+            consumptionLabel = if (average == null) Words.get("lg_widget_l100_pending") else Words.get("lg_widget_l100_average"),
             last = lastLine,
         )
     }
@@ -169,21 +170,21 @@ object Warranty {
         /** "Ended", "12 days or 800 km left", "2 years left"... whichever limits exist. */
         val text: String
             get() {
-                if (state == State.ENDED) return "Ended"
+                if (state == State.ENDED) return Words.get("lg_warranty_ended")
+                if (daysLeft == 0L) return Words.get("lg_warranty_ends_today")
                 val time = daysLeft?.let {
                     when {
-                        it == 0L -> "ends today"
-                        it == 1L -> "1 day"
-                        it < 60 -> "$it days"
-                        it < 730 -> "${it / 30} months"
-                        else -> "${it / 365} years"
+                        it == 1L -> Words.get("lg_span_one_day")
+                        it < 60 -> Words.get("lg_span_days", it)
+                        it < 730 -> Words.get("lg_span_months", it / 30)
+                        else -> Words.get("lg_span_years", it / 365)
                     }
                 }
                 val km = kmLeft?.let { String.format(Locale.getDefault(), "%,.0f km", it) }
                 return when {
-                    time == "ends today" -> "Ends today"
-                    time != null && km != null -> "$time or $km left"
-                    else -> "${time ?: km ?: "No end set"} left".replace("No end set left", "No end set")
+                    time != null && km != null -> Words.get("lg_warranty_time_or_km_left", time, km)
+                    time != null || km != null -> Words.get("lg_warranty_left", time ?: km)
+                    else -> Words.get("lg_warranty_no_end")
                 }
             }
     }
@@ -204,11 +205,11 @@ object Warranty {
             State.ENDED -> "ended"
         }
         if (mark in status.item.reminded) return null
-        val car = carName?.let { " on $it" } ?: ""
+        val car = carName?.let { " " + Words.get("lg_on_car", it) } ?: ""
         return if (mark == "soon") {
-            Triple(mark, "${status.item.name} warranty ends soon$car", "${status.text}. Book anything that should be fixed under it now.")
+            Triple(mark, Words.get("lg_warranty_soon_title", status.item.name, car), Words.get("lg_warranty_soon_detail", status.text))
         } else {
-            Triple(mark, "${status.item.name} warranty has ended$car", "Repairs it covered are now at your cost.")
+            Triple(mark, Words.get("lg_warranty_ended_title", status.item.name, car), Words.get("lg_warranty_ended_detail"))
         }
     }
 
@@ -342,9 +343,9 @@ object OwnershipCost {
     fun compare(candidate: Double, current: Double, money: (Double) -> String): String {
         val diff = candidate - current
         return when {
-            kotlin.math.abs(diff) < 1 -> "About the same as your car now"
-            diff > 0 -> "${money(diff)} more a month than your car now"
-            else -> "${money(-diff)} less a month than your car now"
+            kotlin.math.abs(diff) < 1 -> Words.get("lg_compare_same")
+            diff > 0 -> Words.get("lg_compare_more", money(diff))
+            else -> Words.get("lg_compare_less", money(-diff))
         }
     }
 }

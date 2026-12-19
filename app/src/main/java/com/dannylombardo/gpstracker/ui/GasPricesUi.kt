@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +48,7 @@ import java.util.Locale
 internal suspend fun lastParkedPlace(context: Context): Place? {
     val repository = TripRepository.get(context)
     val last = repository.observeFinishedTrips().first().firstOrNull { !it.isManual && it.deletedAt == null } ?: return null
-    return repository.lastPoint(last.id)?.let { Place("Where you last parked", null, it.latitude, it.longitude) }
+    return repository.lastPoint(last.id)?.let { Place(context.getString(R.string.fuel_where_parked), null, it.latitude, it.longitude) }
 }
 
 /** The grade to look prices up for. The Régie lists no mid-grade, so that falls back to regular. */
@@ -104,15 +106,14 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
     var reporting by remember { mutableStateOf<QuebecGasPrices.Nearby?>(null) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(
-            if (french) "Prix de l'essence à proximité" else "Gas prices nearby",
+            stringResource(R.string.fuel_prices_nearby),
             trailing = current.generatedAt?.takeIf { freshness != Freshness.HIDDEN }?.let {
-                (if (french) "Mis à jour " else "Updated ") + formatTime(it)
+                stringResource(R.string.fuel_prices_updated, formatTime(it))
             },
         )
         if (freshness == Freshness.HIDDEN) {
             Text(
-                if (french) "Les prix datent de plus d'une journée et ne sont pas affichés. Ils reviendront à la prochaine mise à jour."
-                else "The prices are more than a day old, so they aren't shown. They'll be back with the next update.",
+                stringResource(R.string.fuel_prices_hidden),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -145,7 +146,7 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
         }
         if (sharing) {
             Text(
-                if (french) "Touchez une station pour signaler le prix que vous y voyez." else "Tap a station to report the price you see there.",
+                stringResource(R.string.fuel_prices_tap_to_report),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -154,10 +155,10 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
         reporting?.let { item -> ReportPriceDialog(item, grade, french, onDone = { reporting = null }) }
         if (hints.isNotEmpty()) {
             GlassCard {
-                Text(if (french) "Faire le plein maintenant ou attendre ?" else "Fill now or wait?", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.fuel_fill_now_title), style = MaterialTheme.typography.titleSmall)
                 hints.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp)) }
                 Text(
-                    if (french) "Un indice tiré des prix passés, pas une prévision." else "A hint from past prices, not a forecast.",
+                    stringResource(R.string.fuel_fill_now_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp),
@@ -167,7 +168,7 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    (if (french) "${gradeLabelFr(grade)}, à moins de 10 km d'où vous avez stationné." else "${grade.label}, within 10 km of where you last parked."),
+                    stringResource(R.string.fuel_prices_scope, grade.label),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -176,7 +177,7 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
             }
             if (freshness == Freshness.STALE) {
                 Text(
-                    if (french) "Ces prix datent de plus de 3 heures et ont peut-être changé." else "These prices are more than 3 hours old and may have changed.",
+                    stringResource(R.string.fuel_prices_stale),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -188,12 +189,6 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
             )
         }
     }
-}
-
-private fun gradeLabelFr(grade: FuelGrade) = when (grade) {
-    FuelGrade.REGULAR, FuelGrade.MID_GRADE -> "Ordinaire"
-    FuelGrade.PREMIUM -> "Super"
-    FuelGrade.DIESEL -> "Diesel"
 }
 
 /**
@@ -221,8 +216,7 @@ internal fun GasPricePrefill(draft: FuelUp, grade: FuelGrade?, priceIsEmpty: Boo
         val french = Locale.getDefault().language == "fr"
         Toast.makeText(
             context,
-            if (french) "Prix affiché chez ${station.title} : ${formatCents(price)}. Vérifiez-le à la pompe."
-            else "Posted price at ${station.title}: ${formatCents(price)}. Check it against the pump.",
+            context.getString(R.string.fuel_prices_prefilled, station.title, formatCents(price)),
             Toast.LENGTH_LONG,
         ).show()
     }
@@ -239,11 +233,10 @@ internal fun GasPricesSettings() {
         QuebecGasPriceStore.setOn(context, value)
     }
     GroupedSection(
-        footer = "Quebec only. While the Fuel tab is open, the phone downloads the Régie de l'énergie's public price list " +
-            "(at most once an hour) and lists stations near where you last parked. Your location isn't sent: the same file is downloaded by everyone.",
+        footer = stringResource(R.string.fuel_prices_setting_footer),
     ) {
         GroupedRow(
-            "Gas prices nearby",
+            stringResource(R.string.fuel_prices_nearby),
             icon = Icons.Rounded.LocalGasStation,
             iconColor = MaterialTheme.apple.green,
             onClick = { set(!on) },

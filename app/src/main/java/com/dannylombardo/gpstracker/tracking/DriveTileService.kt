@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.tracking
 
+import com.dannylombardo.gpstracker.R
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.os.Build
@@ -69,8 +70,8 @@ class DriveTileService : TileService() {
         val tile = qsTile ?: return
         tile.state = if (recording) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = getString(com.dannylombardo.gpstracker.R.string.tile_drive_label)
-        tile.subtitle = if (recording) "Recording · tap to end" else "Tap to start"
-        tile.contentDescription = if (recording) "End the drive being recorded" else "Start a drive"
+        tile.subtitle = if (recording) getString(R.string.drv_tile_recording) else getString(R.string.drv_tile_tap_start)
+        tile.contentDescription = if (recording) getString(R.string.drv_tile_end_description) else getString(R.string.drv_tile_start_description)
         tile.updateTile()
     }
 

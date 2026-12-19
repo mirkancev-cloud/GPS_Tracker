@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,38 +41,37 @@ internal fun SplitCostCard(tripId: Long, distanceMeters: Double, litresPer100Km:
     val cost = FuelSplit.driveCost(distanceMeters, litresPer100Km, pricePerLitre)
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Split the fuel", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.drv_split_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                "About ${formatMoney(cost)} of fuel: ${formatKm(distanceMeters)} at ${formatConsumption(litresPer100Km)} " +
-                    "and ${formatPricePerLitre(pricePerLitre)}, your last price.",
+                stringResource(R.string.drv_split_about, formatMoney(cost), formatKm(distanceMeters), formatConsumption(litresPer100Km), formatPricePerLitre(pricePerLitre)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FilledTonalIconButton(onClick = { people-- }, enabled = people > FuelSplit.MIN_PEOPLE) {
-                    Icon(Icons.Rounded.Remove, contentDescription = "Fewer people")
+                    Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.drv_split_fewer))
                 }
                 Text(
-                    "$people people",
+                    pluralStringResource(R.plurals.drv_split_people, people, people),
                     style = MaterialTheme.typography.titleMedium.tabular(),
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
                 FilledTonalIconButton(onClick = { people++ }, enabled = people < FuelSplit.MAX_PEOPLE) {
-                    Icon(Icons.Rounded.Add, contentDescription = "More people")
+                    Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.drv_split_more))
                 }
                 Spacer(Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.End) {
                     Text(formatMoney(FuelSplit.share(cost, people)), style = MaterialTheme.typography.titleLarge.tabular())
-                    Text("each", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.drv_split_each), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             TintedButton(
-                "Share",
+                stringResource(R.string.drv_share),
                 icon = Icons.Rounded.Share,
                 onClick = {
                     val text = FuelSplit.message(distanceMeters, cost, people, ::formatMoney)
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-                    context.startActivity(Intent.createChooser(send, "Split the fuel"))
+                    context.startActivity(Intent.createChooser(send, context.getString(R.string.drv_split_title)))
                 },
             )
         }

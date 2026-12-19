@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -40,9 +42,8 @@ internal fun UnitsSettings() {
     var symbol by remember { mutableStateOf(Units.currencySymbol) }
     var typing by remember { mutableStateOf(symbol != null && symbol !in commonSymbols) }
     GroupedSection(
-        header = "Units and currency",
-        footer = "Changes how distances, speeds, fuel economy and money are shown, and the units you type fill-ups, " +
-            "trips and the odometer in. Everything is still saved in metric. Example: ${formatKm(100_000.0)}, ${formatConsumption(8.0)}, ${formatMoney(45.5)}.",
+        header = stringResource(R.string.fuel_units_title),
+        footer = stringResource(R.string.fuel_units_footer, formatKm(100_000.0), formatConsumption(8.0), formatMoney(45.5)),
     ) {
         UnitSystem.entries.forEachIndexed { index, option ->
             if (index > 0) RowDivider()
@@ -60,10 +61,10 @@ internal fun UnitsSettings() {
         }
         RowDivider()
         GroupedRow(
-            "Currency sign",
+            stringResource(R.string.fuel_units_currency),
             icon = Icons.Rounded.Payments,
             iconColor = MaterialTheme.apple.green,
-            subtitle = if (symbol == null) "The phone's own" else symbol,
+            subtitle = if (symbol == null) stringResource(R.string.fuel_units_phone_own) else symbol,
         )
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
@@ -74,9 +75,9 @@ internal fun UnitsSettings() {
                 symbol = Units.currencySymbol
                 typing = false
             }
-            Capsule("Phone's own", selected = symbol == null && !typing, onClick = { pick(null) })
+            Capsule(stringResource(R.string.fuel_units_phone_own_chip), selected = symbol == null && !typing, onClick = { pick(null) })
             commonSymbols.forEach { s -> Capsule(s, selected = symbol == s && !typing, onClick = { pick(s) }) }
-            Capsule("Other", selected = typing, onClick = { typing = true })
+            Capsule(stringResource(R.string.fuel_units_other), selected = typing, onClick = { typing = true })
         }
         if (typing) {
             OutlinedTextField(
@@ -85,7 +86,7 @@ internal fun UnitsSettings() {
                     UnitPrefs.setCurrencySymbol(context, it)
                     symbol = Units.currencySymbol
                 },
-                label = { Text("Sign or code, up to 4 characters") },
+                label = { Text(stringResource(R.string.fuel_units_sign_hint)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             )

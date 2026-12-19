@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -56,41 +57,41 @@ internal fun RecallsScreen(vm: GarageViewModel, onBack: () -> Unit) {
     val hasDetails = Recalls.url(g?.spec?.make, g?.spec?.model, g?.spec?.year) != null
     LaunchedEffect(enabled, g?.car?.id) { if (enabled) vm.checkRecalls(force = false) }
 
-    GarageList(title = "Recall check", subtitle = g?.spec?.title ?: g?.car?.name, onBack = onBack) {
+    GarageList(title = gs(R.string.gar_recall_check), subtitle = g?.spec?.title ?: g?.car?.name, onBack = onBack) {
         item {
             GroupedSection(
-                footer = "When on, the app asks Transport Canada's public Vehicle Recalls Database about this car's make, model and year, " +
-                    "at most once a day. Only those three things are sent. This app isn't Transport Canada or an official notice: the list is " +
-                    "for the model year, not your own car, and can't tell if a recall was already repaired. Confirm with a dealer or the maker.",
+                footer = gs(R.string.gar_when_on_the_app_asks_transport_canadas) +
+                    gs(R.string.gar_at_most_once_a_day_only_those) +
+                    gs(R.string.gar_for_the_model_year_not_your_own),
             ) {
-                GroupedRow("Check for recalls", subtitle = "Off unless you turn it on", trailing = { AppSwitch(enabled, vm::setRecallsEnabled) })
+                GroupedRow(gs(R.string.gar_check_for_recalls), subtitle = gs(R.string.gar_off_unless_you_turn_it_on), trailing = { AppSwitch(enabled, vm::setRecallsEnabled) })
             }
         }
         if (!enabled) return@GarageList
         item {
             GroupedSection(
-                header = "Listed for this model year",
+                header = gs(R.string.gar_listed_for_this_model_year),
                 footer = when {
-                    blocked -> "The database refused the app's request, so it has stopped asking. Turn the switch off and on to try again another day."
-                    !hasDetails -> "Add the car's make, model and year on its spec sheet first."
-                    outcome == Recalls.Outcome.Failed -> "Couldn't reach the database just now. It will try again tomorrow."
-                    last > 0 -> "Source: ${Recalls.SOURCE}. Last checked ${shortDate(last)}."
-                    else -> "Source: ${Recalls.SOURCE}."
+                    blocked -> gs(R.string.gar_the_database_refused_the_apps_request_so)
+                    !hasDetails -> gs(R.string.gar_add_the_cars_make_model_and_year)
+                    outcome == Recalls.Outcome.Failed -> gs(R.string.gar_couldnt_reach_the_database_just_now_it)
+                    last > 0 -> gs(R.string.gar_source_last_checked, Recalls.SOURCE, shortDate(last))
+                    else -> gs(R.string.gar_source, Recalls.SOURCE)
                 },
             ) {
                 if (found.isEmpty()) {
-                    GroupedRow(if (last > 0 && hasDetails && !blocked) "No recalls listed" else "Not checked yet")
+                    GroupedRow(if (last > 0 && hasDetails && !blocked) gs(R.string.gar_no_recalls_listed) else gs(R.string.gar_not_checked_yet))
                 }
                 found.forEachIndexed { i, r ->
                     if (i > 0) RowDivider(16.dp)
-                    GroupedRow("Recall ${r.number}", subtitle = r.date?.let { "Issued $it" })
+                    GroupedRow(gs(R.string.gar_recall, r.number), subtitle = r.date?.let { gs(R.string.gar_issued, it) })
                 }
             }
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (hasDetails && !blocked) TintedButton("Check now", onClick = { vm.checkRecalls(force = true) })
-                TintedButton("Look a recall up at Transport Canada", onClick = {
+                if (hasDetails && !blocked) TintedButton(gs(R.string.gar_check_now), onClick = { vm.checkRecalls(force = true) })
+                TintedButton(gs(R.string.gar_look_a_recall_up_at_transport_canada), onClick = {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Recalls.SEARCH_PAGE))) }
                 })
             }
@@ -111,13 +112,13 @@ internal fun DriverSummaryDialog(vm: GarageViewModel, driver: HouseholdDriver, o
     val lines = DriverSummary.lines(week)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("${driver.name}'s weekly summary") },
+        title = { Text(gs(R.string.gar_s_weekly_summary, driver.name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SegmentedControl(listOf("This week", "Last week"), which, { which = it })
+                SegmentedControl(listOf(gs(R.string.gar_this_week_2), gs(R.string.gar_last_week)), which, { which = it })
                 lines.drop(1).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 Text(
-                    "Totals only: no places, routes or times. It's shared only if ${driver.name} taps Share; nothing is sent on its own and nobody is tracked live.",
+                    gs(R.string.gar_totals_only_no_places_routes_or_times, driver.name),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -126,16 +127,16 @@ internal fun DriverSummaryDialog(vm: GarageViewModel, driver: HouseholdDriver, o
         confirmButton = {
             TextButton(onClick = {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, DriverSummary.text(week))
-                context.startActivity(Intent.createChooser(send, "Share the summary"))
-            }) { Text("Share as text") }
+                context.startActivity(Intent.createChooser(send, gs(R.string.gar_share_the_summary)))
+            }) { Text(gs(R.string.gar_share_as_text)) }
         },
         dismissButton = {
             TextButton(onClick = {
                 val uri = summaryPicture(context, lines)
                 val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                context.startActivity(Intent.createChooser(send, "Share the summary"))
-            }) { Text("Share as picture") }
+                context.startActivity(Intent.createChooser(send, gs(R.string.gar_share_the_summary)))
+            }) { Text(gs(R.string.gar_share_as_picture)) }
         },
     )
 }
@@ -162,7 +163,7 @@ private fun summaryPicture(context: Context, lines: List<String>): Uri {
         return out + line
     }
     val drawn = wrap(lines.first(), head).map { it to head } + lines.drop(1).flatMap { l -> wrap(l, body).map { it to body } } +
-        listOf("Driven" to small)
+        listOf(gs(R.string.gar_driven) to small)
     val h = (pad * 2 + drawn.size * 72f).toInt()
     val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)

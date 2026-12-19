@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.FuelUp
 import com.dannylombardo.gpstracker.data.Trip
 import com.dannylombardo.gpstracker.data.Units
@@ -21,32 +22,39 @@ import kotlin.math.abs
 object AppImport {
     enum class Kind { DRIVES, FILL_UPS }
 
-    enum class Source(val label: String, val kind: Kind) {
+    enum class Source(private val labelText: String, val kind: Kind) {
         MILEIQ("MileIQ", Kind.DRIVES),
         DRIVERSNOTE("Driversnote", Kind.DRIVES),
         FUELLY("Fuelly", Kind.FILL_UPS),
         DRIVVO("Drivvo", Kind.FILL_UPS),
-        OTHER_DRIVES("Other: drives", Kind.DRIVES),
-        OTHER_FILL_UPS("Other: fill-ups", Kind.FILL_UPS),
+        OTHER_DRIVES("lg_import_other_drives", Kind.DRIVES),
+        OTHER_FILL_UPS("lg_import_other_fill_ups", Kind.FILL_UPS),
+        ;
+
+        /** An app's name is the same in every language; only the two "Other" choices are translated. */
+        val label: String get() = if (labelText.startsWith("lg_")) Words.get(labelText) else labelText
     }
 
     /** What a column can hold. [aliases] are column titles, lower case with only letters and digits, best match first. */
-    enum class Field(val label: String, val kind: Kind, val required: Boolean, val aliases: List<String>) {
-        START("Date or start time", Kind.DRIVES, true, listOf("startdate", "startdatetime", "date", "datetime", "tripdate", "starttime", "started")),
-        START_TIME("Start time, if separate", Kind.DRIVES, false, listOf("starttime", "timestart", "departuretime", "time")),
-        END("End time", Kind.DRIVES, false, listOf("enddate", "endtime", "enddatetime", "ended", "stoptime")),
-        DISTANCE("Distance", Kind.DRIVES, true, listOf("distance", "miles", "km", "kilometers", "kilometres", "distancekm", "distancemi", "distancemiles", "mileage", "tripdistance")),
-        FROM("From", Kind.DRIVES, false, listOf("from", "startlocation", "startaddress", "origin", "fromaddress", "startplace", "start")),
-        TO("To", Kind.DRIVES, false, listOf("to", "stop", "endlocation", "endaddress", "destination", "toaddress", "endplace", "end")),
-        PURPOSE("Business or personal", Kind.DRIVES, false, listOf("category", "classification", "triptype", "type", "businesspersonal", "purpose")),
-        NOTE("Reason or note", Kind.DRIVES, false, listOf("purpose", "reason", "notes", "note", "description", "comment", "comments")),
+    enum class Field(private val key: String, val kind: Kind, val required: Boolean, val aliases: List<String>) {
+        START("lg_import_field_start", Kind.DRIVES, true, listOf("startdate", "startdatetime", "date", "datetime", "tripdate", "starttime", "started")),
+        START_TIME("lg_import_field_start_time", Kind.DRIVES, false, listOf("starttime", "timestart", "departuretime", "time")),
+        END("lg_import_field_end", Kind.DRIVES, false, listOf("enddate", "endtime", "enddatetime", "ended", "stoptime")),
+        DISTANCE("lg_import_field_distance", Kind.DRIVES, true, listOf("distance", "miles", "km", "kilometers", "kilometres", "distancekm", "distancemi", "distancemiles", "mileage", "tripdistance")),
+        FROM("lg_import_field_from", Kind.DRIVES, false, listOf("from", "startlocation", "startaddress", "origin", "fromaddress", "startplace", "start")),
+        TO("lg_import_field_to", Kind.DRIVES, false, listOf("to", "stop", "endlocation", "endaddress", "destination", "toaddress", "endplace", "end")),
+        PURPOSE("lg_import_field_purpose", Kind.DRIVES, false, listOf("category", "classification", "triptype", "type", "businesspersonal", "purpose")),
+        NOTE("lg_import_field_note", Kind.DRIVES, false, listOf("purpose", "reason", "notes", "note", "description", "comment", "comments")),
 
-        TIME("Date", Kind.FILL_UPS, true, listOf("fuelupdate", "date", "datetime", "filldate", "time")),
-        VOLUME("Litres or gallons", Kind.FILL_UPS, true, listOf("litres", "liters", "gallons", "volume", "quantity", "fuelamount", "amountl", "volumel", "l", "gal")),
-        PRICE("Price per litre or gallon", Kind.FILL_UPS, false, listOf("price", "pricel", "priceperlitre", "priceperliter", "pricepergallon", "priceperunit", "unitprice", "pricegal")),
-        TOTAL("Total paid", Kind.FILL_UPS, false, listOf("totalcost", "total", "cost", "amount", "totalprice", "value")),
-        STATION("Station", Kind.FILL_UPS, false, listOf("station", "brand", "gasstation", "location", "place")),
-        FULL("Full tank", Kind.FILL_UPS, false, listOf("fulltank", "full", "filledup", "isfull", "partialfuelup", "partial")),
+        TIME("lg_import_field_time", Kind.FILL_UPS, true, listOf("fuelupdate", "date", "datetime", "filldate", "time")),
+        VOLUME("lg_import_field_volume", Kind.FILL_UPS, true, listOf("litres", "liters", "gallons", "volume", "quantity", "fuelamount", "amountl", "volumel", "l", "gal")),
+        PRICE("lg_import_field_price", Kind.FILL_UPS, false, listOf("price", "pricel", "priceperlitre", "priceperliter", "pricepergallon", "priceperunit", "unitprice", "pricegal")),
+        TOTAL("lg_import_field_total", Kind.FILL_UPS, false, listOf("totalcost", "total", "cost", "amount", "totalprice", "value")),
+        STATION("lg_import_field_station", Kind.FILL_UPS, false, listOf("station", "brand", "gasstation", "location", "place")),
+        FULL("lg_import_field_full", Kind.FILL_UPS, false, listOf("fulltank", "full", "filledup", "isfull", "partialfuelup", "partial")),
+        ;
+
+        val label: String get() = Words.get(key)
     }
 
     /** How to read a file: whose it is, its units, and which column (by position) holds each field. */

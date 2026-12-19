@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import android.Manifest
@@ -131,7 +134,7 @@ internal fun DrivesScreen(viewModel: MainViewModel, listState: LazyListState, pa
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { ScreenHeader("Drives", formatDayAndDate(System.currentTimeMillis())) }
+        item { ScreenHeader(stringResource(R.string.drv_drives), formatDayAndDate(System.currentTimeMillis())) }
         if (!permissions.canAutoTrack) {
             item { SetupCard(permissions, onChanged = viewModel::refresh) }
         } else if (autoTrack && !permissions.batteryUnrestricted && !batteryTipDismissed && activeTrip == null) {
@@ -196,8 +199,8 @@ internal fun DrivesScreen(viewModel: MainViewModel, listState: LazyListState, pa
         everyone?.takeIf { it.othersCount > 0 }?.let { all ->
             item(key = "everyone-title") {
                 SectionTitle(
-                    "Everyone's driving",
-                    trailing = if (isCurrentWeek) "This week" else "Week of ${formatShortDate(week.weekStart)}",
+                    stringResource(R.string.drv_everyone_driving),
+                    trailing = if (isCurrentWeek) stringResource(R.string.drv_this_week) else stringResource(R.string.drv_week_of, formatShortDate(week.weekStart)),
                 )
             }
             item(key = "everyone") {
@@ -209,7 +212,7 @@ internal fun DrivesScreen(viewModel: MainViewModel, listState: LazyListState, pa
             }
             item(key = "everyone-note") {
                 Text(
-                    "Includes drives by someone else, in every car. Your own totals above leave them out.",
+                    stringResource(R.string.drv_everyone_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -237,7 +240,7 @@ internal fun DrivesScreen(viewModel: MainViewModel, listState: LazyListState, pa
         item(key = "add-trip") {
             Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
                 TintedButton(
-                    "Add a trip the phone missed",
+                    stringResource(R.string.drv_add_missed_trip),
                     onClick = { viewModel.openManualTrip() },
                     icon = Icons.Rounded.AddRoad,
                 )
@@ -270,7 +273,7 @@ internal fun WeekCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        if (isCurrentWeek) "This week" else "Week of ${formatShortDate(week.weekStart)}",
+                        if (isCurrentWeek) stringResource(R.string.drv_this_week) else stringResource(R.string.drv_week_of, formatShortDate(week.weekStart)),
                         style = MaterialTheme.typography.titleMedium,
                         color = onHero,
                     )
@@ -284,8 +287,8 @@ internal fun WeekCard(
                     contentColor = onHero,
                     disabledContentColor = onHero.copy(alpha = 0.3f),
                 )
-                HeroArrow(Icons.Rounded.ChevronLeft, "Previous week", enabled = true, onClick = onPrevious)
-                HeroArrow(Icons.Rounded.ChevronRight, "Next week", enabled = !isCurrentWeek, onClick = onNext)
+                HeroArrow(Icons.Rounded.ChevronLeft, stringResource(R.string.drv_previous_week), enabled = true, onClick = onPrevious)
+                HeroArrow(Icons.Rounded.ChevronRight, stringResource(R.string.drv_next_week), enabled = !isCurrentWeek, onClick = onNext)
             }
 
             CountingKm(week.distanceMeters, color = onHero, once = "week")
@@ -301,19 +304,19 @@ internal fun WeekCard(
             )
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroStat("Drives", week.driveCount.toString(), onHero, Modifier.weight(1f))
-                HeroStat("Time", formatDuration(week.drivingMillis, zero = "0 min"), onHero, Modifier.weight(1f))
-                HeroStat("Avg speed", formatSpeed(week.averageSpeedMetersPerSecond), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_drives), week.driveCount.toString(), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_time), formatDuration(week.drivingMillis, zero = "0 min"), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_avg_speed), formatSpeed(week.averageSpeedMetersPerSecond), onHero, Modifier.weight(1f))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroStat("Top speed", formatSpeed(week.topSpeedMetersPerSecond), onHero, Modifier.weight(1f))
-                HeroStat("Spent on fuel", formatMoney(week.moneySpent), onHero, Modifier.weight(1f))
-                HeroStat("Litres", formatLitres(week.litresBought), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_top_speed), formatSpeed(week.topSpeedMetersPerSecond), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_spent_on_fuel), formatMoney(week.moneySpent), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_litres), formatLitres(week.litresBought), onHero, Modifier.weight(1f))
             }
             if (carSplit != null) CarSplit(carSplit, onHero)
             if (week.otherDriverCount > 0) {
                 Text(
-                    "${week.otherDriverCount} driven by someone else, not counted",
+                    pluralStringResource(R.plurals.drv_driven_by_others, week.otherDriverCount, week.otherDriverCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = onHero.copy(alpha = 0.75f),
                 )
@@ -393,7 +396,7 @@ private fun WhoDroveCard(
             )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("Were you driving?", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.drv_were_you_driving), style = MaterialTheme.typography.titleMedium)
                 val end = trip.endTime ?: trip.startTime
                 Text(
                     "${formatDayHeading(localDateOf(trip.startTime))} · ${formatTime(trip.startTime)} – ${formatTime(end)} · ${formatKm(trip.distanceMeters)}",
@@ -405,7 +408,7 @@ private fun WhoDroveCard(
             }
             if (remaining > 1) {
                 Text(
-                    "1 of $remaining",
+                    stringResource(R.string.drv_one_of, remaining),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -413,9 +416,9 @@ private fun WhoDroveCard(
         }
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrimaryButton("Me", onClick = { answer(Driver.ME) }, modifier = Modifier.weight(1f))
-            TintedButton("Someone else", onClick = { answer(Driver.SOMEONE_ELSE) }, modifier = Modifier.weight(1.4f))
-            TintedButton("Not my car", onClick = { answer(Driver.NOT_MY_CAR) }, modifier = Modifier.weight(1.3f))
+            PrimaryButton(stringResource(R.string.drv_me), onClick = { answer(Driver.ME) }, modifier = Modifier.weight(1f))
+            TintedButton(stringResource(R.string.drv_someone_else), onClick = { answer(Driver.SOMEONE_ELSE) }, modifier = Modifier.weight(1.4f))
+            TintedButton(stringResource(R.string.drv_not_my_car), onClick = { answer(Driver.NOT_MY_CAR) }, modifier = Modifier.weight(1.3f))
         }
     }
 }
@@ -470,9 +473,9 @@ private fun ClassicDriveRow(trip: Trip, carName: String?, viewModel: MainViewMod
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    (if (trip.isManual) manualRouteLabel(trip) ?: "Added by hand" else
+                    (if (trip.isManual) manualRouteLabel(trip) ?: stringResource(R.string.drv_added_by_hand) else
                         (if (place != null) "${formatTime(trip.startTime)} · " else "") +
-                        "${formatDuration(end - trip.startTime)} · avg ${formatSpeed(trip.averageSpeedMetersPerSecond)}") +
+                        stringResource(R.string.drv_row_duration_avg, formatDuration(end - trip.startTime), formatSpeed(trip.averageSpeedMetersPerSecond))) +
                         (carName?.let { " · $it" } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -481,13 +484,13 @@ private fun ClassicDriveRow(trip: Trip, carName: String?, viewModel: MainViewMod
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     when (val driver = trip.driver) {
-                        null -> Pill("Who drove?", MaterialTheme.apple.orange.copy(alpha = 0.16f), MaterialTheme.apple.orange)
+                        null -> Pill(stringResource(R.string.drv_who_drove), MaterialTheme.apple.orange.copy(alpha = 0.16f), MaterialTheme.apple.orange)
                         Driver.SOMEONE_ELSE, Driver.NOT_MY_CAR ->
                             Pill(driver.label, MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
                         Driver.ME -> Unit
                     }
                     if (trip.isManual) {
-                        Pill("Added by hand", MaterialTheme.apple.blue.copy(alpha = 0.14f), MaterialTheme.apple.blue)
+                        Pill(stringResource(R.string.drv_added_by_hand), MaterialTheme.apple.blue.copy(alpha = 0.14f), MaterialTheme.apple.blue)
                     }
                 }
             }
@@ -522,9 +525,9 @@ internal fun Pill(text: String, container: Color, content: Color) {
 @Composable
 private fun EmptyToday(hasOlderDrives: Boolean) {
     EmptyState(
-        title = "No drives yet today",
-        body = if (hasOlderDrives) "Today's drives show up here as soon as they end. Earlier ones are under All drives."
-        else "Drives show up here as soon as they end.",
+        title = stringResource(R.string.drv_no_drives_today),
+        body = if (hasOlderDrives) stringResource(R.string.drv_today_empty_older)
+        else stringResource(R.string.drv_today_empty),
     ) {
         IconBadge(
             Icons.Rounded.LocationOn,
@@ -580,7 +583,7 @@ internal fun SwipeToBin(onBin: () -> Unit, modifier: Modifier = Modifier, conten
                 if (swiping) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Outlined.Delete, contentDescription = null, tint = Color.White)
-                        Text("Delete", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                        Text(stringResource(R.string.drv_delete), style = MaterialTheme.typography.labelMedium, color = Color.White)
                     }
                 }
             }
@@ -610,22 +613,22 @@ private fun LiveDriveCard(trip: Trip, cars: List<Car>, car: Car?, onPickCar: (Lo
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(10.dp).alpha(dotAlpha).background(Color(0xFFFF5A4E), CircleShape))
                 Spacer(Modifier.width(8.dp))
-                Text("Recording a drive", style = MaterialTheme.typography.titleMedium, color = onHero)
+                Text(stringResource(R.string.drv_recording_drive), style = MaterialTheme.typography.titleMedium, color = onHero)
             }
             BigNumber(kmNumber(trip.distanceMeters), distanceUnit(), color = onHero)
             Text(
-                "Since ${formatTime(trip.startTime)} · ${formatDuration(now - trip.startTime)}",
+                stringResource(R.string.drv_recording_since, formatTime(trip.startTime), formatDuration(now - trip.startTime)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = onHero.copy(alpha = 0.8f),
             )
             if (cars.size > 1) {
-                ActiveCarPicker("In", cars, car, onPick = onPickCar, color = onHero, modifier = Modifier.offset(x = (-8).dp))
+                ActiveCarPicker(stringResource(R.string.drv_car_in), cars, car, onPick = onPickCar, color = onHero, modifier = Modifier.offset(x = (-8).dp))
             }
             // The live dash: big speedometer, trip meter and speed trace.
             val garage: com.dannylombardo.gpstracker.ui.garage.GarageViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PrimaryButton(
-                    "Live dash",
+                    stringResource(R.string.drv_live_dash),
                     onClick = { garage.open(com.dannylombardo.gpstracker.ui.garage.GaragePage.Live) },
                     icon = Icons.Rounded.Speed,
                     container = onHero.copy(alpha = 0.2f),
@@ -633,7 +636,7 @@ private fun LiveDriveCard(trip: Trip, cars: List<Car>, car: Car?, onPickCar: (Lo
                     modifier = Modifier.weight(1f),
                 )
                 PrimaryButton(
-                    "End drive",
+                    stringResource(R.string.drv_end_drive),
                     onClick = onEndDrive,
                     icon = Icons.Rounded.Stop,
                     container = onHero,
@@ -657,10 +660,10 @@ private fun TrackingCard(
     GlassCard(Modifier.animateContentSize()) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (cars.size > 1) {
-                ActiveCarPicker("Drives go to", cars, activeCar, onPick = onPickCar, modifier = Modifier.offset(x = (-8).dp))
+                ActiveCarPicker(stringResource(R.string.drv_drives_go_to), cars, activeCar, onPick = onPickCar, modifier = Modifier.offset(x = (-8).dp))
             }
             TintedButton(
-                "Start a drive now",
+                stringResource(R.string.drv_start_drive_now),
                 onClick = onStartDrive,
                 icon = Icons.Rounded.PlayArrow,
                 enabled = canAutoTrack,
@@ -677,21 +680,19 @@ private fun BluetoothTipCard(onChanged: () -> Unit, onDismiss: () -> Unit) {
     }
     GlassCard(contentPadding = PaddingValues(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Catch the start of every drive", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.drv_bt_tip_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                "The phone's motion sensors can take a minute or two to notice you're driving, so the " +
-                    "first part of a drive can be missed. Allow Nearby devices and drives start the " +
-                    "moment your phone connects to your car's Bluetooth.",
+                stringResource(R.string.drv_bt_tip_text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PrimaryButton(
-                    "Allow",
+                    stringResource(R.string.drv_allow),
                     onClick = { request.launch(Permissions.bluetoothPermissions) },
                     modifier = Modifier.weight(1f),
                 )
-                TintedButton("Not now", onClick = onDismiss, modifier = Modifier.weight(1f))
+                TintedButton(stringResource(R.string.drv_not_now), onClick = onDismiss, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -702,22 +703,20 @@ private fun BatteryTipCard(onDismiss: () -> Unit) {
     val context = LocalContext.current
     GlassCard(contentPadding = PaddingValues(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Keep drive tracking running", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.drv_battery_tip_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                "To save battery, your phone can stop apps running in the background, and then " +
-                    "drives aren't noticed. Let Driven run without battery restrictions so every drive " +
-                    "is recorded. GPS still only turns on while you drive.",
+                stringResource(R.string.drv_battery_tip_text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // The answer is picked up when the app resumes (MainViewModel.refresh).
                 PrimaryButton(
-                    "Allow",
+                    stringResource(R.string.drv_allow),
                     onClick = { BatteryOptimization.openExemptionScreen(context) },
                     modifier = Modifier.weight(1f),
                 )
-                TintedButton("Not now", onClick = onDismiss, modifier = Modifier.weight(1f))
+                TintedButton(stringResource(R.string.drv_not_now), onClick = onDismiss, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -740,7 +739,7 @@ private fun SetupCard(permissions: PermissionState, onChanged: () -> Unit) {
 
     GlassCard(contentPadding = PaddingValues(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Set up drive tracking", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.drv_setup_title), style = MaterialTheme.typography.titleLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 repeat(3) { index ->
                     Box(
@@ -755,12 +754,12 @@ private fun SetupCard(permissions: PermissionState, onChanged: () -> Unit) {
                 }
             }
             val (explanation, action) = when (step) {
-                1 -> "Step 1 of 3: allow location so drives can be measured." to {
+                1 -> stringResource(R.string.drv_setup_step1) to {
                     requestMany.launch(
                         arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
                     )
                 }
-                2 -> "Step 2 of 3: allow physical activity so the app knows when you're in a car. GPS stays off the rest of the time." to {
+                2 -> stringResource(R.string.drv_setup_step2) to {
                     val wanted = buildList {
                         add(Manifest.permission.ACTIVITY_RECOGNITION)
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -771,15 +770,15 @@ private fun SetupCard(permissions: PermissionState, onChanged: () -> Unit) {
                     }
                     requestMany.launch(wanted.toTypedArray())
                 }
-                else -> "Step 3 of 3: choose \"Allow all the time\" for location, so a drive can start while the app is closed." to {
+                else -> stringResource(R.string.drv_setup_step3) to {
                     requestOne.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                 }
             }
             Text(explanation, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PrimaryButton("Allow", onClick = action, modifier = Modifier.weight(1f))
+                PrimaryButton(stringResource(R.string.drv_allow), onClick = action, modifier = Modifier.weight(1f))
                 TintedButton(
-                    "Open settings",
+                    stringResource(R.string.drv_open_settings),
                     onClick = {
                         context.startActivity(
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),

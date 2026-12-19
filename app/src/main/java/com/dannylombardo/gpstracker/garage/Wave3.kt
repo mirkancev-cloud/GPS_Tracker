@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.Trip
 import java.time.Instant
 import java.time.LocalDate
@@ -27,22 +28,22 @@ data class SpecExtras(
 object SpecCard {
     /** The card's rows, top to bottom, leaving out whatever isn't filled in. */
     fun rows(carName: String, spec: CarSpec?, extras: SpecExtras): List<Pair<String, String>> = buildList {
-        add("Car" to (spec?.title ?: carName))
+        add(Words.get("lg_card_car") to (spec?.title ?: carName))
         fun row(label: String, value: String?) {
             if (!value.isNullOrBlank()) add(label to value.trim())
         }
-        row("Plate", spec?.plate)
-        row("VIN", extras.vin.uppercase())
-        row("Engine", spec?.engine)
-        row("Tires", extras.tireSize)
-        row("Oil", listOf(extras.oilGrade.trim(), extras.oilCapacityLitres.trim().takeIf { it.isNotEmpty() }?.let { "$it L" }.orEmpty()).filter { it.isNotEmpty() }.joinToString(", "))
+        row(Words.get("lg_card_plate"), spec?.plate)
+        row(Words.get("lg_card_vin"), extras.vin.uppercase())
+        row(Words.get("lg_card_engine"), spec?.engine)
+        row(Words.get("lg_card_tires"), extras.tireSize)
+        row(Words.get("lg_card_oil"), listOf(extras.oilGrade.trim(), extras.oilCapacityLitres.trim().takeIf { it.isNotEmpty() }?.let { "$it L" }.orEmpty()).filter { it.isNotEmpty() }.joinToString(", "))
         val wipers = listOfNotNull(
-            extras.wiperDriver.trim().takeIf { it.isNotEmpty() }?.let { "driver $it" },
-            extras.wiperPassenger.trim().takeIf { it.isNotEmpty() }?.let { "passenger $it" },
-            extras.wiperRear.trim().takeIf { it.isNotEmpty() }?.let { "rear $it" },
+            extras.wiperDriver.trim().takeIf { it.isNotEmpty() }?.let { Words.get("lg_card_wiper_driver", it) },
+            extras.wiperPassenger.trim().takeIf { it.isNotEmpty() }?.let { Words.get("lg_card_wiper_passenger", it) },
+            extras.wiperRear.trim().takeIf { it.isNotEmpty() }?.let { Words.get("lg_card_wiper_rear", it) },
         )
-        row("Wipers", wipers.joinToString(", "))
-        row("Fuel tank", spec?.fuelTankLitres?.let { String.format(Locale.US, "%.0f L", it) })
+        row(Words.get("lg_card_wipers"), wipers.joinToString(", "))
+        row(Words.get("lg_card_tank"), spec?.fuelTankLitres?.let { String.format(Locale.US, "%.0f L", it) })
     }
 
     /** The card as plain text, for a message to a garage or a parts shop. */
@@ -54,9 +55,9 @@ object SpecCard {
         val v = vin.trim().uppercase()
         return when {
             v.isEmpty() -> null
-            v.any { it in "IOQ" } -> "A VIN never has I, O or Q (they look like 1 and 0)"
-            !v.all { it.isLetterOrDigit() } -> "Letters and digits only"
-            v.length != 17 -> "A VIN has 17 characters; this has ${v.length}"
+            v.any { it in "IOQ" } -> Words.get("lg_vin_ioq")
+            !v.all { it.isLetterOrDigit() } -> Words.get("lg_vin_chars")
+            v.length != 17 -> Words.get("lg_vin_length", v.length)
             else -> null
         }
     }
@@ -84,7 +85,7 @@ object SpecExtrasPrefs {
 }
 
 /**
- * "One year ago today": a drive of yours from this date in an earlier year, for a small
+ * Words.get("lg_memory_year"): a drive of yours from this date in an earlier year, for a small
  * card on the Garage tab. It only shows on days that have one, which keeps it occasional.
  *
  * - The most recent anniversary wins (one year ago before two), and that day's longest drive.
@@ -98,12 +99,12 @@ object OnThisDay {
     data class Memory(val tripId: Long, /** 0 when it was a month ago. */ val yearsAgo: Int, val km: Double, val place: String?) {
         val headline: String
             get() = when (yearsAgo) {
-                0 -> "One month ago today"
-                1 -> "One year ago today"
-                else -> "$yearsAgo years ago today"
+                0 -> Words.get("lg_memory_month")
+                1 -> Words.get("lg_memory_year")
+                else -> Words.get("lg_memory_years", yearsAgo)
             }
 
-        val detail: String get() = "${km.roundToInt().coerceAtLeast(1)} km" + (place?.let { " to $it" } ?: "")
+        val detail: String get() = "${km.roundToInt().coerceAtLeast(1)} km" + (place?.let { " " + Words.get("lg_memory_to", it) } ?: "")
     }
 
     fun pick(trips: List<Trip>, today: LocalDate, zone: ZoneId, placeOf: (Trip) -> String? = { null }): Memory? {
@@ -132,7 +133,7 @@ object OnThisDay {
         !trip.toPlace.isNullOrBlank() -> trip.toPlace.trim()
         label == null -> null
         "→" in label -> label.substringAfterLast("→").trim().takeIf { it.isNotEmpty() }
-        label.startsWith("To ") -> label.removePrefix("To ").trim()
+        label.startsWith(Places.toPrefix()) -> label.removePrefix(Places.toPrefix()).trim()
         else -> null
     }
 }
@@ -192,14 +193,14 @@ object InsuranceReport {
     fun lines(s: Summary): List<Pair<String, String>> {
         fun f(v: Double, d: Int = 1) = String.format(Locale.US, "%.${d}f", v)
         return listOf(
-            "Distance driven" to "${f(s.km, 0)} km",
-            "Drives" to s.drives.toString(),
-            "Time behind the wheel" to "${f(s.hours)} h",
-            "Driving at night (10 pm to 5 am)" to (s.nightShare?.let { "${(it * 100).roundToInt()}% of driving time" } ?: "–"),
-            "Hard brakes per 100 km" to (s.hardBrakesPer100Km?.let { "${f(it)} (${s.hardBrakes} in total)" } ?: "–"),
-            "Hard accelerations per 100 km" to (s.hardAccelsPer100Km?.let { f(it) } ?: "–"),
-            "Time over 120 km/h" to "${s.minutesOver120} min",
-            "Average driving score" to (s.averageScore?.let { "$it / 100" } ?: "–"),
+            Words.get("lg_ins_distance") to "${f(s.km, 0)} km",
+            Words.get("lg_ins_drives") to s.drives.toString(),
+            Words.get("lg_ins_time") to "${f(s.hours)} h",
+            Words.get("lg_ins_night") to (s.nightShare?.let { Words.get("lg_ins_night_share", (it * 100).roundToInt()) } ?: "–"),
+            Words.get("lg_ins_brakes") to (s.hardBrakesPer100Km?.let { Words.get("lg_ins_brakes_total", f(it), s.hardBrakes) } ?: "–"),
+            Words.get("lg_ins_accels") to (s.hardAccelsPer100Km?.let { f(it) } ?: "–"),
+            Words.get("lg_ins_over") to "${s.minutesOver120} min",
+            Words.get("lg_ins_score") to (s.averageScore?.let { "$it / 100" } ?: "–"),
         )
     }
 }

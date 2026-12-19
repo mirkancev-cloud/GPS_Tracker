@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -63,7 +65,7 @@ class CrashAlertActivity : ComponentActivity() {
                 }
                 CrashAlertScreen(
                     state = state,
-                    contactName = CrashAlert.settings(this).contactName.ifBlank { "your contact" },
+                    contactName = CrashAlert.settings(this).contactName.ifBlank { getString(R.string.drv_crash_your_contact) },
                     onOk = { CrashAlert.dismiss(this) },
                     onMessage = { lat, lon -> open(CrashAlert.messageIntent(this, lat, lon)) },
                     onCallContact = { CrashAlert.settings(this).number?.let { open(CrashAlert.dialIntent(it)) } },
@@ -79,7 +81,7 @@ class CrashAlertActivity : ComponentActivity() {
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, "No app on this phone can do that", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.drv_no_app_for_that), Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -110,7 +112,7 @@ private fun CrashAlertScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            if (isTest) "This is a test" else "Were you in a crash?",
+            if (isTest) stringResource(R.string.drv_crash_test_title) else stringResource(R.string.drv_crash_question),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.apple.red,
             textAlign = TextAlign.Center,
@@ -118,36 +120,36 @@ private fun CrashAlertScreen(
         if (counting != null) {
             Text("${counting.secondsLeft}", style = MaterialTheme.typography.displayLarge)
             Text(
-                "When this reaches zero, a message to $contactName opens for you to send. Driven doesn't send anything or call anyone by itself.",
+                stringResource(R.string.drv_crash_countdown_text, contactName),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
         } else {
             Text(
-                if (isTest) "In a real alert, the message to $contactName would open now." else "Nothing has been sent. Use the buttons below to reach $contactName.",
+                if (isTest) stringResource(R.string.drv_crash_test_expired, contactName) else stringResource(R.string.drv_crash_expired, contactName),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
         }
-        PrimaryButton("I'm OK", onClick = onOk, modifier = Modifier.fillMaxWidth())
+        PrimaryButton(stringResource(R.string.drv_crash_im_ok), onClick = onOk, modifier = Modifier.fillMaxWidth())
         GlassCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Last known location", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.drv_crash_last_location), style = MaterialTheme.typography.titleMedium)
                 if (latitude != null && longitude != null) {
                     Text(CrashMessage.coordinates(latitude, longitude), style = MaterialTheme.typography.headlineSmall)
-                    TintedButton("Show on a map", onClick = { onMap(latitude, longitude) }, modifier = Modifier.fillMaxWidth())
+                    TintedButton(stringResource(R.string.drv_crash_show_map), onClick = { onMap(latitude, longitude) }, modifier = Modifier.fillMaxWidth())
                 } else {
-                    Text("Not known", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.drv_crash_not_known), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
         if (!isTest) {
-            TintedButton("Message $contactName", onClick = { onMessage(latitude, longitude) }, modifier = Modifier.fillMaxWidth())
-            TintedButton("Call $contactName", onClick = onCallContact, modifier = Modifier.fillMaxWidth())
-            TintedButton("Call 911 (opens the dial screen)", onClick = onCall911, modifier = Modifier.fillMaxWidth())
+            TintedButton(stringResource(R.string.drv_crash_message_contact, contactName), onClick = { onMessage(latitude, longitude) }, modifier = Modifier.fillMaxWidth())
+            TintedButton(stringResource(R.string.drv_crash_call_contact, contactName), onClick = onCallContact, modifier = Modifier.fillMaxWidth())
+            TintedButton(stringResource(R.string.drv_crash_call_911), onClick = onCall911, modifier = Modifier.fillMaxWidth())
         }
         Text(
-            "Crash alert is a helper, not an emergency service. It can miss crashes and can go off by mistake. If you need help, call 911 yourself.",
+            stringResource(R.string.drv_crash_disclaimer),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

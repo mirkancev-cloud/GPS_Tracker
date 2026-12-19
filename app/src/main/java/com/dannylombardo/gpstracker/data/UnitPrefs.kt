@@ -13,6 +13,8 @@ object UnitPrefs {
 
     /** Called once when the app starts. */
     fun load(context: Context) {
+        // Also the moment the logic's words are hooked up to the phone's language (see Words).
+        WordsAndroid.install(context)
         Units.system = UnitSystem.fromName(prefs(context).getString(KEY_SYSTEM, null))
         Units.currencySymbol = prefs(context).getString(KEY_CURRENCY, null)
     }

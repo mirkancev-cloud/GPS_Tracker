@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
@@ -36,7 +37,7 @@ object Backup {
         val main = AppDatabase.get(context)
         val garage = GarageDatabase.get(context)
         val counts = mutableMapOf<String, Int>()
-        val out = context.contentResolver.openOutputStream(uri, "wt") ?: error("Couldn't open the file")
+        val out = context.contentResolver.openOutputStream(uri, "wt") ?: error(Words.get("lg_cant_open_file"))
         JsonWriter(OutputStreamWriter(out.buffered(), Charsets.UTF_8)).use { json ->
             json.beginObject()
             json.name("format").value(FORMAT)
@@ -103,7 +104,7 @@ object Backup {
         val main = AppDatabase.get(context).openHelper.writableDatabase
         val garage = GarageDatabase.get(context).openHelper.writableDatabase
         val racing = RacingDatabase.get(context).openHelper.writableDatabase
-        val input = context.contentResolver.openInputStream(uri) ?: error("Couldn't open the file")
+        val input = context.contentResolver.openInputStream(uri) ?: error(Words.get("lg_cant_open_file"))
         val counts = mutableMapOf<String, Int>()
         val prefs = mutableMapOf<String, Any?>()
         main.beginTransaction()
@@ -113,7 +114,7 @@ object Backup {
             JsonReader(InputStreamReader(input.buffered(), Charsets.UTF_8)).use { json ->
                 json.beginObject()
                 require(json.hasNext() && json.nextName() == "format" && json.nextString() == FORMAT) {
-                    "That file isn't a Driven backup"
+                    Words.get("lg_backup_not_ours")
                 }
                 while (json.hasNext()) {
                     when (json.nextName()) {

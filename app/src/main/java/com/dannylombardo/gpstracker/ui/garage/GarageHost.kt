@@ -39,6 +39,7 @@ import com.dannylombardo.gpstracker.ui.scrolledState
  */
 @Composable
 fun GarageOverlay(vm: GarageViewModel, onOpenTrip: (Long) -> Unit) {
+    GarageText.attach(androidx.compose.ui.platform.LocalContext.current)
     val page by vm.page.collectAsStateWithLifecycle()
     var shown by remember { mutableStateOf(page) }
     if (page != null) shown = page
@@ -100,6 +101,7 @@ internal fun GarageList(
     actions: @Composable RowScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
+    GarageText.attach(androidx.compose.ui.platform.LocalContext.current)
     val list = rememberLazyListState()
     val scrolled by list.scrolledState()
     val titleGone by list.largeTitleGoneState()

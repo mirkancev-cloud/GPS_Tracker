@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.Driver
 import com.dannylombardo.gpstracker.data.Trip
 import java.time.LocalDate
@@ -60,19 +61,19 @@ object DriverSummary {
     /** The lines of the summary, the same for the text and the picture. */
     fun lines(w: Week, locale: Locale = Locale.getDefault()): List<String> {
         val day = DateTimeFormatter.ofPattern("d MMM", locale)
-        val header = "${w.name}'s week of driving, ${day.format(w.weekStart)} to ${day.format(w.weekStart.plusDays(6))}"
-        if (w.drives == 0) return listOf(header, "No drives this week.")
+        val header = Words.get("lg_driver_week_header", w.name, day.format(w.weekStart), day.format(w.weekStart.plusDays(6)))
+        if (w.drives == 0) return listOf(header, Words.get("lg_driver_week_none"))
         val minutes = w.millis / 60_000
         val time = if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
         return listOfNotNull(
             header,
-            String.format(locale, "%.0f km over %d %s, %s behind the wheel", w.km, w.drives, if (w.drives == 1) "drive" else "drives", time),
-            w.score?.let { "Driving score: $it out of 100" },
-            "Hard brakes: ${w.hardBrakes}, hard launches: ${w.hardAccels}",
-            if (w.minutesOver120 > 0) "Minutes over 120 km/h: ${w.minutesOver120}" else "Never over 120 km/h",
+            Words.count("lg_driver_week_line", w.drives, String.format(locale, "%.0f", w.km), w.drives, time),
+            w.score?.let { Words.get("lg_driver_week_score", it) },
+            Words.get("lg_driver_week_events", w.hardBrakes, w.hardAccels),
+            if (w.minutesOver120 > 0) Words.get("lg_driver_week_over", w.minutesOver120) else Words.get("lg_driver_week_never_over"),
         )
     }
 
     fun text(w: Week, locale: Locale = Locale.getDefault()): String =
-        (lines(w, locale) + "Shared from Driven by ${w.name}.").joinToString("\n")
+        (lines(w, locale) + Words.get("lg_driver_week_shared", w.name)).joinToString("\n")
 }

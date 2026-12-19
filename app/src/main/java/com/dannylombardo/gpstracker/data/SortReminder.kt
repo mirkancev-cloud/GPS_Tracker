@@ -41,8 +41,8 @@ object SortReminder {
     fun text(unsorted: List<Trip>): String? {
         if (unsorted.isEmpty()) return null
         val distance = Units.distanceText(unsorted.sumOf { it.distanceMeters }, decimals = 0)
-        val drives = if (unsorted.size == 1) "1 drive" else "${unsorted.size} drives"
-        return "$drives today ($distance) not marked business or personal. One tap each."
+        val drives = Words.count("lg_n_drives", unsorted.size, unsorted.size)
+        return Words.get("lg_sort_text", drives, distance)
     }
 
     /** "7:30 PM"-style label left to the UI; this is the 24-hour form used in tests and logs. */

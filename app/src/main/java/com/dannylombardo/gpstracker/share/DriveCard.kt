@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.share
 
+import com.dannylombardo.gpstracker.tracking.Words
+import com.dannylombardo.gpstracker.R
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
@@ -36,7 +38,7 @@ object DriveCard {
     private const val MARGIN = 80f
 
     /** [accent] is the app's theme colour; the route is drawn in it. */
-    fun render(content: Content, accent: Int, appName: String): Bitmap {
+    fun render(content: Content, accent: Int, appName: String, words: Words = Words.app): Bitmap {
         val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         // A dark accent would vanish on the dark card, so lift it towards white.
@@ -62,13 +64,13 @@ object DriveCard {
         // The route panel.
         val panel = RectF(MARGIN, 260f, WIDTH - MARGIN, 960f)
         canvas.drawRoundRect(panel, 48f, 48f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(18, 255, 255, 255) })
-        drawRoute(canvas, content.route, panel, line)
+        drawRoute(canvas, content.route, panel, line, words)
 
         // The numbers along the bottom.
         val stats = buildList {
-            add(content.distance to "Distance")
-            add(content.duration to "Time")
-            content.score?.let { add("$it" to "Drive score") }
+            add(content.distance to words.get(R.string.drv_card_distance))
+            add(content.duration to words.get(R.string.drv_card_time))
+            content.score?.let { add("$it" to words.get(R.string.drv_card_score)) }
         }
         val columnWidth = (WIDTH - 2 * MARGIN) / stats.size
         val value = textPaint(76f, Typeface.create("sans-serif", Typeface.BOLD), Color.WHITE)
@@ -82,15 +84,15 @@ object DriveCard {
         }
 
         val footer = textPaint(28f, Typeface.create("sans-serif", Typeface.NORMAL), Color.argb(120, 255, 255, 255))
-        canvas.drawText("Start and end of the route left off for privacy", MARGIN, HEIGHT - MARGIN, footer)
+        canvas.drawText(words.get(R.string.drv_card_privacy), MARGIN, HEIGHT - MARGIN, footer)
         return bitmap
     }
 
-    private fun drawRoute(canvas: Canvas, route: List<LatLon>, panel: RectF, color: Int) {
+    private fun drawRoute(canvas: Canvas, route: List<LatLon>, panel: RectF, color: Int, words: Words) {
         if (route.size < 2) {
             val note = textPaint(40f, Typeface.create("sans-serif-medium", Typeface.NORMAL), Color.argb(150, 255, 255, 255))
             note.textAlign = Paint.Align.CENTER
-            canvas.drawText("Route hidden on short drives", panel.centerX(), panel.centerY() + 14f, note)
+            canvas.drawText(words.get(R.string.drv_card_route_hidden), panel.centerX(), panel.centerY() + 14f, note)
             return
         }
         val points = ShareRoute.project(route, panel.width(), panel.height(), padding = 70f)

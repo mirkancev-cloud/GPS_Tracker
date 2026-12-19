@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -18,7 +19,7 @@ internal fun ReviewOnNewRecord(bests: Records.Bests?) {
         val beaten = listOf(
             ReviewPrompt.noteBest(context, "longest_drive", bests.longestDrive?.value),
             ReviewPrompt.noteBest(context, "most_km_in_a_day", bests.mostKmInADay?.value),
-            ReviewPrompt.noteBest(context, "score", bests.bestScore?.value?.toDouble()),
+            ReviewPrompt.noteBest(context, gs(R.string.gar_score), bests.bestScore?.value?.toDouble()),
         )
         if (beaten.any { it }) ReviewPrompt.ask(context)
     }

@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -77,13 +80,14 @@ import kotlin.math.sin
 /** One of the week's six figures. */
 private class WeekFigure(val label: String, val value: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
+@Composable
 private fun figures(week: WeeklySummary) = listOf(
-    WeekFigure("Drives", week.driveCount.toString(), Icons.Rounded.DirectionsCar),
-    WeekFigure("Time", formatDuration(week.drivingMillis, zero = "0 min"), Icons.Rounded.Schedule),
-    WeekFigure("Avg speed", formatSpeed(week.averageSpeedMetersPerSecond), Icons.Rounded.Speed),
-    WeekFigure("Top speed", formatSpeed(week.topSpeedMetersPerSecond), Icons.Rounded.Timer),
-    WeekFigure("Spent on fuel", formatMoney(week.moneySpent), Icons.Rounded.Payments),
-    WeekFigure("Litres", formatLitres(week.litresBought), Icons.Rounded.WaterDrop),
+    WeekFigure(stringResource(R.string.drv_drives), week.driveCount.toString(), Icons.Rounded.DirectionsCar),
+    WeekFigure(stringResource(R.string.drv_time), formatDuration(week.drivingMillis, zero = "0 min"), Icons.Rounded.Schedule),
+    WeekFigure(stringResource(R.string.drv_avg_speed), formatSpeed(week.averageSpeedMetersPerSecond), Icons.Rounded.Speed),
+    WeekFigure(stringResource(R.string.drv_top_speed), formatSpeed(week.topSpeedMetersPerSecond), Icons.Rounded.Timer),
+    WeekFigure(stringResource(R.string.drv_spent_on_fuel), formatMoney(week.moneySpent), Icons.Rounded.Payments),
+    WeekFigure(stringResource(R.string.drv_litres), formatLitres(week.litresBought), Icons.Rounded.WaterDrop),
 )
 
 private val dayLetters: List<String>
@@ -123,7 +127,7 @@ private fun WeekHeader(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
-                title ?: if (isCurrentWeek) "This week" else "Week of ${formatShortDate(week.weekStart)}",
+                title ?: if (isCurrentWeek) stringResource(R.string.drv_this_week) else stringResource(R.string.drv_week_of, formatShortDate(week.weekStart)),
                 style = MaterialTheme.typography.titleMedium,
                 color = color,
             )
@@ -134,13 +138,13 @@ private fun WeekHeader(
             )
         }
         if (onHero) {
-            HeroArrow(Icons.Rounded.ChevronLeft, "Previous week", enabled = true, onClick = onPrevious)
+            HeroArrow(Icons.Rounded.ChevronLeft, stringResource(R.string.drv_previous_week), enabled = true, onClick = onPrevious)
             Spacer(Modifier.width(8.dp))
-            HeroArrow(Icons.Rounded.ChevronRight, "Next week", enabled = !isCurrentWeek, onClick = onNext)
+            HeroArrow(Icons.Rounded.ChevronRight, stringResource(R.string.drv_next_week), enabled = !isCurrentWeek, onClick = onNext)
         } else {
-            GlassIconButton(Icons.Rounded.ChevronLeft, "Previous week", onClick = onPrevious, size = 36.dp)
+            GlassIconButton(Icons.Rounded.ChevronLeft, stringResource(R.string.drv_previous_week), onClick = onPrevious, size = 36.dp)
             Spacer(Modifier.width(8.dp))
-            GlassIconButton(Icons.Rounded.ChevronRight, "Next week", onClick = onNext, enabled = !isCurrentWeek, size = 36.dp)
+            GlassIconButton(Icons.Rounded.ChevronRight, stringResource(R.string.drv_next_week), onClick = onNext, enabled = !isCurrentWeek, size = 36.dp)
         }
     }
 }
@@ -160,7 +164,7 @@ private fun WeekFooter(week: WeeklySummary, carSplit: List<Pair<Car, Double>>?, 
     if (carSplit != null) CarSplit(carSplit, color)
     if (week.otherDriverCount > 0) {
         Text(
-            "${week.otherDriverCount} driven by someone else, not counted",
+            pluralStringResource(R.plurals.drv_driven_by_others, week.otherDriverCount, week.otherDriverCount),
             style = MaterialTheme.typography.bodySmall,
             color = color.copy(alpha = 0.75f),
         )
@@ -283,7 +287,7 @@ private fun LineWeek(
                     Column(
                         Modifier
                             .weight(1f)
-                            .clickable(onClickLabel = "Open day") { onDayClick(i) }
+                            .clickable(onClickLabel = stringResource(R.string.drv_open_day)) { onDayClick(i) }
                             .padding(vertical = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -368,7 +372,7 @@ private fun OdometerWeek(
             onHero,
             onPrevious,
             onNext,
-            title = if (isCurrentWeek) "TRIP · THIS WEEK" else "TRIP · WEEK OF ${formatShortDate(week.weekStart).uppercase()}",
+            title = if (isCurrentWeek) stringResource(R.string.drv_trip_this_week) else stringResource(R.string.drv_trip_week_of, formatShortDate(week.weekStart).uppercase()),
         )
         OdometerDigits(week.distanceMeters, accent)
         WeekBars(

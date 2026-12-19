@@ -39,15 +39,21 @@ data class CarExpense(
     val note: String? = null,
 )
 
-enum class ExpenseCategory(val label: String) {
-    INSURANCE("Insurance"),
-    REGISTRATION("Registration"),
-    PAYMENT("Car payment"),
-    PARKING("Parking"),
-    WASH("Wash"),
-    TICKET("Ticket"),
-    OTHER("Other"),
+enum class ExpenseCategory(private val key: String) {
+    INSURANCE("lg_expense_insurance"),
+    REGISTRATION("lg_expense_registration"),
+    PAYMENT("lg_expense_payment"),
+    PARKING("lg_expense_parking"),
+    WASH("lg_expense_wash"),
+    TICKET("lg_expense_ticket"),
+    OTHER("lg_expense_other"),
     ;
+
+    /** In the phone's language. */
+    val label: String get() = Words.get(key)
+
+    /** Always English, for files other programs read. */
+    val labelEnglish: String get() = Words.english(key)
 
     companion object {
         fun of(name: String?): ExpenseCategory = entries.firstOrNull { it.name == name } ?: OTHER

@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -87,7 +89,7 @@ internal fun WeekBars(
                     .clip(RoundedCornerShape(10.dp))
                     .then(
                         if (onDayClick != null) {
-                            Modifier.clickable(onClickLabel = "Open ${days[index]}") { onDayClick(index) }
+                            Modifier.clickable(onClickLabel = stringResource(R.string.drv_chart_open_day, days[index])) { onDayClick(index) }
                         } else {
                             Modifier
                         },

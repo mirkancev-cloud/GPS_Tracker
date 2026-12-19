@@ -125,9 +125,9 @@ internal fun LazyListScope.heatmapItem() {
                 IconTile(Icons.Rounded.Map, MaterialTheme.apple.red)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Where you've driven", style = MaterialTheme.typography.titleMedium)
+                    Text(gs(R.string.gar_where_youve_driven), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "A heatmap of your own roads, made on this phone",
+                        gs(R.string.gar_a_heatmap_of_your_own_roads_made),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -154,9 +154,9 @@ private fun HeatmapDialog(onClose: () -> Unit) {
     }
     val corners = remember(r) { if (r == null || r.isEmpty) emptyList() else listOf(LatLon(r.south, r.west), LatLon(r.north, r.east)) }
     val summary = when {
-        r == null -> "Drawing your roads…"
-        r.isEmpty -> "No recorded drives in this time"
-        else -> String.format(Locale.getDefault(), "%,d drives · %,.0f km of road · busiest stretch %,d times", r.drives, r.roadKm, r.busiest)
+        r == null -> gs(R.string.gar_drawing_your_roads)
+        r.isEmpty -> gs(R.string.gar_no_recorded_drives_in_this_time)
+        else -> String.format(Locale.getDefault(), gs(R.string.gar_drives_km_of_road_busiest_stretch_times), r.drives, r.roadKm, r.busiest)
     }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -166,20 +166,20 @@ private fun HeatmapDialog(onClose: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Where you've driven", style = MaterialTheme.typography.titleLarge)
+                    Text(gs(R.string.gar_where_youve_driven), style = MaterialTheme.typography.titleLarge)
                     Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = gs(R.string.gar_close)) }
             }
             SegmentedControl(options = Heatmap.Period.entries.map { it.label }, selected = periodIndex, onSelect = { periodIndex = it })
             Box(
                 Modifier.weight(1f).fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.apple.fill)
-                    .semantics { contentDescription = "Map of the roads you've driven. $summary" },
+                    .semantics { contentDescription = gs(R.string.gar_map_of_the_roads_youve_driven, summary) },
                 contentAlignment = Alignment.Center,
             ) {
                 when {
                     r == null -> CircularProgressIndicator()
-                    r.isEmpty -> Text("Nothing to draw yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    r.isEmpty -> Text(gs(R.string.gar_nothing_to_draw_yet), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else -> RouteMap(
                         points = corners,
                         routeColor = HeatColors.first(),
@@ -191,7 +191,7 @@ private fun HeatmapDialog(onClose: () -> Unit) {
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf("Once", "2+", "5+", "15+").forEachIndexed { i, label ->
+                listOf(gs(R.string.gar_once), "2+", "5+", "15+").forEachIndexed { i, label ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(10.dp).background(HeatColors[i], CircleShape))
                         Spacer(Modifier.width(4.dp))
@@ -199,10 +199,10 @@ private fun HeatmapDialog(onClose: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Text("drives", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(gs(R.string.gar_drives), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             TintedButton(
-                "Share as a picture",
+                gs(R.string.gar_share_as_a_picture),
                 icon = Icons.Rounded.IosShare,
                 enabled = r != null && !r.isEmpty,
                 modifier = Modifier.fillMaxWidth(),
@@ -214,18 +214,18 @@ private fun HeatmapDialog(onClose: () -> Unit) {
                                 ready,
                                 HeatColors.map { it.toArgb() },
                                 context.getString(R.string.app_name),
-                                "My roads · ${period.label.lowercase()}",
-                                String.format(Locale.getDefault(), "%,.0f km of road driven", ready.roadKm),
+                                gs(R.string.gar_my_roads, period.label.lowercase()),
+                                String.format(Locale.getDefault(), gs(R.string.gar_km_of_road_driven), ready.roadKm),
                             )
-                            DriveSharing.prepare(context, bitmap, "driven-heatmap.png", title = "Share heatmap").also { bitmap.recycle() }
+                            DriveSharing.prepare(context, bitmap, "driven-heatmap.png", title = gs(R.string.gar_share_heatmap)).also { bitmap.recycle() }
                         }
                         context.startActivity(intent)
                     }
                 },
             )
             Text(
-                "Made on this phone from your recorded routes; nothing is uploaded. The shared picture has only the lines, no street names, " +
-                    "but the busiest spots are usually home and work, so share it with that in mind. $MAP_ATTRIBUTION",
+                gs(R.string.gar_made_on_this_phone_from_your_recorded) +
+                    gs(R.string.gar_but_the_busiest_spots_are_usually_home, MAP_ATTRIBUTION),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

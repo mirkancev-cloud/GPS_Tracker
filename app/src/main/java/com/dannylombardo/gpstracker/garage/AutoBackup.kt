@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -68,11 +69,11 @@ object AutoBackup {
         val message: String
 
         data class Saved(val drives: Int, val fillUps: Int) : Outcome {
-            override val message get() = "Backed up $drives drives and $fillUps fill-ups"
+            override val message get() = Words.get("lg_backup_saved", drives, fillUps)
         }
 
         data object NoFolder : Outcome {
-            override val message get() = "Pick a folder for automatic backups first"
+            override val message get() = Words.get("lg_backup_no_folder")
         }
 
         /** The folder is gone or access to it was lost: trying again won't help until a new one is picked. */
@@ -124,7 +125,7 @@ object AutoBackup {
         try {
             resolver.takePersistableUriPermission(treeUri, flags)
         } catch (e: SecurityException) {
-            throw IllegalStateException("Android didn't let Driven keep using that folder. Try another one.", e)
+            throw IllegalStateException(Words.get("lg_backup_folder_refused"), e)
         }
         val previous = prefs(context).getString(KEY_FOLDER, null)
         if (previous != null && previous != treeUri.toString()) releaseQuietly(context, Uri.parse(previous))
@@ -218,7 +219,7 @@ object AutoBackup {
             Log.w(TAG, "Automatic backup failed", e)
             // Don't leave a half-written file that looks like a good backup.
             runCatching { DocumentsContract.deleteDocument(resolver, file) }
-            return Outcome.Failed("The backup couldn't be saved: ${e.message ?: "unknown error"}")
+            return Outcome.Failed(Words.get("lg_backup_failed", e.message ?: Words.get("lg_unknown_error")))
         }
         deleteOldBackups(context, tree)
         return Outcome.Saved(result.drives, result.fillUps)
@@ -278,8 +279,8 @@ object AutoBackup {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Backups", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "Tells you when the automatic weekly backup can't be saved"
+                NotificationChannel(CHANNEL, Words.get("lg_backup_channel"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = Words.get("lg_backup_channel_detail")
                 },
             )
         }
@@ -291,7 +292,7 @@ object AutoBackup {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("Weekly backup didn't save")
+            .setContentTitle(Words.get("lg_backup_failed_title"))
             .setContentText(FOLDER_GONE)
             .setStyle(NotificationCompat.BigTextStyle().bigText(FOLDER_GONE))
             .setContentIntent(open)
