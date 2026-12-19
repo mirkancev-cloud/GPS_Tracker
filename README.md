@@ -339,6 +339,27 @@ Government of Quebec, and prices may have changed since the file was made.
   prices, never a forecast.
 - **Settings → Gas prices nearby** turns it off.
 
+### Prices shared by drivers
+
+Off by default (**Settings → Prices shared by drivers**). With it on, a price another driver
+reported shows under a station's Régie price as "Reported by a driver 2 h ago: 157.9¢", and tapping
+a station lets you report the price you see there, after a short set of terms the first time. The
+Régie's list stays the main source.
+
+- A report is the station (from the Régie's public list), the fuel grade, the price and the time.
+  Nothing about you: no account, no sign-in, no device id, not your location or your drives.
+- Every phone downloads the same list of recent reports, at most once an hour and only while the
+  Fuel tab is open, so the request doesn't say where you are.
+- Reports are ignored and deleted after 7 days, can't be edited or removed from the app, and are
+  checked for a plausible price on the phone and again on the server (`firestore.rules`).
+- They're kept in Google's Firestore database in Montréal. The app talks to it directly, without
+  any Firebase or Google SDK inside the app: no analytics, crash reporting or advertising id.
+
+**Building it yourself:** shared prices need the project's `google-services.json`, which is not in
+this repository. Without it the app builds and runs normally and the feature doesn't appear. With
+your own Firebase project, put its `google-services.json` in `app/` (it's git-ignored) and publish
+`firestore.rules`.
+
 ## Snow-removal reminder
 
 On the Garage's **Parked here** card, **Snow removal reminder** takes the day and time the

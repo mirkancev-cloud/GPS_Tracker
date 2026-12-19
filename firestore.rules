@@ -1,0 +1,45 @@
+// Driven: shared gas prices.
+//
+// One collection, gasReports. Anyone can read it. Anyone can add a report, but only a
+// well-formed one: exactly five fields, sane values, a server-stamped time and an expiry
+// about a week away. Nobody can change or delete a report from an app. Everything else in
+// the database is closed.
+//
+// Keep in step with SharedPrices.kt (the app applies the same limits before sending).
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /gasReports/{reportId} {
+      allow read: if true;
+
+      allow create: if
+        // Exactly these fields, no more, no fewer.
+        request.resource.data.keys().hasOnly(['stationId', 'grade', 'price', 'ts', 'expireAt'])
+        && request.resource.data.keys().hasAll(['stationId', 'grade', 'price', 'ts', 'expireAt'])
+        // A Régie station: "q_<latitude x 100000>_<longitude x 100000>".
+        && request.resource.data.stationId is string
+        && request.resource.data.stationId.matches('^q_-?[0-9]{1,8}_-?[0-9]{1,8}$')
+        && request.resource.data.grade in ['REGULAR', 'PREMIUM', 'DIESEL']
+        // Tenths of a cent per litre: 50.0 cents to 500.0 cents.
+        && request.resource.data.price is int
+        && request.resource.data.price >= 500
+        && request.resource.data.price <= 5000
+        // The time is the server's own, so a report can't be backdated or postdated.
+        && request.resource.data.ts == request.time
+        // Deleted by the TTL policy on this field, about seven days on.
+        && request.resource.data.expireAt is timestamp
+        && request.resource.data.expireAt > request.time + duration.value(6, 'd')
+        && request.resource.data.expireAt < request.time + duration.value(8, 'd')
+        // A random 20-character name, as the app makes them.
+        && reportId.matches('^[A-Za-z0-9]{20}$');
+
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
