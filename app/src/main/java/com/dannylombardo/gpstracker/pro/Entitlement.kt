@@ -1,5 +1,10 @@
 package com.dannylombardo.gpstracker.pro
 
+import com.dannylombardo.gpstracker.AppText
+import com.dannylombardo.gpstracker.R
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.txtOr
+
 /**
  * The Pro plan's rules, in one place and in plain Kotlin so they can be tested.
  *
@@ -31,10 +36,14 @@ object ProConfig {
 }
 
 /** What Pro can be bought as. Prices are in Canadian dollars. */
-enum class ProPlan(val label: String, val priceCad: Double, val per: String?, val hasTrial: Boolean) {
-    MONTHLY("Monthly", 5.99, "month", false),
-    YEARLY("Yearly", 49.99, "year", true),
-    LIFETIME("Lifetime", 99.99, null, false),
+enum class ProPlan(private val english: String, private val labelRes: Int, val priceCad: Double, val per: String?, val hasTrial: Boolean) {
+    MONTHLY("Monthly", R.string.app_pro_monthly, 5.99, "month", false),
+    YEARLY("Yearly", R.string.app_pro_yearly, 49.99, "year", true),
+    LIFETIME("Lifetime", R.string.app_pro_lifetime, 99.99, null, false),
+    ;
+
+    /** In the app's language; plain unit tests, which run without Android, get the English. */
+    val label: String get() = txtOr(english, labelRes)
 }
 
 /**
@@ -53,9 +62,22 @@ data class ProPurchase(
 enum class Tier { FREE, PRO, FOUNDING }
 
 /** The things the free plan limits. Everything else in the app is free for everyone. */
-enum class ProFeature(val label: String, val detail: String) {
-    MORE_CARS("More than ${ProConfig.FREE_CARS} cars", "Add as many cars as you own"),
-    FULL_LOGBOOK("The whole business logbook", "Every year, not just the last ${ProConfig.FREE_LOGBOOK_DAYS} days"),
+enum class ProFeature {
+    MORE_CARS,
+    FULL_LOGBOOK,
+    ;
+
+    val label: String
+        get() = when (this) {
+            MORE_CARS -> txtOr("More than %1\$d cars", R.string.app_pro_more_cars, ProConfig.FREE_CARS)
+            FULL_LOGBOOK -> txtOr("The whole business logbook", R.string.app_pro_full_logbook)
+        }
+
+    val detail: String
+        get() = when (this) {
+            MORE_CARS -> txtOr("Add as many cars as you own", R.string.app_pro_more_cars_sub)
+            FULL_LOGBOOK -> txtOr("Every year, not just the last %1\$d days", R.string.app_pro_full_logbook_sub, ProConfig.FREE_LOGBOOK_DAYS)
+        }
 }
 
 /**
@@ -114,6 +136,20 @@ object Entitlements {
 
     /** "$5.99 a month", "$49.99 a year, after 14 days free", "$99.99 once". */
     fun priceLine(plan: ProPlan): String {
+        if (AppText.resources != null) {
+            // In the app: the number in the reader's own style ("5.99" or "5,99"), the dollar sign where their language puts it.
+            val price = txt(R.string.app_pro_price, String.format(java.util.Locale.getDefault(), "%.2f", plan.priceCad))
+            val per = when (plan.per) {
+                "month" -> txt(R.string.app_pro_per_month)
+                "year" -> txt(R.string.app_pro_per_year)
+                else -> null
+            }
+            return when {
+                per == null -> txt(R.string.app_pro_price_once, price)
+                plan.hasTrial -> txt(R.string.app_pro_price_trial, price, per, ProConfig.TRIAL_DAYS)
+                else -> txt(R.string.app_pro_price_per, price, per)
+            }
+        }
         val price = String.format(java.util.Locale.CANADA, "$%.2f", plan.priceCad)
         return when {
             plan.per == null -> "$price once"

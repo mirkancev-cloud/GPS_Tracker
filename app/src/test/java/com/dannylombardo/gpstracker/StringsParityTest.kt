@@ -99,6 +99,12 @@ class StringsParityTest {
         val SAME_IN_BOTH = setOf(
             "app_name", "app_tab_garage", "app_set_notifications", "app_set_version", "app_set_pro",
             "app_set_language_english", "app_set_language_french",
+            // An example car name, and a word both languages spell the same.
+            "app_onb_car_example", "app_distance",
+            // Look-and-feel names that are the same word in French, or Italian colour names kept as they are.
+            "app_th_compact", "app_th_standard", "app_th_cockpit", "app_th_minimal", "app_th_original", "app_th_nature",
+            "app_th_rosso", "app_th_verde_mantis", "app_th_giallo", "app_th_rose", "app_th_cobalt", "app_th_violet",
+            "app_th_lime", "app_th_graphite", "app_th_espresso",
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.txt
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -42,14 +43,16 @@ import com.dannylombardo.gpstracker.R
  */
 enum class AppIcon(
     val alias: String,
-    val label: String,
+    private val labelRes: Int,
     @DrawableRes val background: Int,
     @DrawableRes val foreground: Int,
 ) {
-    Sunset("LauncherSunset", "Sunset", R.drawable.ic_launcher_background, R.drawable.ic_launcher_foreground),
-    Night("LauncherNight", "Night", R.drawable.ic_launcher_night_background, R.drawable.ic_launcher_foreground),
-    Day("LauncherDay", "Daytime", R.drawable.ic_launcher_day_background, R.drawable.ic_launcher_foreground),
-    Classic("LauncherClassic", "Classic", R.drawable.ic_launcher_classic_background, R.drawable.ic_launcher_classic_foreground);
+    Sunset("LauncherSunset", R.string.app_icon_sunset, R.drawable.ic_launcher_background, R.drawable.ic_launcher_foreground),
+    Night("LauncherNight", R.string.app_icon_night, R.drawable.ic_launcher_night_background, R.drawable.ic_launcher_foreground),
+    Day("LauncherDay", R.string.app_icon_day, R.drawable.ic_launcher_day_background, R.drawable.ic_launcher_foreground),
+    Classic("LauncherClassic", R.string.app_icon_classic, R.drawable.ic_launcher_classic_background, R.drawable.ic_launcher_classic_foreground);
+
+    val label: String get() = txt(labelRes)
 
     private fun component(context: Context) = ComponentName(context.packageName, "${context.packageName}.$alias")
 
@@ -102,7 +105,7 @@ internal fun AppIconPicker(selected: AppIcon, onSelect: (AppIcon) -> Unit, modif
                 Modifier
                     .clip(MaterialTheme.shapes.medium)
                     .clickable(role = Role.RadioButton) { if (!isSelected) onSelect(icon) }
-                    .semantics { this.selected = isSelected; contentDescription = "${icon.label} icon" }
+                    .semantics { this.selected = isSelected; contentDescription = txt(R.string.app_icon_named, icon.label) }
                     .padding(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

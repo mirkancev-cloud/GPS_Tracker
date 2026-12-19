@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.txt
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -22,25 +23,25 @@ object AppShortcuts {
 
     private data class Shortcut(
         val id: String,
-        val shortLabel: String,
-        val longLabel: String,
+        val shortLabel: Int,
+        val longLabel: Int,
         @DrawableRes val icon: Int,
         val action: String,
     )
 
     /** Top of the list shows first. To add a shortcut, add a line here and handle its action in [QuickActions]. */
     private val shortcuts = listOf(
-        Shortcut("drive", "Start/end drive", "Start or end a drive", R.drawable.ic_shortcut_drive, QuickActions.ACTION_TOGGLE_DRIVE),
-        Shortcut("snap_pump", "Snap the pump", "Snap the pump for a fill-up", R.drawable.ic_shortcut_camera, QuickActions.ACTION_SNAP_PUMP),
-        Shortcut("fill_up", "Add fill-up", "Add a fill-up", R.drawable.ic_shortcut_fuel, QuickActions.ACTION_ADD_FILL_UP),
+        Shortcut("drive", R.string.app_shortcut_drive, R.string.app_shortcut_drive_long, R.drawable.ic_shortcut_drive, QuickActions.ACTION_TOGGLE_DRIVE),
+        Shortcut("snap_pump", R.string.app_shortcut_snap, R.string.app_shortcut_snap_long, R.drawable.ic_shortcut_camera, QuickActions.ACTION_SNAP_PUMP),
+        Shortcut("fill_up", R.string.app_shortcut_fill, R.string.app_add_fill, R.drawable.ic_shortcut_fuel, QuickActions.ACTION_ADD_FILL_UP),
     )
 
     /** Cheap and safe to repeat. */
     fun publish(context: Context) {
         val list = shortcuts.take(ShortcutManagerCompat.getMaxShortcutCountPerActivity(context).coerceAtLeast(1)).map {
             ShortcutInfoCompat.Builder(context, it.id)
-                .setShortLabel(it.shortLabel)
-                .setLongLabel(it.longLabel)
+                .setShortLabel(txt(it.shortLabel))
+                .setLongLabel(txt(it.longLabel))
                 .setIcon(IconCompat.createWithResource(context, it.icon))
                 .setIntent(intent(context, it.action))
                 .build()
@@ -78,7 +79,7 @@ object AppShortcuts {
             QuickActions.Step.SORT_DRIVES -> QuickRequests.sortDrives.value = true
             // The Drives tab shows what's missing and how to allow it.
             QuickActions.Step.NEED_LOCATION ->
-                Toast.makeText(context, "Allow location access to record drives", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, txt(R.string.app_shortcut_need_location), Toast.LENGTH_LONG).show()
             QuickActions.Step.NONE -> Unit
         }
         // Don't do it again if Android hands the same intent back later.

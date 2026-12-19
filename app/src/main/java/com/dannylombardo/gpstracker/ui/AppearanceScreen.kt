@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.ui.theme.themeText
+import com.dannylombardo.gpstracker.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -82,7 +85,7 @@ import com.dannylombardo.gpstracker.ui.theme.shapesFor
 import com.dannylombardo.gpstracker.ui.theme.tabular
 
 /** What a Theme & layout section is called, for Settings rows. */
-internal val AppearanceSections = listOf("Colours", "Fonts", "Layout", "Designs")
+internal val AppearanceSections: List<String> get() = listOf(txt(R.string.app_look_colours), txt(R.string.app_look_fonts), txt(R.string.app_look_layout), txt(R.string.app_look_designs))
 
 /**
  * Colour themes, fonts and layouts. Everything applies to the whole app the moment it's
@@ -97,12 +100,12 @@ internal fun AppearanceScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val scroll = rememberScrollState()
 
     PageScaffold(
-        title = "Theme & layout",
+        title = txt(R.string.app_look_title),
         scrolled = scroll.value > 0,
         onBack = onBack,
         actions = {
             if (appearance != Appearance() || wallpaperColors) {
-                GlassTextButton("Reset", onClick = {
+                GlassTextButton(txt(R.string.app_reset), onClick = {
                     viewModel.updateAppearance { Appearance() }
                     viewModel.setWallpaperColors(false)
                 })
@@ -164,7 +167,7 @@ private fun LivePreview() {
     HeroCard(HeroColors.drive, watermark = Icons.Rounded.DirectionsCar) {
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
-                Text("This week", style = MaterialTheme.typography.titleSmall, color = onHero.copy(alpha = 0.85f))
+                Text(txt(R.string.app_look_this_week), style = MaterialTheme.typography.titleSmall, color = onHero.copy(alpha = 0.85f))
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text("248.6", style = MaterialTheme.typography.displaySmall.tabular(), color = onHero)
                     Text(
@@ -174,11 +177,11 @@ private fun LivePreview() {
                         modifier = Modifier.padding(bottom = 6.dp),
                     )
                 }
-                Text("12 drives · 4 h 32 min", style = MaterialTheme.typography.bodyMedium, color = onHero.copy(alpha = 0.85f))
+                Text(txt(R.string.app_look_sample_week), style = MaterialTheme.typography.bodyMedium, color = onHero.copy(alpha = 0.85f))
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("Top", style = MaterialTheme.typography.labelMedium, color = onHero.copy(alpha = 0.8f))
-                Text("128 km/h", style = MaterialTheme.typography.titleLarge.tabular(), color = onHero)
+                Text(txt(R.string.app_look_top), style = MaterialTheme.typography.labelMedium, color = onHero.copy(alpha = 0.8f))
+                Text(txt(R.string.app_look_sample_speed), style = MaterialTheme.typography.titleLarge.tabular(), color = onHero)
             }
         }
     }
@@ -193,10 +196,10 @@ private fun LivePreview() {
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Fill-up · 45.2 L", style = MaterialTheme.typography.titleMedium)
-                Text("7.4 L/100 km · \$0.11/km", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(txt(R.string.app_look_sample_fill), style = MaterialTheme.typography.titleMedium)
+                Text(txt(R.string.app_look_sample_economy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TintedButton("Open", onClick = {}, modifier = Modifier.heightIn(min = 36.dp))
+            TintedButton(txt(R.string.app_open), onClick = {}, modifier = Modifier.heightIn(min = 36.dp))
         }
     }
 }
@@ -210,20 +213,20 @@ private fun ColourOptions(
     onPick: (ColorTheme) -> Unit,
     onPureBlack: (Boolean) -> Unit,
 ) {
-    GroupedSection(footer = "Pure black turns dark mode's grey page black, which saves battery on OLED screens.") {
+    GroupedSection(footer = txt(R.string.app_look_black_note)) {
         if (dynamicColorSupported) {
             GroupedRow(
-                "Wallpaper colours",
+                txt(R.string.app_set_wallpaper_colours),
                 icon = Icons.Rounded.Palette,
                 iconColor = MaterialTheme.colorScheme.primary,
-                subtitle = "Material You colours from your wallpaper",
+                subtitle = txt(R.string.app_look_wallpaper_sub),
                 onClick = { onWallpaper(!wallpaperColors) },
                 trailing = { AppSwitch(checked = wallpaperColors, onCheckedChange = onWallpaper) },
             )
             RowDivider()
         }
         GroupedRow(
-            "Pure black in dark mode",
+            txt(R.string.app_look_pure_black),
             icon = Icons.Rounded.Contrast,
             iconColor = MaterialTheme.apple.secondaryLabel,
             onClick = { onPureBlack(!appearance.pureBlack) },
@@ -232,7 +235,7 @@ private fun ColourOptions(
     }
     ThemeGroup.entries.forEach { group ->
         Column {
-            SectionHeader(group.label, Modifier.padding(bottom = 12.dp))
+            SectionHeader(themeText(group.label), Modifier.padding(bottom = 12.dp))
             FlowRow(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -269,12 +272,12 @@ private fun Swatch(theme: ColorTheme, selected: Boolean, onClick: () -> Unit) {
                     Modifier.size(24.dp).background(Color.White, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = Color.Black, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Check, contentDescription = txt(R.string.app_selected), tint = Color.Black, modifier = Modifier.size(18.dp))
                 }
             }
         }
         Text(
-            theme.label,
+            themeText(theme.label),
             style = MaterialTheme.typography.labelSmall,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -290,29 +293,29 @@ private fun FontOptions(appearance: Appearance, onChange: ((Appearance) -> Appea
     // Which text a font tap changes: both, the big numbers and titles, or the rest.
     var target by remember { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader("Text size", Modifier.padding(start = 0.dp))
+        SectionHeader(txt(R.string.app_look_text_size), Modifier.padding(start = 0.dp))
         SegmentedControl(
-            options = TextSize.entries.map { it.label },
+            options = TextSize.entries.map { themeText(it.label) },
             selected = appearance.textSize.ordinal,
             onSelect = { i -> onChange { it.copy(textSize = TextSize.entries[i]) } },
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader("Use a font for", Modifier.padding(start = 0.dp))
+        SectionHeader(txt(R.string.app_look_font_for), Modifier.padding(start = 0.dp))
         SegmentedControl(
-            options = listOf("All text", "Numbers", "Body"),
+            options = listOf(txt(R.string.app_look_all_text), txt(R.string.app_look_numbers), txt(R.string.app_look_body)),
             selected = target,
             onSelect = { target = it },
         )
         Text(
-            "Numbers and titles: ${appearance.headingFont.label}  ·  Body text: ${appearance.bodyFont.label}",
+            txt(R.string.app_look_font_summary, themeText(appearance.headingFont.label), themeText(appearance.bodyFont.label)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp),
         )
     }
     AppFont.categories.forEach { category ->
-        GroupedSection(header = category) {
+        GroupedSection(header = themeText(category)) {
             val fonts = AppFont.entries.filter { it.category == category }
             fonts.forEachIndexed { index, font ->
                 val selected = when (target) {
@@ -348,13 +351,13 @@ private fun FontRow(font: AppFont, selected: Boolean, onClick: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                font.label,
+                themeText(font.label),
                 style = TextStyle(fontFamily = family, fontSize = 18.sp),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
             )
             Text(
-                "248.6 km · 128 km/h · Fill-up \$62.40",
+                txt(R.string.app_look_sample_line),
                 style = TextStyle(fontFamily = family, fontSize = 13.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -362,7 +365,7 @@ private fun FontRow(font: AppFont, selected: Boolean, onClick: () -> Unit) {
             )
         }
         if (selected) {
-            Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Rounded.Check, contentDescription = txt(R.string.app_selected), tint = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -373,7 +376,7 @@ private fun LayoutOptions(layout: LayoutStyle, onChange: (LayoutStyle) -> Unit) 
     val current = LayoutPreset.matching(layout)
     Column {
         SectionHeader(
-            if (current == null) "Layouts (yours is custom)" else "Layouts",
+            if (current == null) txt(R.string.app_look_layouts_custom) else txt(R.string.app_look_layouts),
             Modifier.padding(start = 0.dp, bottom = 12.dp),
         )
         // Plain rows of two, so each card is as tall as its words need.
@@ -394,12 +397,12 @@ private fun LayoutOptions(layout: LayoutStyle, onChange: (LayoutStyle) -> Unit) 
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        SectionHeader("Mix your own", Modifier.padding(start = 0.dp))
-        ChoiceGroup("Tabs", NavStyle.entries, layout.nav, { it.label }) { onChange(layout.copy(nav = it)) }
-        ChoiceGroup("Cards", CardStyle.entries, layout.cards, { it.label }) { onChange(layout.copy(cards = it)) }
-        ChoiceGroup("Corners", CornerStyle.entries, layout.corners, { it.label }) { onChange(layout.copy(corners = it)) }
-        ChoiceGroup("Spacing", Spacing.entries, layout.spacing, { it.label }) { onChange(layout.copy(spacing = it)) }
-        ChoiceGroup("Page titles", HeaderStyle.entries, layout.header, { it.label }) { onChange(layout.copy(header = it)) }
+        SectionHeader(txt(R.string.app_look_mix), Modifier.padding(start = 0.dp))
+        ChoiceGroup(txt(R.string.app_look_tabs), NavStyle.entries, layout.nav, { themeText(it.label) }) { onChange(layout.copy(nav = it)) }
+        ChoiceGroup(txt(R.string.app_look_cards), CardStyle.entries, layout.cards, { themeText(it.label) }) { onChange(layout.copy(cards = it)) }
+        ChoiceGroup(txt(R.string.app_look_corners), CornerStyle.entries, layout.corners, { themeText(it.label) }) { onChange(layout.copy(corners = it)) }
+        ChoiceGroup(txt(R.string.app_look_spacing), Spacing.entries, layout.spacing, { themeText(it.label) }) { onChange(layout.copy(spacing = it)) }
+        ChoiceGroup(txt(R.string.app_look_page_titles), HeaderStyle.entries, layout.header, { themeText(it.label) }) { onChange(layout.copy(header = it)) }
     }
 }
 
@@ -440,16 +443,16 @@ private fun PresetCard(preset: LayoutPreset, selected: Boolean, onClick: () -> U
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                preset.label,
+                themeText(preset.label),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            if (selected) Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            if (selected) Icon(Icons.Rounded.Check, contentDescription = txt(R.string.app_selected), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
         Text(
-            preset.detail,
+            themeText(preset.detail),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -569,7 +572,7 @@ private fun DrawScope.drawShape(shape: Shape, color: Color, at: Offset, size: Si
 private fun DesignOptions(designs: Designs, viewModel: MainViewModel, onChange: (Designs) -> Unit) {
     val current = DesignSet.matching(designs)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(if (current == null) "Design sets (yours is mixed)" else "Design sets", Modifier.padding(bottom = 4.dp))
+        SectionHeader(if (current == null) txt(R.string.app_look_sets_mixed) else txt(R.string.app_look_sets), Modifier.padding(bottom = 4.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DesignSet.entries.chunked(2).forEach { pair ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -589,12 +592,12 @@ private fun DesignOptions(designs: Designs, viewModel: MainViewModel, onChange: 
                                 .padding(12.dp),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(set.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1)
+                                Text(themeText(set.label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1)
                                 if (selected) {
-                                    Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Rounded.Check, contentDescription = txt(R.string.app_selected), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                                 }
                             }
-                            Text(set.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(themeText(set.detail), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -603,29 +606,29 @@ private fun DesignOptions(designs: Designs, viewModel: MainViewModel, onChange: 
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader("This week card")
-        ChoiceGroup("Design", WeekDesign.entries, designs.week, { it.label }) { onChange(designs.copy(week = it)) }
-        Text(designs.week.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
+        SectionHeader(txt(R.string.app_look_week_card))
+        ChoiceGroup(txt(R.string.app_look_design), WeekDesign.entries, designs.week, { themeText(it.label) }) { onChange(designs.copy(week = it)) }
+        Text(themeText(designs.week.detail), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
         val week = remember { sampleWeek() }
         WeekCard(week = week, isCurrentWeek = true, carSplit = null, onPrevious = {}, onNext = {}, onDayClick = {})
-        ChoiceGroup("Day bars", BarDesign.entries, designs.bars, { it.label }) { onChange(designs.copy(bars = it)) }
-        ChoiceGroup("Figures on coloured cards", StatDesign.entries, designs.stats, { it.label }) { onChange(designs.copy(stats = it)) }
+        ChoiceGroup(txt(R.string.app_look_day_bars), BarDesign.entries, designs.bars, { themeText(it.label) }) { onChange(designs.copy(bars = it)) }
+        ChoiceGroup(txt(R.string.app_look_figures), StatDesign.entries, designs.stats, { themeText(it.label) }) { onChange(designs.copy(stats = it)) }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader("Drives in lists")
-        ChoiceGroup("Design", DriveRowDesign.entries, designs.driveRow, { it.label }) { onChange(designs.copy(driveRow = it)) }
-        Text(designs.driveRow.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
+        SectionHeader(txt(R.string.app_look_drives_lists))
+        ChoiceGroup(txt(R.string.app_look_design), DriveRowDesign.entries, designs.driveRow, { themeText(it.label) }) { onChange(designs.copy(driveRow = it)) }
+        Text(themeText(designs.driveRow.detail), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
         val trip = remember { sampleTrip() }
         DriveRow(trip, carName = null, viewModel = viewModel, onClick = {})
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader("Fuel tab")
-        ChoiceGroup("Economy card", FuelCardDesign.entries, designs.fuelCard, { it.label }) { onChange(designs.copy(fuelCard = it)) }
-        Text(designs.fuelCard.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
-        ChoiceGroup("Fill-ups in lists", FuelRowDesign.entries, designs.fuelRow, { it.label }) { onChange(designs.copy(fuelRow = it)) }
-        Text(designs.fuelRow.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
+        SectionHeader(txt(R.string.app_look_fuel_tab))
+        ChoiceGroup(txt(R.string.app_look_economy_card), FuelCardDesign.entries, designs.fuelCard, { themeText(it.label) }) { onChange(designs.copy(fuelCard = it)) }
+        Text(themeText(designs.fuelCard.detail), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
+        ChoiceGroup(txt(R.string.app_look_fills_lists), FuelRowDesign.entries, designs.fuelRow, { themeText(it.label) }) { onChange(designs.copy(fuelRow = it)) }
+        Text(themeText(designs.fuelRow.detail), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
         val fuelUp = remember { sampleFuelUp() }
         FuelUpRow(fuelUp, stats = null, onClick = {})
     }
@@ -651,5 +654,5 @@ private fun sampleFuelUp(): com.dannylombardo.gpstracker.data.FuelUp =
         litres = 45.2,
         pricePerLitre = 1.689,
         isFullTank = true,
-        stationName = "Corner Gas",
+        stationName = txt(R.string.app_look_sample_station),
     )

@@ -1,6 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
 import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.ui.theme.themeText
 import com.dannylombardo.gpstracker.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -115,9 +116,9 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     icon = Icons.Rounded.Palette,
                     iconColor = MaterialTheme.colorScheme.primary,
                     subtitle = listOf(
-                        if (wallpaperColors && dynamicColorSupported) txt(R.string.app_set_wallpaper_colours) else appearance.colors.label,
-                        LayoutPreset.matching(appearance.layout)?.label ?: txt(R.string.app_set_custom_layout),
-                        DesignSet.matching(appearance.designs)?.label?.let { txt(R.string.app_set_designs_of, it) } ?: txt(R.string.app_set_mixed_designs),
+                        if (wallpaperColors && dynamicColorSupported) txt(R.string.app_set_wallpaper_colours) else themeText(appearance.colors.label),
+                        LayoutPreset.matching(appearance.layout)?.label?.let(::themeText) ?: txt(R.string.app_set_custom_layout),
+                        DesignSet.matching(appearance.designs)?.label?.let { txt(R.string.app_set_designs_of, themeText(it)) } ?: txt(R.string.app_set_mixed_designs),
                     ).joinToString(" · "),
                     showChevron = true,
                     onClick = { viewModel.openAppearance(0) },
