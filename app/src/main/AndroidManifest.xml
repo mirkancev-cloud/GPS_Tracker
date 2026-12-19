@@ -16,6 +16,8 @@
     <!-- Lets the app ask to be left out of battery optimisation, so phone makers' power savers
          don't stop drive detection. Allowed by Play policy for apps built around background tracking. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Lets the optional crash alert show its countdown over the lock screen. It sends nothing and calls nobody. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Optional, asked only when "Business suggestions from my calendar" is turned on. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
@@ -173,6 +175,19 @@
             android:exported="false" />
 
         <!-- The evening "drives to sort" reminder. -->
+        <!-- The crash alert countdown (optional feature, off by default). -->
+        <activity
+            android:name=".ui.CrashAlertActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <receiver
+            android:name=".tracking.CrashAlertDismissReceiver"
+            android:exported="false" />
+
         <!-- Tasker / Assistant commands. Exported on purpose; does nothing unless the user turns Automation on, and never returns data. -->
         <receiver
             android:name=".tracking.AutomationReceiver"

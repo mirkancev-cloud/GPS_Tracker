@@ -203,6 +203,27 @@ to fix.
   through them. While the switch is off, every command is ignored and nothing is announced.
   In Tasker: Send Intent, Action as above, Extra `token:<your token>`, Package `com.dannylombardo.gpstracker`, Target Broadcast Receiver.
 
+## Crash alert (Settings → Crash alert, off by default)
+
+**Crash alert is a helper, not an emergency service. It can miss crashes and it can go off by
+mistake. If you need help, call 911 yourself.**
+
+Turn it on and type a contact's name and phone number. During recorded drives the app then
+watches the phone's motion sensor. It reacts only to a hard impact (4 g or more) while GPS showed
+the car moving at 25 km/h or more, followed by the car and the phone staying still for the next
+20 seconds, so potholes, hard braking and a dropped phone don't set it off.
+
+When that happens, a loud alarm and a 30-second full-screen countdown start, with your last known
+location on the screen. **I'm OK** stops it. If the countdown runs out, the phone's own messaging
+screen opens with a text to your contact and a map link already filled in (or the dial screen, if
+you chose that), and **you** press send. Driven never sends a message, never places a call and
+never contacts 911 by itself; it doesn't have the permissions to. **Call 911** on the alert only
+opens the dial screen. If the phone was locked or the app closed, Android may show the alert as a
+notification to tap instead of a full screen. **Test the alert** in Settings shows what it's like.
+
+It will not catch every crash: low-speed bumps, a crash the car rolls on from, a phone that is
+thrown clear or broken, and phones whose sensor can't read hard jolts are all missed.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back
