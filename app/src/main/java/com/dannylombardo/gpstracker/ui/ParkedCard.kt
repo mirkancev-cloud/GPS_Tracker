@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -45,15 +47,15 @@ internal fun ParkedCard(spot: Parking.Spot, onOpenDrive: () -> Unit) {
             IconTile(Icons.Rounded.LocalParking, MaterialTheme.apple.blue)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("Parked here", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.drv_parked_here), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Drive ended " + DateUtils.getRelativeDateTimeString(
-                        context,
-                        spot.endedAt,
-                        DateUtils.MINUTE_IN_MILLIS,
-                        DateUtils.WEEK_IN_MILLIS,
-                        0,
-                    ),
+                    stringResource(R.string.drv_parked_drive_ended, DateUtils.getRelativeDateTimeString(
+                            context,
+                            spot.endedAt,
+                            DateUtils.MINUTE_IN_MILLIS,
+                            DateUtils.WEEK_IN_MILLIS,
+                            0,
+                        ).toString()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -80,7 +82,7 @@ internal fun ParkedCard(spot: Parking.Spot, onOpenDrive: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         TintedButton(
-            "Directions",
+            stringResource(R.string.drv_directions),
             icon = Icons.Rounded.Directions,
             modifier = Modifier.fillMaxWidth(),
             onClick = {
@@ -88,7 +90,7 @@ internal fun ParkedCard(spot: Parking.Spot, onOpenDrive: () -> Unit) {
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                 } catch (e: ActivityNotFoundException) {
-                    Toast.makeText(context, "No maps app or browser found", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.drv_no_maps_app), Toast.LENGTH_SHORT).show()
                 }
             },
         )

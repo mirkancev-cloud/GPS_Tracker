@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -137,7 +140,7 @@ internal fun DriveSearchBar(search: DriveSearch, modifier: Modifier = Modifier) 
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
                 if (filter.query.isEmpty()) {
-                    Text("Search places, notes or cars", style = style.copy(color = MaterialTheme.apple.tertiaryLabel))
+                    Text(stringResource(R.string.drv_search_hint), style = style.copy(color = MaterialTheme.apple.tertiaryLabel))
                 }
                 BasicTextField(
                     value = filter.query,
@@ -153,7 +156,7 @@ internal fun DriveSearchBar(search: DriveSearch, modifier: Modifier = Modifier) 
             if (filter.query.isNotEmpty()) {
                 Icon(
                     Icons.Rounded.Cancel,
-                    contentDescription = "Clear search text",
+                    contentDescription = stringResource(R.string.drv_search_clear_text),
                     tint = MaterialTheme.apple.tertiaryLabel,
                     modifier = Modifier.size(20.dp).clip(CircleShape).clickable { search.onChange(filter.copy(query = "")) },
                 )
@@ -165,7 +168,7 @@ internal fun DriveSearchBar(search: DriveSearch, modifier: Modifier = Modifier) 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (search.isActive) {
-                Capsule("Clear", selected = false, onClick = search.onClear, icon = Icons.Rounded.Close)
+                Capsule(stringResource(R.string.drv_clear), selected = false, onClick = search.onClear, icon = Icons.Rounded.Close)
             }
             DateChip(filter, onChange = search.onChange)
             DriveFilter.PurposeFilter.entries.filter { it != DriveFilter.PurposeFilter.ANY }.forEach { purpose ->
@@ -200,14 +203,14 @@ private fun DateChip(filter: DriveFilter, onChange: (DriveFilter) -> Unit) {
     val today = LocalDate.now()
     val picked = filter.from != null || filter.to != null
     val label = when {
-        !picked -> "Any time"
+        !picked -> stringResource(R.string.drv_search_any_time)
         else -> DriveFilter.DateRange.of(filter.from, filter.to, today)?.label ?: dateSpanLabel(filter.from, filter.to)
     }
     Box {
         Capsule(label, selected = picked, onClick = { menuOpen = true }, icon = Icons.Rounded.CalendarMonth)
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
-                text = { Text("Any time") },
+                text = { Text(stringResource(R.string.drv_search_any_time)) },
                 onClick = {
                     menuOpen = false
                     onChange(filter.copy(from = null, to = null))
@@ -224,7 +227,7 @@ private fun DateChip(filter: DriveFilter, onChange: (DriveFilter) -> Unit) {
                 )
             }
             DropdownMenuItem(
-                text = { Text("Pick dates…") },
+                text = { Text(stringResource(R.string.drv_search_pick_dates)) },
                 onClick = {
                     menuOpen = false
                     pickerOpen = true
@@ -252,9 +255,9 @@ private fun DateChip(filter: DriveFilter, onChange: (DriveFilter) -> Unit) {
                         val to = dayOf(state.selectedEndDateMillis) ?: from
                         onChange(filter.copy(from = from, to = to))
                     },
-                ) { Text("Show") }
+                ) { Text(stringResource(R.string.drv_show)) }
             },
-            dismissButton = { TextButton(onClick = { pickerOpen = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pickerOpen = false }) { Text(stringResource(R.string.drv_cancel)) } },
         ) {
             DateRangePicker(state = state, modifier = Modifier.weight(1f))
         }
@@ -262,12 +265,13 @@ private fun DateChip(filter: DriveFilter, onChange: (DriveFilter) -> Unit) {
 }
 
 /** "Dec 1, 2026 – Dec 5, 2026", or one side open: "From Dec 1, 2026". */
+@Composable
 private fun dateSpanLabel(from: LocalDate?, to: LocalDate?): String = when {
     from != null && to != null && from == to -> formatShortDate(from)
     from != null && to != null -> "${formatShortDate(from)} – ${formatShortDate(to)}"
-    from != null -> "From ${formatShortDate(from)}"
-    to != null -> "Until ${formatShortDate(to)}"
-    else -> "Any time"
+    from != null -> stringResource(R.string.drv_search_from, formatShortDate(from))
+    to != null -> stringResource(R.string.drv_search_until, formatShortDate(to))
+    else -> stringResource(R.string.drv_search_any_time)
 }
 
 /**
@@ -282,7 +286,7 @@ internal fun LazyListScope.driveSearchResults(
 ) {
     val found = search.results
     item(key = "search-summary") {
-        val drives = if (found.size == 1) "1 drive" else "${found.size} drives"
+        val drives = pluralStringResource(R.plurals.drv_drives_count, found.size, found.size)
         Text(
             "$drives · ${formatKm(found.sumOf { it.distanceMeters })}",
             style = MaterialTheme.typography.titleMedium,
@@ -302,14 +306,14 @@ internal fun LazyListScope.driveSearchResults(
                     content = MaterialTheme.colorScheme.onSecondaryContainer,
                     size = 64.dp,
                 )
-                Text("No drives match", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.drv_search_none), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Try other words or fewer filters.",
+                    stringResource(R.string.drv_search_try_other),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
-                TintedButton("Clear search", onClick = search.onClear, icon = Icons.Rounded.Close)
+                TintedButton(stringResource(R.string.drv_search_clear), onClick = search.onClear, icon = Icons.Rounded.Close)
             }
         }
         return

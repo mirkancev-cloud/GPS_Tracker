@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -51,14 +54,14 @@ internal fun EveryoneCard(everyone: EveryoneWeek, showCars: Boolean, todayIndex:
             Row(verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Total driven, everyone",
+                        stringResource(R.string.drv_everyone_total),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     CountingKm(everyone.totalMeters, style = MaterialTheme.typography.displaySmall, once = "everyone")
                 }
                 Text(
-                    if (everyone.driveCount == 1) "1 drive" else "${everyone.driveCount} drives",
+                    pluralStringResource(R.plurals.drv_drives_count, everyone.driveCount, everyone.driveCount),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 6.dp),
@@ -68,8 +71,8 @@ internal fun EveryoneCard(everyone: EveryoneWeek, showCars: Boolean, todayIndex:
             SplitBar(everyone.mineMeters, everyone.othersMeters, you, others, height = 12.dp)
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Legend("You", formatKm(everyone.mineMeters), everyone.mineCount, you, Modifier.weight(1f))
-                Legend("Someone else", formatKm(everyone.othersMeters), everyone.othersCount, others, Modifier.weight(1f))
+                Legend(stringResource(R.string.drv_you), formatKm(everyone.mineMeters), everyone.mineCount, you, Modifier.weight(1f))
+                Legend(stringResource(R.string.drv_someone_else), formatKm(everyone.othersMeters), everyone.othersCount, others, Modifier.weight(1f))
             }
 
             EveryoneDays(everyone.dailyMeters, todayIndex, you)
@@ -77,7 +80,7 @@ internal fun EveryoneCard(everyone: EveryoneWeek, showCars: Boolean, todayIndex:
             if (showCars && everyone.byCar.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.fillMaxWidth().height(0.5.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                    Text("By car", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.drv_by_car), style = MaterialTheme.typography.titleSmall)
                     everyone.byCar.forEach { share ->
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -133,7 +136,7 @@ private fun Legend(label: String, km: String, count: Int, color: Color, modifier
         Column {
             Text(km, style = MaterialTheme.typography.titleMedium.tabular())
             Text(
-                "$label · ${if (count == 1) "1 drive" else "$count drives"}",
+                "$label · " + pluralStringResource(R.plurals.drv_drives_count, count, count),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

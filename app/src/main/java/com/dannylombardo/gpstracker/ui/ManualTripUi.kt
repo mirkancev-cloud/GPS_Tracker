@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -229,22 +231,22 @@ private fun ManualTripForm(
         )
         Box(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 12.dp)) {
             if (searching != null) {
-                SheetTextButton("Back", onClick = { searching = null }, modifier = Modifier.align(Alignment.CenterStart))
+                SheetTextButton(stringResource(R.string.drv_back), onClick = { searching = null }, modifier = Modifier.align(Alignment.CenterStart))
             } else {
-                SheetTextButton("Cancel", onClick = viewModel::closeManualTrip, modifier = Modifier.align(Alignment.CenterStart))
+                SheetTextButton(stringResource(R.string.drv_cancel), onClick = viewModel::closeManualTrip, modifier = Modifier.align(Alignment.CenterStart))
             }
             Text(
                 when (searching) {
-                    End.From -> "Leaving From"
-                    End.To -> "Destination"
-                    null -> if (isNew) "Add Trip" else "Trip"
+                    End.From -> stringResource(R.string.drv_manual_leaving_from)
+                    End.To -> stringResource(R.string.drv_manual_destination)
+                    null -> if (isNew) stringResource(R.string.drv_manual_add_trip) else stringResource(R.string.drv_manual_trip)
                 },
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.align(Alignment.Center),
             )
             if (searching == null) {
                 SheetTextButton(
-                    "Save",
+                    stringResource(R.string.drv_save),
                     onClick = ::save,
                     enabled = canSave,
                     bold = true,
@@ -281,20 +283,19 @@ private fun ManualTripForm(
             ) {
                 if (isNew) {
                     Text(
-                        "For a drive the phone didn't record, like when someone else had the car. " +
-                            "Pick where it left from and where it went, and the distance is worked out by road.",
+                        stringResource(R.string.drv_manual_intro),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp),
                     )
                 }
 
-                GroupedSection(header = "Route") {
+                GroupedSection(header = stringResource(R.string.drv_manual_route)) {
                     Box {
                         Column {
-                            PlaceRow("From", from, RouteColors.start, onClick = { searching = End.From })
+                            PlaceRow(stringResource(R.string.drv_from), from, RouteColors.start, onClick = { searching = End.From })
                             RowDivider()
-                            PlaceRow("To", to, RouteColors.end, onClick = { searching = End.To })
+                            PlaceRow(stringResource(R.string.drv_to), to, RouteColors.end, onClick = { searching = End.To })
                         }
                         if (from != null || to != null) {
                             Box(
@@ -313,7 +314,7 @@ private fun ManualTripForm(
                             ) {
                                 Icon(
                                     Icons.Rounded.SwapVert,
-                                    contentDescription = "Swap start and destination",
+                                    contentDescription = stringResource(R.string.drv_manual_swap),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp),
                                 )
@@ -322,8 +323,8 @@ private fun ManualTripForm(
                     }
                     RowDivider(inset = 16.dp)
                     GroupedRow(
-                        "Round trip",
-                        subtitle = "Drove back to the start afterwards",
+                        stringResource(R.string.drv_manual_round_trip),
+                        subtitle = stringResource(R.string.drv_manual_round_trip_hint),
                         trailing = {
                             AppSwitch(checked = roundTrip, onCheckedChange = { on ->
                                 val current = parseKm(kmText)
@@ -341,12 +342,12 @@ private fun ManualTripForm(
                 RouteCard(lookup, from, to, roundTrip)
 
                 GroupedSection(
-                    header = "Distance",
+                    header = stringResource(R.string.drv_card_distance),
                     footer = when {
-                        route != null && kmEdited -> "Changed from the ${suggestedKm(route)} ${distanceUnit()} road route."
-                        route != null -> "The quickest road route. Change it if they went another way."
-                        lookup is Lookup.Failed -> "Couldn't work out the distance just now, so type it in."
-                        else -> "Worked out once both places are picked, or type it in."
+                        route != null && kmEdited -> stringResource(R.string.drv_manual_changed_from, suggestedKm(route), distanceUnit())
+                        route != null -> stringResource(R.string.drv_manual_quickest)
+                        lookup is Lookup.Failed -> stringResource(R.string.drv_manual_distance_failed)
+                        else -> stringResource(R.string.drv_manual_distance_hint)
                     },
                 ) {
                     NumberRow(
@@ -362,7 +363,7 @@ private fun ManualTripForm(
                     if (route != null && kmEdited) {
                         RowDivider(inset = 16.dp)
                         GroupedRow(
-                            "Use road distance",
+                            stringResource(R.string.drv_manual_use_road),
                             titleColor = MaterialTheme.colorScheme.primary,
                             value = "${suggestedKm(route)} ${distanceUnit()}",
                             onClick = {
@@ -375,11 +376,11 @@ private fun ManualTripForm(
 
                 val ends = km?.let { time + ManualTrips.durationMillis(Units.metersFrom(it), route) }
                 GroupedSection(
-                    header = "When",
-                    footer = ends?.let { "Back around ${formatTime(it)}, going by the usual pace on that route." },
+                    header = stringResource(R.string.drv_manual_when),
+                    footer = ends?.let { stringResource(R.string.drv_manual_back_around, formatTime(it)) },
                 ) {
                     GroupedRow(
-                        "Left at",
+                        stringResource(R.string.drv_manual_left_at),
                         value = "${formatDate(time)}, ${formatTime(time)}",
                         onClick = { showDateTimePicker(context, time) { time = it } },
                         showChevron = true,
@@ -388,7 +389,7 @@ private fun ManualTripForm(
 
                 Column {
                     Text(
-                        "WHO WAS DRIVING?",
+                        stringResource(R.string.drv_manual_who),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
@@ -400,9 +401,9 @@ private fun ManualTripForm(
                     )
                     Text(
                         when (driver) {
-                            Driver.ME -> "Counts towards your weekly totals and the car's fuel economy."
-                            Driver.SOMEONE_ELSE -> "Left out of your weekly totals, but its km still count towards the car's fuel economy."
-                            Driver.NOT_MY_CAR -> "Wasn't in your car, so it counts towards nothing: not your totals, not fuel economy."
+                            Driver.ME -> stringResource(R.string.drv_manual_driver_me)
+                            Driver.SOMEONE_ELSE -> stringResource(R.string.drv_manual_driver_other)
+                            Driver.NOT_MY_CAR -> stringResource(R.string.drv_manual_driver_not_my_car)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -413,7 +414,7 @@ private fun ManualTripForm(
                 if (cars.size > 1 && driver != Driver.NOT_MY_CAR) {
                     Column {
                         Text(
-                            "CAR",
+                            stringResource(R.string.drv_manual_car),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
@@ -424,7 +425,7 @@ private fun ManualTripForm(
 
                 if (!isNew) {
                     GroupedSection {
-                        GroupedRow("Delete Trip", titleColor = MaterialTheme.apple.red, onClick = onDelete)
+                        GroupedRow(stringResource(R.string.drv_manual_delete), titleColor = MaterialTheme.apple.red, onClick = onDelete)
                     }
                 }
             }
@@ -452,7 +453,7 @@ private fun PlaceRow(label: String, place: Place?, color: Color, onClick: () -> 
         Column(Modifier.weight(1f)) {
             Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                place?.name ?: "Choose a place",
+                place?.name ?: stringResource(R.string.drv_manual_choose_place),
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (place == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -502,8 +503,8 @@ private fun RouteCard(lookup: Lookup, from: Place?, to: Place?, roundTrip: Boole
             Column(Modifier.weight(1f)) {
                 when (lookup) {
                     Lookup.Working -> {
-                        Text("Finding the route…", style = MaterialTheme.typography.titleMedium, color = onHero)
-                        Text("By road, over OpenStreetMap", style = MaterialTheme.typography.bodySmall, color = onHero.copy(alpha = 0.7f))
+                        Text(stringResource(R.string.drv_manual_finding), style = MaterialTheme.typography.titleMedium, color = onHero)
+                        Text(stringResource(R.string.drv_manual_by_road_osm), style = MaterialTheme.typography.bodySmall, color = onHero.copy(alpha = 0.7f))
                     }
                     is Lookup.Found -> {
                         val meters = ManualTrips.routeDistance(lookup.route, roundTrip)
@@ -521,16 +522,19 @@ private fun RouteCard(lookup: Lookup, from: Place?, to: Place?, roundTrip: Boole
                             )
                         }
                         Text(
-                            "About ${formatDuration(lookup.route.durationMillis * if (roundTrip) 2 else 1)} by road" +
-                                if (roundTrip) ", there and back" else "",
+                            if (roundTrip) {
+                                stringResource(R.string.drv_manual_about_round, formatDuration(lookup.route.durationMillis * 2))
+                            } else {
+                                stringResource(R.string.drv_manual_about, formatDuration(lookup.route.durationMillis))
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = onHero.copy(alpha = 0.75f),
                         )
                     }
                     else -> {
-                        Text("No route found", style = MaterialTheme.typography.titleMedium, color = onHero)
+                        Text(stringResource(R.string.drv_manual_no_route), style = MaterialTheme.typography.titleMedium, color = onHero)
                         Text(
-                            "Check you're online, or type the distance in below.",
+                            stringResource(R.string.drv_manual_check_online),
                             style = MaterialTheme.typography.bodySmall,
                             color = onHero.copy(alpha = 0.7f),
                         )
@@ -589,7 +593,7 @@ private fun PlaceSearchPane(
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
                 if (query.isEmpty()) {
-                    Text("Search a place or address", style = style.copy(color = MaterialTheme.apple.tertiaryLabel))
+                    Text(stringResource(R.string.drv_manual_search_hint), style = style.copy(color = MaterialTheme.apple.tertiaryLabel))
                 }
                 BasicTextField(
                     value = query,
@@ -607,7 +611,7 @@ private fun PlaceSearchPane(
             } else if (query.isNotEmpty()) {
                 Icon(
                     Icons.Rounded.Cancel,
-                    contentDescription = "Clear",
+                    contentDescription = stringResource(R.string.drv_clear),
                     tint = MaterialTheme.apple.tertiaryLabel,
                     modifier = Modifier.size(20.dp).clip(CircleShape).clickable { query = "" },
                 )
@@ -624,16 +628,16 @@ private fun PlaceSearchPane(
             val found = results
             when {
                 query.trim().length < 2 -> if (suggestions.isNotEmpty()) {
-                    GroupedSection(header = "Your places") {
+                    GroupedSection(header = stringResource(R.string.drv_manual_your_places)) {
                         suggestions.forEachIndexed { index, (place, kind) ->
                             if (index > 0) RowDivider()
                             ResultRow(place, iconFor(kind), if (kind == null) MaterialTheme.apple.indigo else MaterialTheme.apple.blue) { onPick(place) }
                         }
                     }
                 }
-                found == null -> SearchNote("Couldn't search just now. Check you're online and try again.")
-                found.isEmpty() && !loading -> SearchNote("No places found for \"${query.trim()}\".")
-                found.isNotEmpty() -> GroupedSection(header = "Results", footer = "Search by OpenStreetMap") {
+                found == null -> SearchNote(stringResource(R.string.drv_manual_search_failed))
+                found.isEmpty() && !loading -> SearchNote(stringResource(R.string.drv_manual_none_found, query.trim()))
+                found.isNotEmpty() -> GroupedSection(header = stringResource(R.string.drv_results), footer = stringResource(R.string.drv_manual_search_by_osm)) {
                     found.forEachIndexed { index, place ->
                         if (index > 0) RowDivider()
                         ResultRow(place, Icons.Rounded.Place, MaterialTheme.colorScheme.primary) { onPick(place) }

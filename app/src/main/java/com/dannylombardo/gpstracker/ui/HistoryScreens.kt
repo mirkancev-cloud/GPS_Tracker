@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -91,7 +94,7 @@ internal fun AllDrivesScreen(
     val allTrips by viewModel.trips.collectAsStateWithLifecycle()
 
     PageScaffold(
-        title = "All drives",
+        title = stringResource(R.string.drv_history_all_drives),
         scrolled = scrolled,
         onBack = {
             search.onClear()
@@ -117,8 +120,8 @@ internal fun AllDrivesScreen(
             if (history.isEmpty()) {
                 item(key = "empty") {
                     ListEmptyState(
-                        title = "No drives yet",
-                        body = "Every drive you take ends up here, sorted by week.",
+                        title = stringResource(R.string.drv_no_drives_yet),
+                        body = stringResource(R.string.drv_history_drives_empty),
                         icon = { IconBadgeHistory() },
                     )
                 }
@@ -161,8 +164,7 @@ internal fun AllDrivesScreen(
             if (history.isNotEmpty()) {
                 item(key = "hint") {
                     Text(
-                        "Swipe a drive sideways to delete it. Deleted drives wait in Recently deleted for " +
-                            "${DriveBin.KEEP_DAYS} days.",
+                        stringResource(R.string.drv_history_swipe_drive, DriveBin.KEEP_DAYS),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -174,9 +176,10 @@ internal fun AllDrivesScreen(
     }
 }
 
+@Composable
 private fun weekTitle(start: LocalDate, thisWeek: LocalDate): String = when (start) {
-    thisWeek -> "This week"
-    thisWeek.minusWeeks(1) -> "Last week"
+    thisWeek -> stringResource(R.string.drv_this_week)
+    thisWeek.minusWeeks(1) -> stringResource(R.string.drv_last_week)
     else -> "${formatShortDate(start)} – ${formatShortDate(start.plusDays(6))}"
 }
 
@@ -189,8 +192,8 @@ private fun WeekHeader(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val drives = if (week.driveCount == 1) "1 drive" else "${week.driveCount} drives"
-    val others = if (week.otherDriverCount > 0) " · ${week.otherDriverCount} by someone else" else ""
+    val drives = pluralStringResource(R.plurals.drv_drives_count, week.driveCount, week.driveCount)
+    val others = if (week.otherDriverCount > 0) " · " + pluralStringResource(R.plurals.drv_by_someone_else, week.otherDriverCount, week.otherDriverCount) else ""
     FoldHeader(
         title = title,
         detail = "$drives · ${formatDuration(week.drivingMillis, zero = "0 min")}$others",
@@ -250,7 +253,7 @@ private fun FoldHeader(
         ) {
             Icon(
                 Icons.Rounded.ExpandMore,
-                contentDescription = if (open) "Hide" else "Show",
+                contentDescription = if (open) stringResource(R.string.drv_hide) else stringResource(R.string.drv_show),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp).rotate(arrow),
             )
@@ -269,7 +272,7 @@ private fun binCount(viewModel: MainViewModel): Int {
 /** The top bar's way into Recently deleted, with a count when something's in it. */
 @Composable
 private fun BinButton(count: Int, onClick: () -> Unit) {
-    GlassIconButton(Icons.Outlined.Delete, contentDescription = "Recently deleted", onClick = onClick, badge = count)
+    GlassIconButton(Icons.Outlined.Delete, contentDescription = stringResource(R.string.drv_recently_deleted), onClick = onClick, badge = count)
 }
 
 /**
@@ -297,7 +300,7 @@ internal fun AllFillUpsScreen(
     val scrolled by listState.scrolledState()
 
     PageScaffold(
-        title = "All fill-ups",
+        title = stringResource(R.string.drv_history_all_fillups),
         scrolled = scrolled,
         onBack = onBack,
         actions = {
@@ -319,8 +322,8 @@ internal fun AllFillUpsScreen(
             if (months.isEmpty()) {
                 item(key = "empty") {
                     ListEmptyState(
-                        title = "No fill-ups yet",
-                        body = "Every fill-up you log ends up here, sorted by month.",
+                        title = stringResource(R.string.drv_no_fillups_yet),
+                        body = stringResource(R.string.drv_history_fillups_empty),
                         icon = {
                             IconBadge(
                                 Icons.Rounded.LocalGasStation,
@@ -338,11 +341,11 @@ internal fun AllFillUpsScreen(
                     val count = month.fuelUps.size
                     FoldHeader(
                         title = when (month.month) {
-                            thisMonth -> "This month"
-                            thisMonth.minusMonths(1) -> "Last month"
+                            thisMonth -> stringResource(R.string.drv_this_month)
+                            thisMonth.minusMonths(1) -> stringResource(R.string.drv_last_month)
                             else -> month.month.format(monthFormat)
                         },
-                        detail = "${if (count == 1) "1 fill-up" else "$count fill-ups"} · ${formatLitres(month.litres)}",
+                        detail = pluralStringResource(R.plurals.drv_fillups_count, count, count) + " · ${formatLitres(month.litres)}",
                         value = formatMoney(month.cost),
                         unit = null,
                         open = open,
@@ -366,8 +369,7 @@ internal fun AllFillUpsScreen(
             if (months.isNotEmpty()) {
                 item(key = "hint") {
                     Text(
-                        "Swipe a fill-up sideways to delete it. Deleted fill-ups wait in Recently deleted for " +
-                            "${DriveBin.KEEP_DAYS} days.",
+                        stringResource(R.string.drv_history_swipe_fillup, DriveBin.KEEP_DAYS),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -396,11 +398,11 @@ internal fun RecentlyDeletedScreen(viewModel: MainViewModel, onBack: () -> Unit)
     val scrolled by binList.scrolledState()
 
     PageScaffold(
-        title = "Recently deleted",
+        title = stringResource(R.string.drv_recently_deleted),
         scrolled = scrolled,
         onBack = onBack,
         actions = {
-            if (total > 0) GlassTextButton("Empty", onClick = { emptying = true }, color = MaterialTheme.apple.red)
+            if (total > 0) GlassTextButton(stringResource(R.string.drv_empty), onClick = { emptying = true }, color = MaterialTheme.apple.red)
         },
     ) { padding ->
         LazyColumn(
@@ -416,8 +418,7 @@ internal fun RecentlyDeletedScreen(viewModel: MainViewModel, onBack: () -> Unit)
         ) {
             item(key = "about") {
                 Text(
-                    "Deleted drives and fill-ups stay here for ${DriveBin.KEEP_DAYS} days and don't count in any totals. " +
-                        "After that they're removed for good.",
+                    stringResource(R.string.drv_bin_note, DriveBin.KEEP_DAYS),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -425,8 +426,8 @@ internal fun RecentlyDeletedScreen(viewModel: MainViewModel, onBack: () -> Unit)
             if (total == 0) {
                 item(key = "empty") {
                     ListEmptyState(
-                        title = "Nothing here",
-                        body = "Drives and fill-ups you delete land here first, so you can bring them back.",
+                        title = stringResource(R.string.drv_bin_empty_title),
+                        body = stringResource(R.string.drv_bin_empty_body),
                         icon = {
                             IconBadge(
                                 Icons.Outlined.Delete,
@@ -481,15 +482,15 @@ internal fun RecentlyDeletedScreen(viewModel: MainViewModel, onBack: () -> Unit)
         AlertDialog(
             onDismissRequest = { deleting = null },
             icon = { Icon(Icons.Outlined.DeleteForever, contentDescription = null) },
-            title = { Text("Delete for good?") },
-            text = { Text("The ${formatKm(trip.distanceMeters)} drive and its route can't be brought back after this.") },
+            title = { Text(stringResource(R.string.drv_delete_for_good_question)) },
+            text = { Text(stringResource(R.string.drv_bin_delete_drive, formatKm(trip.distanceMeters))) },
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
                     viewModel.deleteTripForever(trip.id)
-                }) { Text("Delete", color = MaterialTheme.apple.red) }
+                }) { Text(stringResource(R.string.drv_delete), color = MaterialTheme.apple.red) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.drv_cancel)) } },
         )
     }
 
@@ -497,15 +498,15 @@ internal fun RecentlyDeletedScreen(viewModel: MainViewModel, onBack: () -> Unit)
         AlertDialog(
             onDismissRequest = { deletingFuelUp = null },
             icon = { Icon(Icons.Outlined.DeleteForever, contentDescription = null) },
-            title = { Text("Delete for good?") },
-            text = { Text("The ${formatMoney(fuelUp.totalCost)} fill-up can't be brought back after this.") },
+            title = { Text(stringResource(R.string.drv_delete_for_good_question)) },
+            text = { Text(stringResource(R.string.drv_bin_delete_fillup, formatMoney(fuelUp.totalCost))) },
             confirmButton = {
                 TextButton(onClick = {
                     deletingFuelUp = null
                     viewModel.deleteFuelUpForever(fuelUp.id)
-                }) { Text("Delete", color = MaterialTheme.apple.red) }
+                }) { Text(stringResource(R.string.drv_delete), color = MaterialTheme.apple.red) }
             },
-            dismissButton = { TextButton(onClick = { deletingFuelUp = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { deletingFuelUp = null }) { Text(stringResource(R.string.drv_cancel)) } },
         )
     }
 
@@ -513,21 +514,21 @@ internal fun RecentlyDeletedScreen(viewModel: MainViewModel, onBack: () -> Unit)
         AlertDialog(
             onDismissRequest = { emptying = false },
             icon = { Icon(Icons.Outlined.DeleteForever, contentDescription = null) },
-            title = { Text("Empty Recently deleted?") },
+            title = { Text(stringResource(R.string.drv_bin_empty_question)) },
             text = {
                 val parts = listOfNotNull(
-                    binned.size.takeIf { it > 0 }?.let { if (it == 1) "1 drive" else "$it drives" },
-                    binnedFuelUps.size.takeIf { it > 0 }?.let { if (it == 1) "1 fill-up" else "$it fill-ups" },
+                    binned.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.drv_drives_count, it, it) },
+                    binnedFuelUps.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.drv_fillups_count, it, it) },
                 )
-                Text("${parts.joinToString(" and ")} will be deleted for good.")
+                Text(stringResource(R.string.drv_bin_will_delete, parts.joinToString(stringResource(R.string.drv_and_joiner))))
             },
             confirmButton = {
                 TextButton(onClick = {
                     emptying = false
                     viewModel.emptyBin()
-                }) { Text("Empty", color = MaterialTheme.apple.red) }
+                }) { Text(stringResource(R.string.drv_empty), color = MaterialTheme.apple.red) }
             },
-            dismissButton = { TextButton(onClick = { emptying = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { emptying = false }) { Text(stringResource(R.string.drv_cancel)) } },
         )
     }
 }
@@ -536,18 +537,18 @@ internal fun RecentlyDeletedScreen(viewModel: MainViewModel, onBack: () -> Unit)
 @Composable
 private fun BinActions(label: String?, daysLeft: Int, onRestore: () -> Unit, onDelete: () -> Unit) {
     Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        val left = "${if (daysLeft == 1) "1 day" else "$daysLeft days"} left"
+        val left = pluralStringResource(R.plurals.drv_bin_days_left, daysLeft, daysLeft)
         Text(
             label?.let { "$it · $left" } ?: left,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        TintedButton("Restore", onClick = onRestore, icon = Icons.Rounded.Restore, modifier = Modifier.heightIn(min = 38.dp))
+        TintedButton(stringResource(R.string.drv_restore), onClick = onRestore, icon = Icons.Rounded.Restore, modifier = Modifier.heightIn(min = 38.dp))
         Spacer(Modifier.width(8.dp))
         GlassIconButton(
             Icons.Outlined.DeleteForever,
-            contentDescription = "Delete for good",
+            contentDescription = stringResource(R.string.drv_delete_for_good),
             onClick = onDelete,
             tint = MaterialTheme.apple.red,
             size = 38.dp,

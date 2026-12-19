@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -92,7 +95,7 @@ internal fun DayScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     onNext = { viewModel.shiftDay(1) },
                 )
             }
-            item(key = "drives-header") { SectionTitle("Drives") }
+            item(key = "drives-header") { SectionTitle(stringResource(R.string.drv_drives)) }
             if (summary.trips.isEmpty()) {
                 item(key = "empty") { NoDrivesThatDay() }
             } else {
@@ -108,7 +111,7 @@ internal fun DayScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 }
             }
             if (summary.fuelUps.isNotEmpty()) {
-                item(key = "fuel-header") { SectionTitle("Fill-ups") }
+                item(key = "fuel-header") { SectionTitle(stringResource(R.string.drv_fillups)) }
                 items(summary.fuelUps, key = { "fuel-${it.id}" }) { fuelUp ->
                     SwipeToBin(onBin = { viewModel.moveFuelUpToBin(fuelUp.id) }, modifier = Modifier.animateItem()) {
                         FuelUpRow(
@@ -141,9 +144,9 @@ private fun DayCard(summary: DailySummary, isToday: Boolean, onPrevious: () -> U
                     contentColor = onHero,
                     disabledContentColor = onHero.copy(alpha = 0.3f),
                 )
-                HeroArrow(Icons.Rounded.ChevronLeft, "Previous day", enabled = true, onClick = onPrevious)
+                HeroArrow(Icons.Rounded.ChevronLeft, stringResource(R.string.drv_previous_day), enabled = true, onClick = onPrevious)
                 Spacer(Modifier.width(8.dp))
-                HeroArrow(Icons.Rounded.ChevronRight, "Next day", enabled = !isToday, onClick = onNext)
+                HeroArrow(Icons.Rounded.ChevronRight, stringResource(R.string.drv_next_day), enabled = !isToday, onClick = onNext)
             }
 
             CountingKm(summary.distanceMeters, color = onHero)
@@ -151,18 +154,18 @@ private fun DayCard(summary: DailySummary, isToday: Boolean, onPrevious: () -> U
             DayTimeline(summary.trips, summary.date, onHero)
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroStat("Drives", summary.driveCount.toString(), onHero, Modifier.weight(1f))
-                HeroStat("Time", formatDuration(summary.drivingMillis, zero = "0 min"), onHero, Modifier.weight(1f))
-                HeroStat("Avg speed", formatSpeed(summary.averageSpeedMetersPerSecond), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_drives), summary.driveCount.toString(), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_time), formatDuration(summary.drivingMillis, zero = "0 min"), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_avg_speed), formatSpeed(summary.averageSpeedMetersPerSecond), onHero, Modifier.weight(1f))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroStat("Top speed", formatSpeed(summary.topSpeedMetersPerSecond), onHero, Modifier.weight(1f))
-                HeroStat("Spent on fuel", formatMoney(summary.moneySpent), onHero, Modifier.weight(1f))
-                HeroStat("Litres", formatLitres(summary.litresBought), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_top_speed), formatSpeed(summary.topSpeedMetersPerSecond), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_spent_on_fuel), formatMoney(summary.moneySpent), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.drv_litres), formatLitres(summary.litresBought), onHero, Modifier.weight(1f))
             }
             if (summary.otherDriverCount > 0) {
                 Text(
-                    "${summary.otherDriverCount} driven by someone else, not counted",
+                    pluralStringResource(R.plurals.drv_driven_by_others, summary.otherDriverCount, summary.otherDriverCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = onHero.copy(alpha = 0.75f),
                 )
@@ -232,6 +235,6 @@ private fun NoDrivesThatDay() {
             content = MaterialTheme.colorScheme.onSecondaryContainer,
             size = 64.dp,
         )
-        Text("No drives this day", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.drv_no_drives_day), style = MaterialTheme.typography.titleMedium)
     }
 }
