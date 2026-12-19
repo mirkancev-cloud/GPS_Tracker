@@ -81,10 +81,17 @@ data class Trip(
  * Who drove: you, someone else in your car (counts for the car's fuel economy, not
  * your totals), or a drive not in your car at all (counts towards nothing).
  */
-enum class Driver(val label: String) {
-    ME("Me"),
-    SOMEONE_ELSE("Someone else"),
-    NOT_MY_CAR("Not my car"),
+enum class Driver(private val key: String) {
+    ME("lg_driver_me"),
+    SOMEONE_ELSE("lg_driver_someone_else"),
+    NOT_MY_CAR("lg_driver_not_my_car"),
+    ;
+
+    /** In the phone's language. */
+    val label: String get() = Words.get(key)
+
+    /** Always English, for files other programs read. */
+    val labelEnglish: String get() = Words.english(key)
 }
 
 /** A GPS fix recorded during a trip; together these make up the route. */

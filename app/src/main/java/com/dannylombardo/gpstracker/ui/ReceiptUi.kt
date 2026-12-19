@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.net.Uri
 import android.widget.Toast
@@ -84,7 +86,7 @@ internal fun rememberPhotoSource(onSaved: suspend (String) -> Unit): PhotoSource
             try {
                 val name = Receipts.save(context, source)
                 if (fromCamera) withContext(Dispatchers.IO) { Receipts.clearCamera(context) }
-                if (name != null) latestOnSaved(name) else Toast.makeText(context, "Couldn't read that photo", Toast.LENGTH_SHORT).show()
+                if (name != null) latestOnSaved(name) else Toast.makeText(context, context.getString(R.string.fuel_receipt_unreadable), Toast.LENGTH_SHORT).show()
             } finally {
                 busy = false
             }
@@ -105,7 +107,7 @@ internal fun rememberPhotoSource(onSaved: suspend (String) -> Unit): PhotoSource
             try {
                 camera.launch(target)
             } catch (e: ActivityNotFoundException) {
-                Toast.makeText(context, "No camera app found", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.fuel_receipt_no_camera), Toast.LENGTH_SHORT).show()
             }
         },
         choosePhoto = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -125,8 +127,8 @@ internal fun ReceiptSection(receipt: String?, onAdded: (String) -> Unit, onRemov
     val photos = rememberPhotoSource(onSaved = { onAdded(it) })
 
     GroupedSection(
-        header = "Receipt",
-        footer = "Optional. Receipt photos stay on this phone; the backup file doesn't include them.",
+        header = stringResource(R.string.fuel_receipt),
+        footer = stringResource(R.string.fuel_receipt_footer),
     ) {
         when {
             photos.busy -> Row(
@@ -135,23 +137,23 @@ internal fun ReceiptSection(receipt: String?, onAdded: (String) -> Unit, onRemov
             ) {
                 CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(16.dp))
-                Text("Saving photo…", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.fuel_receipt_saving), style = MaterialTheme.typography.bodyLarge)
             }
             receipt != null -> {
                 ReceiptPreview(receipt, onOpen = { viewing = true })
                 RowDivider(inset = 16.dp)
-                GroupedRow("Remove receipt", titleColor = MaterialTheme.apple.red, onClick = onRemove)
+                GroupedRow(stringResource(R.string.fuel_receipt_remove), titleColor = MaterialTheme.apple.red, onClick = onRemove)
             }
             else -> {
                 GroupedRow(
-                    "Choose photo",
+                    stringResource(R.string.fuel_receipt_choose),
                     icon = Icons.Rounded.PhotoLibrary,
                     iconColor = MaterialTheme.apple.blue,
                     onClick = photos.choosePhoto,
                 )
                 RowDivider()
                 GroupedRow(
-                    "Take photo",
+                    stringResource(R.string.fuel_receipt_take),
                     icon = Icons.Rounded.PhotoCamera,
                     iconColor = MaterialTheme.apple.orange,
                     onClick = photos.takePhoto,
@@ -186,19 +188,19 @@ private fun ReceiptPreview(name: String, onOpen: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             if (image != null) {
-                Image(image, contentDescription = "Receipt photo", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                Image(image, contentDescription = stringResource(R.string.fuel_receipt_photo), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
                 Icon(Icons.Rounded.Receipt, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.width(16.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Receipt photo", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.fuel_receipt_photo), style = MaterialTheme.typography.bodyLarge)
             Text(
                 when {
-                    loaded == null -> "Loading…"
-                    image != null -> "Tap to view"
-                    else -> "Not on this phone. Receipt photos aren't in backups."
+                    loaded == null -> stringResource(R.string.fuel_loading)
+                    image != null -> stringResource(R.string.fuel_receipt_tap)
+                    else -> stringResource(R.string.fuel_receipt_missing)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -221,10 +223,10 @@ internal fun ReceiptViewer(name: String, onClose: () -> Unit) {
             val image = loaded?.image
             when {
                 loaded == null -> CircularProgressIndicator(color = Color.White)
-                image == null -> Text("The photo couldn't be opened", color = Color.White)
+                image == null -> Text(stringResource(R.string.fuel_receipt_cant_open), color = Color.White)
                 else -> Image(
                     image,
-                    contentDescription = "Receipt photo",
+                    contentDescription = stringResource(R.string.fuel_receipt_photo),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
@@ -250,7 +252,7 @@ internal fun ReceiptViewer(name: String, onClose: () -> Unit) {
             }
             GlassIconButton(
                 Icons.Rounded.Close,
-                contentDescription = "Close receipt",
+                contentDescription = stringResource(R.string.fuel_receipt_close),
                 onClick = onClose,
                 modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
             )

@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import com.dannylombardo.gpstracker.pro.Pro
 import com.dannylombardo.gpstracker.pro.ProFeature
 import androidx.compose.foundation.background
@@ -95,14 +97,14 @@ internal fun CarFilterRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (cars.size > 1) {
-            Capsule("All cars", selected = viewedCarId == null, onClick = { onSelect(null) })
+            Capsule(stringResource(R.string.fuel_cars_all), selected = viewedCarId == null, onClick = { onSelect(null) })
             cars.forEach { car ->
                 Capsule(car.name, selected = viewedCarId == car.id, onClick = { onSelect(car.id) })
             }
-            Capsule("Cars", selected = false, onClick = onManage, icon = Icons.Rounded.Garage)
+            Capsule(stringResource(R.string.fuel_cars), selected = false, onClick = onManage, icon = Icons.Rounded.Garage)
         } else {
             cars.firstOrNull()?.let { car -> Capsule(car.name, selected = true, onClick = onManage, icon = Icons.Rounded.DirectionsCar) }
-            Capsule("Add a car", selected = false, onClick = onManage, icon = Icons.Rounded.Add)
+            Capsule(stringResource(R.string.fuel_cars_add), selected = false, onClick = onManage, icon = Icons.Rounded.Add)
         }
     }
 }
@@ -159,7 +161,7 @@ internal fun ActiveCarPicker(
             Icon(Icons.Rounded.DirectionsCar, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text("$label ${active?.name.orEmpty()}", color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(Icons.Rounded.ExpandMore, contentDescription = "Change car", tint = color, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.fuel_cars_change), tint = color, modifier = Modifier.size(18.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             cars.forEach { car ->
@@ -195,7 +197,7 @@ internal fun CarsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val listState = rememberLazyListState()
     val scrolled by listState.scrolledState()
 
-    PageScaffold(title = "Your cars", scrolled = scrolled, onBack = onBack) { padding ->
+    PageScaffold(title = stringResource(R.string.fuel_cars_title), scrolled = scrolled, onBack = onBack) { padding ->
         val (allTotals, perCar) = overviews ?: return@PageScaffold
         LazyColumn(
             state = listState,
@@ -209,7 +211,7 @@ internal fun CarsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { AllCarsCard(allTotals, carCount = perCar.size) }
-            item { SectionTitle("Cars") }
+            item { SectionTitle(stringResource(R.string.fuel_cars)) }
             items(perCar, key = { "car-${it.car.id}" }) { overview ->
                 CarCard(
                     overview = overview,
@@ -221,11 +223,11 @@ internal fun CarsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 )
             }
             item {
-                TintedButton("Add a car", onClick = { if (Pro.entitlement(proContext).canAddCar(perCar.size)) adding = true else paywall = true }, icon = Icons.Rounded.Add, modifier = Modifier.fillMaxWidth())
+                TintedButton(stringResource(R.string.fuel_cars_add), onClick = { if (Pro.entitlement(proContext).canAddCar(perCar.size)) adding = true else paywall = true }, icon = Icons.Rounded.Add, modifier = Modifier.fillMaxWidth())
             }
             item {
                 Text(
-                    "New drives go to the car marked \"New drives\". You can move any drive to another car on its page.",
+                    stringResource(R.string.fuel_cars_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp),
@@ -236,7 +238,7 @@ internal fun CarsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
     if (adding) {
         CarNameDialog(
-            title = "Add a car",
+            title = stringResource(R.string.fuel_cars_add),
             initial = "",
             onSave = {
                 adding = false
@@ -247,7 +249,7 @@ internal fun CarsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     }
     renaming?.let { car ->
         CarNameDialog(
-            title = "Rename car",
+            title = stringResource(R.string.fuel_cars_rename_title),
             initial = car.name,
             onSave = {
                 renaming = null
@@ -275,15 +277,15 @@ private fun AllCarsCard(totals: CarStats.Totals, carCount: Int) {
     HeroCard(HeroColors.drive, watermark = Icons.Rounded.Garage) {
         run {
             Text(
-                if (carCount == 1) "All time" else "All $carCount cars, all time",
+                if (carCount == 1) stringResource(R.string.fuel_cars_all_time) else stringResource(R.string.fuel_cars_all_cars_all_time, carCount),
                 style = MaterialTheme.typography.titleMedium,
                 color = onHero,
             )
             BigNumber(kmNumber(totals.distanceMeters), distanceUnit(), color = onHero, style = MaterialTheme.typography.displayMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroStat("Drives", totals.driveCount.toString(), onHero, Modifier.weight(1f))
-                HeroStat("Spent on fuel", formatMoney(totals.moneySpent), onHero, Modifier.weight(1f))
-                HeroStat("Litres", formatLitres(totals.litres), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.fuel_cars_drives), totals.driveCount.toString(), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.fuel_spent_on_fuel), formatMoney(totals.moneySpent), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.fuel_litres), formatLitres(totals.litres), onHero, Modifier.weight(1f))
             }
         }
     }
@@ -316,16 +318,16 @@ private fun CarCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (isActive) {
-                        Pill("New drives", MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+                        Pill(stringResource(R.string.fuel_cars_new_drives), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
                 Box {
                     IconButton(onClick = { menu = true }) {
-                        Icon(Icons.Rounded.MoreVert, contentDescription = "More for ${overview.car.name}")
+                        Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.fuel_cars_more, overview.car.name))
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
-                            text = { Text("Rename") },
+                            text = { Text(stringResource(R.string.fuel_rename)) },
                             leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                             onClick = {
                                 menu = false
@@ -336,7 +338,7 @@ private fun CarCard(
                         VehicleTypeMenuItems(overview.car.id, onPicked = { menu = false })
                         if (canDelete) {
                             DropdownMenuItem(
-                                text = { Text("Delete") },
+                                text = { Text(stringResource(R.string.fuel_delete_short)) },
                                 leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
                                 onClick = {
                                     menu = false
@@ -348,13 +350,13 @@ private fun CarCard(
                 }
             }
             Row(Modifier.fillMaxWidth().padding(end = 12.dp)) {
-                CarFigure("Driven", formatKm(overview.totals.distanceMeters), Modifier.weight(1f))
-                CarFigure("Drives", overview.totals.driveCount.toString(), Modifier.weight(1f))
-                CarFigure("Economy", overview.litresPer100Km?.let(::formatConsumption) ?: "–", Modifier.weight(1.3f))
-                CarFigure("Fuel", formatMoney(overview.totals.moneySpent), Modifier.weight(1f))
+                CarFigure(stringResource(R.string.fuel_cars_driven), formatKm(overview.totals.distanceMeters), Modifier.weight(1f))
+                CarFigure(stringResource(R.string.fuel_cars_drives), overview.totals.driveCount.toString(), Modifier.weight(1f))
+                CarFigure(stringResource(R.string.fuel_cars_economy), overview.litresPer100Km?.let(::formatConsumption) ?: "–", Modifier.weight(1.3f))
+                CarFigure(stringResource(R.string.fuel_title), formatMoney(overview.totals.moneySpent), Modifier.weight(1f))
             }
             if (!isActive) {
-                TintedButton("Use for new drives", onClick = onMakeActive, modifier = Modifier.padding(end = 12.dp).fillMaxWidth())
+                TintedButton(stringResource(R.string.fuel_cars_use_for_new), onClick = onMakeActive, modifier = Modifier.padding(end = 12.dp).fillMaxWidth())
             }
         }
     }
@@ -379,15 +381,15 @@ private fun CarNameDialog(title: String, initial: String, onSave: (String) -> Un
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Name") },
-                placeholder = { Text("e.g. Civic, Work truck") },
+                label = { Text(stringResource(R.string.fuel_name)) },
+                placeholder = { Text(stringResource(R.string.fuel_cars_name_hint)) },
                 singleLine = true,
             )
         },
         confirmButton = {
-            TextButton(enabled = name.isNotBlank(), onClick = { onSave(name) }) { Text("Save") }
+            TextButton(enabled = name.isNotBlank(), onClick = { onSave(name) }) { Text(stringResource(R.string.fuel_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.fuel_cancel)) } },
     )
 }
 
@@ -399,21 +401,21 @@ private fun DeleteCarDialog(car: Car, others: List<Car>, onDelete: (Long?) -> Un
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
-        title = { Text("Delete ${car.name}?") },
+        title = { Text(stringResource(R.string.fuel_cars_delete_title, car.name)) },
         text = {
             Column(Modifier.selectableGroup()) {
-                Text("What should happen to its drives and fill-ups?", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.fuel_cars_delete_question), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 others.forEach { other ->
-                    ChoiceRow("Move them to ${other.name}", selected = moveTo == other.id, onClick = { moveTo = other.id })
+                    ChoiceRow(stringResource(R.string.fuel_cars_delete_move, other.name), selected = moveTo == other.id, onClick = { moveTo = other.id })
                 }
-                ChoiceRow("Delete them for good", selected = moveTo == null, onClick = { moveTo = null })
+                ChoiceRow(stringResource(R.string.fuel_cars_delete_all), selected = moveTo == null, onClick = { moveTo = null })
             }
         },
         confirmButton = {
-            TextButton(onClick = { onDelete(moveTo) }) { Text("Delete car", color = MaterialTheme.apple.red) }
+            TextButton(onClick = { onDelete(moveTo) }) { Text(stringResource(R.string.fuel_cars_delete), color = MaterialTheme.apple.red) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.fuel_cancel)) } },
     )
 }
 
@@ -434,7 +436,7 @@ private fun ChoiceRow(text: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 /**
- * The car switch for a page's top bar: the car you're looking at (or "All cars") with a
+ * The car switch for a page's top bar: the car you're looking at (or stringResource(R.string.fuel_cars_all)) with a
  * drop-down to pick another, add one or manage them. Replaces the row of chips that used
  * to sit under every title.
  */
@@ -445,8 +447,8 @@ internal fun CarMenuButton(viewModel: MainViewModel) {
     var open by remember { mutableStateOf(false) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val label = when {
-        cars.size > 1 && viewedCarId == null -> "All cars"
-        else -> cars.firstOrNull { it.id == viewedCarId }?.name ?: cars.firstOrNull()?.name ?: "Car"
+        cars.size > 1 && viewedCarId == null -> stringResource(R.string.fuel_cars_all)
+        else -> cars.firstOrNull { it.id == viewedCarId }?.name ?: cars.firstOrNull()?.name ?: stringResource(R.string.fuel_car)
     }
     Box {
         androidx.compose.material3.Surface(
@@ -472,7 +474,7 @@ internal fun CarMenuButton(viewModel: MainViewModel) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                Icon(Icons.Rounded.ExpandMore, contentDescription = "Change car", modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.fuel_cars_change), modifier = Modifier.size(18.dp))
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -483,7 +485,7 @@ internal fun CarMenuButton(viewModel: MainViewModel) {
             }
             if (cars.size > 1) {
                 DropdownMenuItem(
-                    text = { Text("All cars") },
+                    text = { Text(stringResource(R.string.fuel_cars_all)) },
                     leadingIcon = { CheckOrSpace(viewedCarId == null) },
                     onClick = { pick(null) },
                 )
@@ -496,7 +498,7 @@ internal fun CarMenuButton(viewModel: MainViewModel) {
                 }
                 androidx.compose.material3.HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text("Manage cars") },
+                    text = { Text(stringResource(R.string.fuel_cars_manage)) },
                     leadingIcon = { Icon(Icons.Rounded.Garage, contentDescription = null) },
                     onClick = {
                         open = false
@@ -513,7 +515,7 @@ internal fun CarMenuButton(viewModel: MainViewModel) {
                     androidx.compose.material3.HorizontalDivider()
                 }
                 DropdownMenuItem(
-                    text = { Text("Add another car") },
+                    text = { Text(stringResource(R.string.fuel_cars_add_another)) },
                     leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                     onClick = {
                         open = false
@@ -521,7 +523,7 @@ internal fun CarMenuButton(viewModel: MainViewModel) {
                     },
                 )
                 DropdownMenuItem(
-                    text = { Text("Rename or edit cars") },
+                    text = { Text(stringResource(R.string.fuel_cars_rename_or_edit)) },
                     leadingIcon = { Icon(Icons.Rounded.Garage, contentDescription = null) },
                     onClick = {
                         open = false

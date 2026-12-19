@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,7 +45,7 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
     if (!agreed) {
         AlertDialog(
             onDismissRequest = onDone,
-            title = { Text(if (french) "Avant de signaler un prix" else "Before you report a price") },
+            title = { TextstringResource(R.string.fuel_shared_terms_title) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SharedPrices.terms(french).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
@@ -53,9 +55,9 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
                 TextButton(onClick = {
                     SharedPriceStore.acceptTerms(context)
                     agreed = true
-                }) { Text(if (french) "J'accepte" else "I agree") }
+                }) { TextstringResource(R.string.fuel_shared_agree) }
             },
-            dismissButton = { TextButton(onClick = onDone) { Text(if (french) "Annuler" else "Cancel") } },
+            dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.fuel_cancel)) } },
         )
         return
     }
@@ -64,14 +66,10 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
     var sending by remember { mutableStateOf(false) }
     val price = SharedPrices.parseCents(text)
     val problem = price?.let { SharedPrices.problem(grade, it, item.price) }
-    val gradeName = if (french) when (grade) {
-        FuelGrade.PREMIUM -> "Super"
-        FuelGrade.DIESEL -> "Diesel"
-        else -> "Ordinaire"
-    } else grade.label
+    val gradeName = grade.label
     AlertDialog(
         onDismissRequest = onDone,
-        title = { Text(if (french) "Signaler ce prix" else "Report this price") },
+        title = { TextstringResource(R.string.fuel_shared_report_title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -81,7 +79,7 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it.take(6) },
-                    label = { Text(if (french) "Prix à la pompe, en cents le litre" else "Price at the pump, cents per litre") },
+                    label = { TextstringResource(R.string.fuel_shared_price_label) },
                     suffix = { Text("¢") },
                     singleLine = true,
                     isError = price == null || problem != null,
@@ -89,11 +87,11 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
                     modifier = Modifier.fillMaxWidth(),
                 )
                 val note = when {
-                    price == null -> if (french) "Entrez un prix comme 157.9." else "Type a price like 157.9."
+                    price == null -> stringResource(R.string.fuel_shared_type_price)
                     problem == SharedPrices.Problem.FAR_FROM_POSTED ->
-                        if (french) "C'est très loin du prix de la Régie pour cette station. Vérifiez le chiffre." else "That's a long way from the Régie's price for this station. Check the number."
-                    problem != null -> if (french) "Ce prix n'est pas plausible." else "That price isn't plausible."
-                    else -> if (french) "Seuls la station, le carburant, le prix et l'heure sont partagés." else "Only the station, the grade, the price and the time are shared."
+                        stringResource(R.string.fuel_shared_far)
+                    problem != null -> stringResource(R.string.fuel_shared_implausible)
+                    else -> stringResource(R.string.fuel_shared_what)
                 }
                 Text(note, style = MaterialTheme.typography.bodySmall, color = if (price == null || problem != null) MaterialTheme.apple.red else MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -106,18 +104,18 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
                     scope.launch {
                         val sent = SharedPriceStore.report(context, SharedPrices.stationId(item.station), grade, price ?: return@launch)
                         val message = when (sent) {
-                            SharedPriceStore.Sent.OK -> if (french) "Merci, prix partagé." else "Thanks, price shared."
-                            SharedPriceStore.Sent.TOO_SOON -> if (french) "Un signalement à la fois : réessayez dans deux minutes." else "One report at a time: try again in two minutes."
-                            SharedPriceStore.Sent.REFUSED -> if (french) "Le serveur a refusé ce signalement." else "The server didn't accept that report."
-                            SharedPriceStore.Sent.FAILED -> if (french) "Envoi impossible. Vérifiez la connexion." else "Couldn't send it. Check your connection."
+                            SharedPriceStore.Sent.OK -> context.getString(R.string.fuel_shared_sent)
+                            SharedPriceStore.Sent.TOO_SOON -> context.getString(R.string.fuel_shared_too_soon)
+                            SharedPriceStore.Sent.REFUSED -> context.getString(R.string.fuel_shared_refused)
+                            SharedPriceStore.Sent.FAILED -> context.getString(R.string.fuel_shared_failed)
                         }
                         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                         onDone()
                     }
                 },
-            ) { Text(if (french) "Partager" else "Share") }
+            ) { TextstringResource(R.string.fuel_shared_share) }
         },
-        dismissButton = { TextButton(onClick = onDone) { Text(if (french) "Annuler" else "Cancel") } },
+        dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.fuel_cancel)) } },
     )
 }
 
@@ -135,13 +133,10 @@ internal fun SharedPricesSettings() {
         SharedPriceStore.setOn(context, value)
     }
     GroupedSection(
-        footer = "Quebec only, off unless you turn it on. Shows prices other drivers reported beside the Régie's, marked as a driver's report " +
-            "with its age, and lets you report one by tapping a station. A report is the station, the fuel grade, the price and the time, " +
-            "nothing about you, and it's deleted after 7 days. Reports are kept in Google's Firestore database in Montréal; " +
-            "no account or sign-in is used.",
+        footer = stringResource(R.string.fuel_shared_setting_footer),
     ) {
         GroupedRow(
-            "Prices shared by drivers",
+            stringResource(R.string.fuel_shared_setting),
             icon = Icons.Rounded.Groups,
             iconColor = MaterialTheme.apple.teal,
             onClick = { set(!on) },

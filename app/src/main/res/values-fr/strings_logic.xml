@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les mots de la logique (clés lg_), cherchés par nom via data/Words.kt. -->
+<resources>
+    <!-- Units -->
+    <string name="lg_unit_miles">Milles</string>
+    <string name="lg_unit_kilometres">Kilomètres</string>
+    <string name="lg_unit_gallons">Gallons</string>
+    <string name="lg_unit_litres">Litres</string>
+    <string name="lg_unit_price_per_gallon">Prix au gallon</string>
+    <string name="lg_unit_price_per_litre">Prix au litre</string>
+    <!-- Who drove -->
+    <string name="lg_driver_me">Moi</string>
+    <string name="lg_driver_someone_else">Quelqu\'un d\'autre</string>
+    <string name="lg_driver_not_my_car">Pas ma voiture</string>
+    <!-- Business or personal -->
+    <string name="lg_purpose_business">Affaires</string>
+    <string name="lg_purpose_personal">Personnel</string>
+    <!-- Fuel grades -->
+    <string name="lg_grade_regular">Ordinaire</string>
+    <string name="lg_grade_mid">Intermédiaire</string>
+    <string name="lg_grade_mid_short">Interm.</string>
+    <string name="lg_grade_premium">Super</string>
+    <string name="lg_grade_diesel">Diesel</string>
+    <!-- Unit systems -->
+    <string name="lg_units_metric_detail">km, km/h, litres, L/100 km</string>
+    <string name="lg_units_us">Milles (É.-U.)</string>
+    <string name="lg_units_us_detail">mi, mi/h, gallons américains, mi/gal</string>
+    <string name="lg_units_uk">Milles (R.-U.)</string>
+    <string name="lg_units_uk_detail">mi, mi/h, litres, mi/gal (gallon impérial)</string>
+    <!-- I wasn't driving -->
+    <string name="lg_not_driving_passenger">Passager</string>
+    <string name="lg_not_driving_bus">Autobus</string>
+    <string name="lg_not_driving_train">Train</string>
+    <string name="lg_not_driving_rideshare">Covoiturage payant</string>
+    <!-- Drive search -->
+    <string name="lg_filter_any_purpose">Tous les motifs</string>
+    <string name="lg_filter_unsorted">À classer</string>
+    <string name="lg_range_this_week">Cette semaine</string>
+    <string name="lg_range_this_month">Ce mois-ci</string>
+    <string name="lg_range_last_30">30 derniers jours</string>
+    <string name="lg_range_this_year">Cette année</string>
+    <!-- Setup checklist -->
+    <string name="lg_setup_car">Nommez votre voiture</string>
+    <string name="lg_setup_car_detail">Pour que trajets et pleins aillent à la bonne</string>
+    <string name="lg_setup_battery">Gardez le suivi actif</string>
+    <string name="lg_setup_battery_detail">Empêchez l\'économiseur de batterie d\'endormir Driven</string>
+    <string name="lg_setup_bluetooth">Choisissez le Bluetooth de votre voiture</string>
+    <string name="lg_setup_bluetooth_detail">Les trajets commencent dès que le téléphone se connecte</string>
+    <string name="lg_setup_fill_up">Notez votre premier plein</string>
+    <string name="lg_setup_fill_up_detail">Le début de votre vraie consommation</string>
+    <string name="lg_setup_sort">Classez votre premier trajet</string>
+    <string name="lg_setup_sort_detail">Indiquez affaires ou personnel</string>
+    <string name="lg_setup_progress">%1$d sur %2$d terminés</string>
+    <!-- Vehicle types -->
+    <string name="lg_vehicle_car">Voiture ou camion</string>
+    <string name="lg_vehicle_car_noun">voiture</string>
+    <string name="lg_vehicle_motorcycle">Moto</string>
+    <string name="lg_vehicle_motorcycle_noun">moto</string>
+    <string name="lg_vehicle_snowmobile">Motoneige</string>
+    <string name="lg_vehicle_snowmobile_noun">motoneige</string>
+    <string name="lg_vehicle_atv">VTT ou côte à côte</string>
+    <string name="lg_vehicle_atv_noun">VTT</string>
+    <string name="lg_vehicle_trip_drive">trajet</string>
+    <string name="lg_vehicle_trip_ride">sortie</string>
+    <string name="lg_vehicle_job_chain_lube">Nettoyage et graissage de la chaîne</string>
+    <string name="lg_vehicle_job_chain">Chaîne et pignons</string>
+    <string name="lg_vehicle_job_track">Vérification de la chenille et des glissières</string>
+    <string name="lg_vehicle_job_runners">Lisses de skis (carbures)</string>
+    <string name="lg_vehicle_job_chaincase">Huile du carter de chaîne</string>
+    <string name="lg_vehicle_job_air_filter">Nettoyage du filtre à air</string>
+    <string name="lg_vehicle_job_driveline">Vérification des soufflets et de la transmission</string>
+    <!-- Maintenance jobs -->
+    <string name="lg_job_oil">Vidange d\'huile</string>
+    <string name="lg_job_tire_rotation">Permutation des pneus</string>
+    <string name="lg_job_tire_swap">Changement de pneus saisonnier</string>
+    <string name="lg_job_brakes">Inspection des freins</string>
+    <string name="lg_job_air_filter">Filtre à air du moteur</string>
+    <string name="lg_job_cabin_filter">Filtre à air de l\'habitacle</string>
+    <string name="lg_job_spark_plugs">Bougies d\'allumage</string>
+    <string name="lg_job_coolant">Vidange du liquide de refroidissement</string>
+    <string name="lg_job_transmission">Huile à transmission</string>
+    <string name="lg_job_battery">Vérification de la batterie</string>
+    <string name="lg_job_wipers">Essuie-glaces</string>
+    <string name="lg_job_inspection">Inspection de sécurité</string>
+    <string name="lg_job_wash">Lavage et esthétique</string>
+    <string name="lg_job_other">Autre</string>
+</resources>

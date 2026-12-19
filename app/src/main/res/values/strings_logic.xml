@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words used by the plain-Kotlin logic, looked up by name through data/Words.kt (keys start with lg_). After changing this file run tools/strings/gen_logic_strings.py. -->
+<resources>
+    <!-- Units -->
+    <string name="lg_unit_miles">Miles</string>
+    <string name="lg_unit_kilometres">Kilometres</string>
+    <string name="lg_unit_gallons">Gallons</string>
+    <string name="lg_unit_litres">Litres</string>
+    <string name="lg_unit_price_per_gallon">Price per gallon</string>
+    <string name="lg_unit_price_per_litre">Price per litre</string>
+    <!-- Who drove -->
+    <string name="lg_driver_me">Me</string>
+    <string name="lg_driver_someone_else">Someone else</string>
+    <string name="lg_driver_not_my_car">Not my car</string>
+    <!-- Business or personal -->
+    <string name="lg_purpose_business">Business</string>
+    <string name="lg_purpose_personal">Personal</string>
+    <!-- Fuel grades -->
+    <string name="lg_grade_regular">Regular</string>
+    <string name="lg_grade_mid">Mid-grade</string>
+    <string name="lg_grade_mid_short">Mid</string>
+    <string name="lg_grade_premium">Premium</string>
+    <string name="lg_grade_diesel">Diesel</string>
+    <!-- Unit systems -->
+    <string name="lg_units_metric_detail">km, km/h, litres, L/100km</string>
+    <string name="lg_units_us">Miles (US)</string>
+    <string name="lg_units_us_detail">mi, mph, US gallons, mpg</string>
+    <string name="lg_units_uk">Miles (UK)</string>
+    <string name="lg_units_uk_detail">mi, mph, litres, mpg (imperial gallon)</string>
+    <!-- I wasn't driving -->
+    <string name="lg_not_driving_passenger">Passenger</string>
+    <string name="lg_not_driving_bus">Bus</string>
+    <string name="lg_not_driving_train">Train</string>
+    <string name="lg_not_driving_rideshare">Rideshare</string>
+    <!-- Drive search -->
+    <string name="lg_filter_any_purpose">Any purpose</string>
+    <string name="lg_filter_unsorted">Unsorted</string>
+    <string name="lg_range_this_week">This week</string>
+    <string name="lg_range_this_month">This month</string>
+    <string name="lg_range_last_30">Last 30 days</string>
+    <string name="lg_range_this_year">This year</string>
+    <!-- Setup checklist -->
+    <string name="lg_setup_car">Name your car</string>
+    <string name="lg_setup_car_detail">So drives and fill-ups land on the right one</string>
+    <string name="lg_setup_battery">Keep tracking alive</string>
+    <string name="lg_setup_battery_detail">Stop the phone\'s battery saver from putting Driven to sleep</string>
+    <string name="lg_setup_bluetooth">Pick your car\'s Bluetooth</string>
+    <string name="lg_setup_bluetooth_detail">Drives start the moment the phone connects</string>
+    <string name="lg_setup_fill_up">Log your first fill-up</string>
+    <string name="lg_setup_fill_up_detail">The start of your real L/100km</string>
+    <string name="lg_setup_sort">Sort your first drive</string>
+    <string name="lg_setup_sort_detail">Mark one business or personal</string>
+    <string name="lg_setup_progress">%1$d of %2$d done</string>
+    <!-- Vehicle types -->
+    <string name="lg_vehicle_car">Car or truck</string>
+    <string name="lg_vehicle_car_noun">car</string>
+    <string name="lg_vehicle_motorcycle">Motorcycle</string>
+    <string name="lg_vehicle_motorcycle_noun">bike</string>
+    <string name="lg_vehicle_snowmobile">Snowmobile</string>
+    <string name="lg_vehicle_snowmobile_noun">sled</string>
+    <string name="lg_vehicle_atv">ATV or side-by-side</string>
+    <string name="lg_vehicle_atv_noun">ATV</string>
+    <string name="lg_vehicle_trip_drive">drive</string>
+    <string name="lg_vehicle_trip_ride">ride</string>
+    <string name="lg_vehicle_job_chain_lube">Chain clean and lube</string>
+    <string name="lg_vehicle_job_chain">Chain and sprockets</string>
+    <string name="lg_vehicle_job_track">Track and slides check</string>
+    <string name="lg_vehicle_job_runners">Ski runners (carbides)</string>
+    <string name="lg_vehicle_job_chaincase">Chaincase oil</string>
+    <string name="lg_vehicle_job_air_filter">Air filter clean</string>
+    <string name="lg_vehicle_job_driveline">CV boots and driveline check</string>
+    <!-- Maintenance jobs -->
+    <string name="lg_job_oil">Oil change</string>
+    <string name="lg_job_tire_rotation">Tire rotation</string>
+    <string name="lg_job_tire_swap">Seasonal tire swap</string>
+    <string name="lg_job_brakes">Brake inspection</string>
+    <string name="lg_job_air_filter">Engine air filter</string>
+    <string name="lg_job_cabin_filter">Cabin air filter</string>
+    <string name="lg_job_spark_plugs">Spark plugs</string>
+    <string name="lg_job_coolant">Coolant flush</string>
+    <string name="lg_job_transmission">Transmission fluid</string>
+    <string name="lg_job_battery">Battery check</string>
+    <string name="lg_job_wipers">Wiper blades</string>
+    <string name="lg_job_inspection">Safety inspection</string>
+    <string name="lg_job_wash">Wash &amp; detail</string>
+    <string name="lg_job_other">Other</string>
+</resources>
