@@ -195,6 +195,11 @@ internal fun GarageScreen(
                 com.dannylombardo.gpstracker.ui.GroupedRow(gs(R.string.gar_road_trips), subtitle = gs(R.string.gar_several_days_of_driving_as_one_trip), showChevron = true, onClick = { vm.open(GaragePage.RoadTrips) })
             }
         }
+        item(key = "obd") {
+            com.dannylombardo.gpstracker.ui.GroupedSection {
+                com.dannylombardo.gpstracker.ui.GroupedRow(gs(R.string.obd_title), subtitle = gs(R.string.obd_garage_row_hint), showChevron = true, onClick = { vm.open(GaragePage.Obd) })
+            }
+        }
         garage?.let { g -> beforeYouBuyItem(g) }
         heatmapItem()
         item(key = "owning-title") { SectionTitle(gs(R.string.gar_owning_it)) }
