@@ -2,6 +2,7 @@ package com.dannylombardo.gpstracker.garage
 
 import android.content.Context
 import androidx.core.content.edit
+import com.dannylombardo.gpstracker.pro.Pro
 
 /**
  * Settings that live in small preference files next to the database and belong in a
@@ -46,11 +47,15 @@ object BackupPrefs {
     }
 
     fun export(context: Context): Map<String, Any?> =
-        entries(FILES.associateWith { context.getSharedPreferences(it, Context.MODE_PRIVATE).all })
+        entries(FILES.associateWith { context.getSharedPreferences(it, Context.MODE_PRIVATE).all }) +
+            // When the app was first installed, so founding-member status survives a new phone.
+            listOfNotNull(Pro.firstInstall(context)?.let { name(Pro.FILE, Pro.KEY_FIRST_INSTALL) to it })
 
     /** Puts back what [export] saved, replacing what the phone had. */
     fun import(context: Context, values: Map<String, Any?>) {
         val plan = plan(values)
+        // Never replaced, only moved earlier: the oldest install date known wins.
+        Pro.rememberInstall(context, (values[name(Pro.FILE, Pro.KEY_FIRST_INSTALL)] as? Number)?.toLong())
         for (file in listOf(BUDGET, PHEV)) {
             context.getSharedPreferences(file, Context.MODE_PRIVATE).edit {
                 clear()

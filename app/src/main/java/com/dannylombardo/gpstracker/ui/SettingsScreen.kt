@@ -337,6 +337,14 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
             ReportProblemSection()
 
+            if (com.dannylombardo.gpstracker.pro.ProConfig.ENABLED) {
+                var showPro by remember { mutableStateOf(false) }
+                if (showPro) ProScreen(null, onClose = { showPro = false })
+                GroupedSection(header = "Driven Pro") {
+                    GroupedRow("What's in Pro", subtitle = "And what stays free", showChevron = true, onClick = { showPro = true })
+                }
+            }
+
             GroupedSection(header = "About") {
                 GroupedRow(
                     "Privacy",

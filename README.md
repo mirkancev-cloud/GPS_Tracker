@@ -540,6 +540,20 @@ can be changed by tapping it, and a plug-in hybrid's kWh/100km is worked out ove
 kilometres once you enter its gas-only L/100km (none is shown before that). The backup file
 also carries each car's whole-car budget, the warranty list and each car's vehicle type.
 
+## Pro plan (built, switched off)
+
+The groundwork for a paid plan is in the code but dormant: `ProConfig.ENABLED` in
+`pro/Entitlement.kt` is `false`, so nothing is locked, no price is shown and today's users see no
+change. There is no purchase code at all; `ProBilling` in `pro/Pro.kt` marks where Google Play
+Billing would plug in, and until it does the paywall's buttons are disabled.
+
+What's decided and encoded (and tested in `EntitlementTest`): free keeps unlimited logging, fuel,
+2 cars, backups and the business logbook for the last 30 days; Pro is C$5.99 a month, C$49.99 a
+year after a 14-day trial, or C$99.99 once; anyone who installed before Pro launches is a
+founding member with everything free for life; and the price someone subscribes at never rises
+for them. The app records its first-install date now (and carries it in the backup file) so
+founding members can be recognised. The paywall shows the free plan first and closes in one tap.
+
 ## Report a problem
 
 If the app crashes, it saves a short report on the phone: the error, the app version, the

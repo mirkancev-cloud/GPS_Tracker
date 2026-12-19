@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.pro.Pro
+import com.dannylombardo.gpstracker.pro.ProFeature
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -184,6 +186,10 @@ internal fun CarsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val activeCar by viewModel.activeCar.collectAsStateWithLifecycle()
     val cars by viewModel.cars.collectAsStateWithLifecycle()
     var adding by remember { mutableStateOf(false) }
+    // The free plan's car limit; never reached while Pro's master switch is off.
+    val proContext = androidx.compose.ui.platform.LocalContext.current
+    var paywall by remember { mutableStateOf(false) }
+    if (paywall) ProScreen(ProFeature.MORE_CARS, onClose = { paywall = false })
     var renaming by remember { mutableStateOf<Car?>(null) }
     var deleting by remember { mutableStateOf<Car?>(null) }
     val listState = rememberLazyListState()
@@ -215,7 +221,7 @@ internal fun CarsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 )
             }
             item {
-                TintedButton("Add a car", onClick = { adding = true }, icon = Icons.Rounded.Add, modifier = Modifier.fillMaxWidth())
+                TintedButton("Add a car", onClick = { if (Pro.entitlement(proContext).canAddCar(perCar.size)) adding = true else paywall = true }, icon = Icons.Rounded.Add, modifier = Modifier.fillMaxWidth())
             }
             item {
                 Text(

@@ -403,6 +403,8 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
     var logbookYear by remember { mutableStateOf(today.year) }
     val logbook = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(csv)) { uri -> uri?.let { vm.exportLogbook(logbookYear, it) } }
     val resale = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri -> uri?.let(vm::exportResaleReport) }
+    var logbookPaywall by remember { mutableStateOf(false) }
+    if (logbookPaywall) com.dannylombardo.gpstracker.ui.ProScreen(com.dannylombardo.gpstracker.pro.ProFeature.FULL_LOGBOOK, onClose = { logbookPaywall = false })
     var packYear by remember { mutableStateOf(today.year) }
     val pack = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri -> uri?.let { vm.exportAccountantPack(packYear, it) } }
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri -> uri?.let { vm.exportPdf(ranges[pdfRange], it) } }
@@ -457,6 +459,15 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
                 header = "Business logbook",
                 footer = "Every drive you marked Business: date, where from and to, the reason and the km, plus each car's total km and business share, as the CRA asks. Mark drives on each drive's page.",
             ) {
+                if (!com.dannylombardo.gpstracker.pro.Pro.entitlement(androidx.compose.ui.platform.LocalContext.current).allows(com.dannylombardo.gpstracker.pro.ProFeature.FULL_LOGBOOK)) {
+                    GroupedRow(
+                        "On the free plan the logbook covers the last ${com.dannylombardo.gpstracker.pro.ProConfig.FREE_LOGBOOK_DAYS} days",
+                        subtitle = "See what Pro adds",
+                        showChevron = true,
+                        onClick = { logbookPaywall = true },
+                    )
+                    RowDivider()
+                }
                 listOf(today.year, today.year - 1).forEachIndexed { index, year ->
                     if (index > 0) RowDivider()
                     GroupedRow(

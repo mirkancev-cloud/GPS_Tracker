@@ -694,8 +694,11 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
                 ?: String.format(java.util.Locale.US, "%.5f, %.5f", lat, lon)
         }
         val readings = odometerReadings.value
+        // The free plan's logbook reaches back 30 days; no limit while Pro's master switch is off.
+        val from = com.dannylombardo.gpstracker.pro.Pro.entitlement(app).logbookFrom(System.currentTimeMillis())
+        val trips = allTrips.value.filter { from == null || it.startTime >= from }
         return withContext(Dispatchers.Default) {
-            val y = Logbook.year(year, allTrips.value, cars, zone, readings)
+            val y = Logbook.year(year, trips, cars, zone, readings)
             Logbook.csv(y, cars, zone, miles = Logbook.inMiles(java.util.Locale.getDefault().country, com.dannylombardo.gpstracker.data.Units.system)) { t ->
                 if (t.isManual) {
                     t.fromPlace to t.toPlace
