@@ -1,0 +1,61 @@
+Driven enregistre chaque trajet tout seul et vous dit l'essentiel : la distance, le coût et l'état de votre auto. Pas de compte, pas d'abonnement. Vos trajets restent sur votre téléphone.
+
+CHAQUE TRAJET, ENREGISTRÉ POUR VOUS
+• Les trajets commencent et finissent tout seuls (capteurs du téléphone et, au choix, Bluetooth de l'auto). Le GPS ne sert que quand vous roulez.
+• Pour chaque trajet : parcours sur la carte, distance, durée, vitesses, et une note de conduite sur 100.
+• Indiquez qui conduisait, classez Affaires ou Personnel, ajoutez péages et stationnement, ou entrez un trajet à la main.
+• Recherche, résumé de la semaine et rappel de l'endroit où vous êtes stationné.
+
+VOTRE VRAIE CONSOMMATION
+• Notez un plein en quelques touches ou photographiez l'afficheur de la pompe.
+• Consommation mesurée de plein à plein : le vrai chiffre de votre auto.
+• Coût en essence de chaque trajet, vos prix mois par mois et autonomie estimée.
+• Au Québec : les stations près de vous et leurs prix, tirés du fichier ouvert de la Régie de l'énergie. Les prix peuvent être dépassés; vérifiez à la pompe. Driven n'est pas affilié au gouvernement du Québec.
+
+VOTRE GARAGE
+• Plusieurs véhicules, motos, motoneiges et VTT compris.
+• Entretien décompté selon vos vrais kilomètres, avec rappels.
+• Garanties, jeux de pneus, kilométrage de location et coffre à gants (assurance, immatriculation).
+• Budget mensuel pour toute l'auto, avec un montant à mettre de côté pour les dépenses à venir.
+• Coût réel de possession et calculateur « Avant d'acheter ».
+• Fiche de l'auto : plaque, NIV, pneus, huile et essuie-glaces.
+
+POUR LE TRAVAIL ET LES IMPÔTS
+• Registre des déplacements d'affaires : date, lieux, raison et kilomètres.
+• Exportation CSV et PDF, dossier de fin d'année pour votre comptable, fichiers pour QuickBooks et Wave.
+• Les montants par kilomètre affichés sont des estimations, pas des conseils fiscaux.
+
+MIEUX CONNAÎTRE SA CONDUITE
+• Note de conduite par semaine avec un conseil concret, et série de jours en douceur.
+• Une carte de chaleur des routes que vous empruntez, faite sur votre téléphone.
+• Estimations de CO2, bilans, records personnels et badges.
+• Résumé de conduite d'une page, à remettre à un assureur si vous le voulez. Ni parcours ni adresse.
+
+COURSE (ROUTES FERMÉES ET CIRCUITS SEULEMENT)
+• Chronomètre : 0-100 km/h, quart de mille, reprises, freinage et vos propres mesures.
+• Chronomètre de tours avec secteurs, et lignes de départ pour cinq circuits de la région, à vérifier à votre première visite.
+• Comparaison d'essais, export CSV et GPX, fiche à partager.
+• Temps tirés du GPS et des capteurs du téléphone : des estimations, pas des temps officiels.
+
+PARTICULARITÉS DU QUÉBEC
+• Rappel des pneus d'hiver pour la règle du 1er décembre au 15 mars.
+• En option : rappels des sites de radar photo (liste de Données Québec, qui peut être incomplète ou dépassée). Un rappel de vérifier votre vitesse, rien de plus.
+• En option : vérification du siège arrière à la fin d'un trajet. Ce n'est qu'un rappel et il ne faut jamais s'y fier.
+
+VIE PRIVÉE D'ABORD
+• Pas de compte, pas de publicité, pas d'outil d'analyse.
+• Vos données sont gardées sur votre téléphone. Les sauvegardes vont seulement où vous le choisissez.
+• Certaines fonctions téléchargent des données publiques (cartes, stations, prix, rappels, radars). La page Confidentialité de l'appli dit lesquelles et ce qui est envoyé.
+• Tout supprimer d'un coup, en tout temps.
+
+À VOTRE GOÛT
+• Clair ou sombre, thèmes de couleurs, km ou milles, votre devise.
+• Trois widgets et une tuile de réglages rapides.
+• Fonctionne avec TalkBack et les grandes polices.
+• Importation de MileIQ, Driversnote, Fuelly et Drivvo.
+
+L'interface de l'appli est en anglais pour le moment.
+
+Driven a besoin de l'accès à la position « en tout temps » pour enregistrer les trajets quand l'appli est fermée. Vous pouvez refuser et démarrer vos trajets vous-même.
+
+Gardez les yeux sur la route et n'utilisez jamais le téléphone en conduisant.

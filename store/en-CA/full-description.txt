@@ -1,0 +1,59 @@
+Driven logs every drive by itself and turns it into what you actually want to know: how far you went, what it cost, and how your car is doing. There is no account to create and no subscription screen. Your drives are kept on your phone.
+
+EVERY DRIVE, LOGGED FOR YOU
+• Drives start and stop on their own, using your phone's motion sensors and, if you like, your car's Bluetooth. GPS only runs while you drive.
+• Each drive has its route on a map, distance, time, average and top speed, a speed chart and a smoothness score out of 100.
+• Tell it who was driving, mark a drive Business or Personal, add tolls and parking, or type in a trip the phone missed.
+• Search your drives, see each week at a glance, find where you parked.
+
+REAL FUEL ECONOMY
+• Log a fill-up in a few taps, or scan the pump display with the camera.
+• Consumption is measured full tank to full tank, so the L/100 km (or mpg) is your car's real number.
+• See what each drive cost in fuel, your own gas prices month by month, and an estimate of range left.
+• In Quebec: nearby stations and their posted prices, from the open file published by the Régie de l'énergie. Prices can be out of date; check the pump. Driven is not affiliated with the Government of Quebec.
+
+YOUR GARAGE
+• Several cars, each with its own numbers. Motorcycles, snowmobiles and ATVs too.
+• Maintenance that counts down by the kilometres you really drive, with reminders.
+• Warranty tracker, tire sets, lease kilometres, and a glovebox for insurance and registration dates.
+• A monthly budget for the whole car, with a suggested amount to set aside for costs that are coming.
+• True cost of ownership, and a "Before you buy" calculator to compare another car with yours.
+• A car card with plate, VIN, tire size, oil and wiper sizes, ready to show at the parts counter.
+
+FOR WORK AND TAXES
+• A business logbook with the date, places, reason and kilometres of each business drive.
+• Exports as CSV and PDF, a year-end pack for your accountant, and files laid out for QuickBooks and Wave.
+• The per-kilometre figures shown are estimates, not tax advice.
+
+INSIGHTS
+• Driving score by week with one concrete tip, and a safe-driving streak.
+• A heatmap of the roads you drive, made on your phone.
+• CO2 estimates, monthly and yearly recaps, personal bests and badges.
+• A one-page driving summary you can choose to give an insurer. It has no routes or addresses.
+
+RACING (CLOSED ROADS AND TRACKS ONLY)
+• Performance timer: 0-100 km/h, 0-60 mph, 1/4 mile, roll-ons and braking, plus your own custom figures.
+• Lap timer with sectors and a best-lap gap, and starting lines for five Quebec-area circuits that you should check on your first visit.
+• Compare runs, export to CSV and GPX, and share a run card.
+• Times come from your phone's GPS and motion sensors. They are estimates, not official timeslips.
+
+QUEBEC EXTRAS
+• Winter tire reminder for the December 1 to March 15 rule.
+• Optional photo radar site reminders from the list published on Données Québec. The list can be incomplete or out of date. It is a reminder to check your speed, nothing more.
+• Optional rear-seat check when a drive ends. It is only a reminder and must never be relied on.
+
+PRIVATE BY DESIGN
+• No account, no ads, no analytics.
+• Your drives, fill-ups and cars are stored on your phone. Backups go only where you choose to save them.
+• Some features fetch public data: map tiles, gas station names, gas prices, recall and radar lists. The Privacy page in the app lists each one and what is sent.
+• Delete everything in one step, any time.
+
+MADE TO FIT YOU
+• Light and dark, colour themes, kilometres or miles, your currency.
+• Three home screen widgets and a Quick Settings tile.
+• Works with TalkBack and large font sizes.
+• Import from MileIQ, Driversnote, Fuelly and Drivvo.
+
+Driven needs location access "all the time" to record drives while the app is closed. You can say no and start drives yourself.
+
+Keep your eyes on the road, and never use the phone while driving.
