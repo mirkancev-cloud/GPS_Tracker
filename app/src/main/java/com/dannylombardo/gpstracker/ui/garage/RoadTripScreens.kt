@@ -65,7 +65,7 @@ import java.time.LocalDate
 private fun dates(roadTrip: RoadTrip): String {
     val from = LocalDate.ofEpochDay(roadTrip.startDay)
     val to = LocalDate.ofEpochDay(roadTrip.endDay)
-    return if (from == to) formatShortDate(from) else "${formatShortDate(from)} to ${formatShortDate(to)}"
+    return if (from == to) formatShortDate(from) else gs(R.string.gar_to, formatShortDate(from), formatShortDate(to))
 }
 
 /** The list of road trips, with "New" to make one from a name and a range of days. */
@@ -75,15 +75,15 @@ internal fun RoadTripsScreen(vm: GarageViewModel, onBack: () -> Unit) {
     var creating by remember { mutableStateOf(false) }
 
     GarageList(
-        title = "Road trips",
-        subtitle = "Days of driving as one trip",
+        title = gs(R.string.gar_road_trips),
+        subtitle = gs(R.string.gar_days_of_driving_as_one_trip),
         onBack = onBack,
-        actions = { GlassTextButton("New", onClick = { creating = true }) },
+        actions = { GlassTextButton(gs(R.string.gar_new), onClick = { creating = true }) },
     ) {
         item {
-            GroupedSection(footer = "A road trip gathers every drive between two dates: one map, total distance, time, fuel and stops. The drives themselves aren't changed.") {
+            GroupedSection(footer = gs(R.string.gar_a_road_trip_gathers_every_drive_between)) {
                 if (roadTrips.isEmpty()) {
-                    GroupedRow("No road trips yet", subtitle = "Tap New, name it and pick its first and last day.")
+                    GroupedRow(gs(R.string.gar_no_road_trips_yet), subtitle = gs(R.string.gar_tap_new_name_it_and_pick_its))
                 }
                 roadTrips.forEachIndexed { index, roadTrip ->
                     if (index > 0) RowDivider()
@@ -122,16 +122,16 @@ private fun NewRoadTripDialog(onCreate: (String, LocalDate, LocalDate) -> Unit, 
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New road trip") },
+        title = { Text(gs(R.string.gar_new_road_trip)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                TextButton(onClick = { pick(from) { from = it } }) { Text("First day: ${formatShortDate(from)}") }
-                TextButton(onClick = { pick(to) { to = it } }) { Text("Last day: ${formatShortDate(to)}") }
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(gs(R.string.gar_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                TextButton(onClick = { pick(from) { from = it } }) { Text(gs(R.string.gar_first_day, formatShortDate(from))) }
+                TextButton(onClick = { pick(to) { to = it } }) { Text(gs(R.string.gar_last_day, formatShortDate(to))) }
             }
         },
-        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onCreate(name, from, to) }) { Text("Create") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onCreate(name, from, to) }) { Text(gs(R.string.gar_create)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(gs(R.string.gar_cancel)) } },
     )
 }
 
@@ -145,7 +145,7 @@ internal fun RoadTripDetailScreen(vm: GarageViewModel, id: Long, onBack: () -> U
     val fuelUps by vm.allFuelUps.collectAsStateWithLifecycle()
     val roadTrip = roadTrips.firstOrNull { it.id == id }
     if (roadTrip == null) {
-        GarageList(title = "Road trip", onBack = onBack) {}
+        GarageList(title = gs(R.string.gar_road_trip), onBack = onBack) {}
         return
     }
     val summary = remember(roadTrip, trips, fuelUps) { RoadTrips.summarise(roadTrip, trips, fuelUps, java.time.ZoneId.systemDefault()) }
@@ -169,9 +169,9 @@ internal fun RoadTripDetailScreen(vm: GarageViewModel, id: Long, onBack: () -> U
         scope.launch {
             try {
                 val text = buildString {
-                    append("${roadTrip.name} (${dates(roadTrip)}): ${formatKm(summary.distanceMeters)} in ${summary.drives.size} drives over ${summary.days} days, ")
-                    append("${formatDuration(summary.drivingMillis)} of driving")
-                    if (summary.fuelCost > 0) append(", ${formatMoney(summary.fuelCost)} of fuel")
+                    append(gs(R.string.gar_in_drives_over_days, roadTrip.name, dates(roadTrip), formatKm(summary.distanceMeters), summary.drives.size, summary.days))
+                    append(gs(R.string.gar_of_driving, formatDuration(summary.drivingMillis)))
+                    if (summary.fuelCost > 0) append(gs(R.string.gar_of_fuel, formatMoney(summary.fuelCost)))
                     append(".")
                 }
                 val content = DriveCard.Content(
@@ -188,7 +188,7 @@ internal fun RoadTripDetailScreen(vm: GarageViewModel, id: Long, onBack: () -> U
                 }
                 context.startActivity(intent.putExtra(Intent.EXTRA_TEXT, text))
             } catch (e: ActivityNotFoundException) {
-                Toast.makeText(context, "No app on this phone can share pictures", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, gs(R.string.gar_no_app_on_this_phone_can_share), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -209,30 +209,30 @@ internal fun RoadTripDetailScreen(vm: GarageViewModel, id: Long, onBack: () -> U
             }
         }
         item {
-            GroupedSection(header = "Totals") {
-                GroupedRow("Distance", value = formatKm(summary.distanceMeters))
+            GroupedSection(header = gs(R.string.gar_totals)) {
+                GroupedRow(gs(R.string.gar_distance), value = formatKm(summary.distanceMeters))
                 RowDivider(16.dp)
-                GroupedRow("Driving time", value = formatDuration(summary.drivingMillis))
+                GroupedRow(gs(R.string.gar_driving_time), value = formatDuration(summary.drivingMillis))
                 RowDivider(16.dp)
-                GroupedRow("Drives and stops", value = "${summary.drives.size} drives, ${summary.stops} stops")
+                GroupedRow(gs(R.string.gar_drives_and_stops), value = gs(R.string.gar_drives_stops, summary.drives.size, summary.stops))
                 RowDivider(16.dp)
                 GroupedRow(
-                    "Fuel",
-                    value = if (summary.fillUps == 0) "No fill-ups logged" else formatMoney(summary.fuelCost),
-                    subtitle = if (summary.fillUps == 0) null else "${summary.fillUps} fill-ups, ${"%.0f".format(summary.litres)} L",
+                    gs(R.string.gar_fuel),
+                    value = if (summary.fillUps == 0) gs(R.string.gar_no_fill_ups_logged) else formatMoney(summary.fuelCost),
+                    subtitle = if (summary.fillUps == 0) null else gs(R.string.gar_fill_ups_l, summary.fillUps, "%.0f".format(summary.litres)),
                 )
             }
         }
         item {
             GroupedSection {
-                GroupedRow("Share a summary", icon = Icons.Rounded.Share, iconColor = MaterialTheme.apple.blue, subtitle = "A picture of the route and totals, with every drive's ends cut off", showChevron = true, onClick = ::share)
+                GroupedRow(gs(R.string.gar_share_a_summary), icon = Icons.Rounded.Share, iconColor = MaterialTheme.apple.blue, subtitle = gs(R.string.gar_a_picture_of_the_route_and_totals), showChevron = true, onClick = ::share)
                 RowDivider()
-                GroupedRow("Delete this road trip", icon = Icons.Outlined.Delete, iconColor = MaterialTheme.apple.red, titleColor = MaterialTheme.apple.red, subtitle = "Its drives stay", onClick = { confirmDelete = true })
+                GroupedRow(gs(R.string.gar_delete_this_road_trip), icon = Icons.Outlined.Delete, iconColor = MaterialTheme.apple.red, titleColor = MaterialTheme.apple.red, subtitle = gs(R.string.gar_its_drives_stay), onClick = { confirmDelete = true })
             }
         }
         if (summary.drives.isNotEmpty()) {
             item {
-                GroupedSection(header = "Drives") {
+                GroupedSection(header = gs(R.string.gar_drives_2)) {
                     summary.drives.forEachIndexed { index, trip ->
                         if (index > 0) RowDivider(16.dp)
                         GroupedRow(
@@ -251,16 +251,16 @@ internal fun RoadTripDetailScreen(vm: GarageViewModel, id: Long, onBack: () -> U
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this road trip?") },
-            text = { Text("Only the grouping is removed. Its drives and fill-ups stay.") },
+            title = { Text(gs(R.string.gar_delete_this_road_trip_2)) },
+            text = { Text(gs(R.string.gar_only_the_grouping_is_removed_its_drives)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     vm.deleteRoadTrip(roadTrip.id)
                     onBack()
-                }) { Text("Delete", color = MaterialTheme.apple.red) }
+                }) { Text(gs(R.string.gar_delete), color = MaterialTheme.apple.red) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(gs(R.string.gar_cancel)) } },
         )
     }
 }

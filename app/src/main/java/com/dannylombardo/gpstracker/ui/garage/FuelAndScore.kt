@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,7 +66,7 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
     val shownCar by vm.carId.collectAsStateWithLifecycle()
     val insights = rememberGarageInsights(shownCar)
 
-    GarageList(title = "Fuel plan", subtitle = "Budget, range and prices", onBack = onBack) {
+    GarageList(title = gs(R.string.gar_fuel_plan), subtitle = gs(R.string.gar_budget_range_and_prices), onBack = onBack) {
         item {
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -79,33 +80,33 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
                     ProgressRing(b?.progress ?: 0.0, color, size = 140.dp, thickness = 14.dp) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(formatMoney(spent), style = MaterialTheme.typography.titleLarge.tabular())
-                            GaugeLabel(if (b != null) "of ${formatMoney(b.budget)}" else "this month")
+                            GaugeLabel(if (b != null) gs(R.string.gar_of, formatMoney(b.budget)) else gs(R.string.gar_this_month))
                         }
                     }
                     Spacer(Modifier.width(18.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (b != null) {
-                            Figure(if (b.left >= 0) "Left" else "Over", formatMoney(abs(b.left)), color = if (b.left >= 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.apple.red)
-                            Figure("On pace for", formatMoney(b.projected), color = if (b.overPace) MaterialTheme.apple.orange else MaterialTheme.colorScheme.onSurface)
-                            Figure("Days to go", b.daysLeft.toString())
+                            Figure(if (b.left >= 0) gs(R.string.gar_left) else gs(R.string.gar_over), formatMoney(abs(b.left)), color = if (b.left >= 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.apple.red)
+                            Figure(gs(R.string.gar_on_pace_for), formatMoney(b.projected), color = if (b.overPace) MaterialTheme.apple.orange else MaterialTheme.colorScheme.onSurface)
+                            Figure(gs(R.string.gar_days_to_go), b.daysLeft.toString())
                         } else {
-                            Text("Set a budget below to see your pace for the month.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(gs(R.string.gar_set_a_budget_below_to_see_your), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
         }
         item {
-            GroupedSection(header = "Monthly budget", footer = "All cars together. Leave empty for no budget.") {
+            GroupedSection(header = gs(R.string.gar_monthly_budget), footer = gs(R.string.gar_all_cars_together_leave_empty_for_no)) {
                 InputRow(
-                    "Budget",
+                    gs(R.string.gar_budget),
                     budgetText,
                     {
                         budgetText = it
                         vm.setBudget(parseNumber(it)?.takeIf { v -> v > 0 })
                     },
                     "200",
-                    unit = "/ month",
+                    unit = gs(R.string.gar_month),
                     number = true,
                 )
             }
@@ -113,16 +114,16 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
         // Shows nothing until the car has full tanks in both winter and summer.
         garage?.let { g -> item { WinterFuelCard(g) } }
         garage?.let { g ->
-            item { SectionTitle("Range", trailing = g.car.name) }
+            item { SectionTitle(gs(R.string.gar_range), trailing = g.car.name) }
             item {
                 GlassCard {
                     val r = g.range
                     if (r == null) {
                         Text(
                             when {
-                                g.spec?.fuelTankLitres == null -> "Add the tank size on the spec sheet to see how far you can go."
-                                g.economy.averageLitresPer100Km == null -> "Log two full fill-ups to learn this car's consumption."
-                                else -> "Log a full tank to start the countdown."
+                                g.spec?.fuelTankLitres == null -> gs(R.string.gar_add_the_tank_size_on_the_spec)
+                                g.economy.averageLitresPer100Km == null -> gs(R.string.gar_log_two_full_fill_ups_to_learn)
+                                else -> gs(R.string.gar_log_a_full_tank_to_start_the)
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -130,13 +131,13 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
                     } else {
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text("${r.kmLeft.roundToInt()}", style = MaterialTheme.typography.displaySmall.tabular())
-                            Text(" km to empty", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
+                            Text(gs(R.string.gar_km_to_empty), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
                         }
                         Spacer(Modifier.height(8.dp))
                         FuelGaugeBar(r.tankShare)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "About ${String.format(Locale.getDefault(), "%.0f", r.litresLeft)} L left at ${formatConsumption(g.economy.averageLitresPer100Km!!)}. An estimate from the car's km since the last full tank.",
+                            gs(R.string.gar_about_l_left_at_an_estimate_from, String.format(Locale.getDefault(), "%.0f", r.litresLeft), formatConsumption(g.economy.averageLitresPer100Km!!)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -145,23 +146,23 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
             }
         }
         prices?.takeIf { it.history.size >= 2 }?.let { p ->
-            item { SectionTitle("What you pay", trailing = p.average?.let { "avg ${formatPricePerLitre(it)}" }) }
+            item { SectionTitle(gs(R.string.gar_what_you_pay), trailing = p.average?.let { gs(R.string.gar_avg, formatPricePerLitre(it)) }) }
             item {
                 GlassCard {
                     PriceChart(p.history.map { it.pricePerLitre }, MaterialTheme.apple.orange, Modifier.fillMaxWidth().height(110.dp))
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                        p.lowest?.let { Figure("Lowest", formatPricePerLitre(it.pricePerLitre), color = MaterialTheme.apple.green) }
-                        p.highest?.let { Figure("Highest", formatPricePerLitre(it.pricePerLitre), color = MaterialTheme.apple.red) }
+                        p.lowest?.let { Figure(gs(R.string.gar_lowest), formatPricePerLitre(it.pricePerLitre), color = MaterialTheme.apple.green) }
+                        p.highest?.let { Figure(gs(R.string.gar_highest), formatPricePerLitre(it.pricePerLitre), color = MaterialTheme.apple.red) }
                         p.latestVsAverage?.let {
-                            Figure("Last vs avg", (if (it >= 0) "+" else "") + "${(it * 100).roundToInt()}%", color = if (it > 0) MaterialTheme.apple.red else MaterialTheme.apple.green)
+                            Figure(gs(R.string.gar_last_vs_avg), (if (it >= 0) "+" else "") + "${(it * 100).roundToInt()}%", color = if (it > 0) MaterialTheme.apple.red else MaterialTheme.apple.green)
                         }
                     }
                     p.cheapestDay?.let { day ->
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            "You usually pay least on ${day.getDisplayName(TextStyle.FULL, Locale.getDefault())}s" +
-                                (p.cheapestDaySaving?.let { " (${formatPricePerLitre(it)} less than your dearest day)" } ?: "") + ".",
+                            gs(R.string.gar_you_usually_pay_least_on_s, day.getDisplayName(TextStyle.FULL, Locale.getDefault())) +
+                                (p.cheapestDaySaving?.let { gs(R.string.gar_less_than_your_dearest_day, formatPricePerLitre(it)) } ?: "") + ".",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -173,41 +174,41 @@ internal fun FuelPlannerScreen(vm: GarageViewModel, onBack: () -> Unit) {
         carBudgetItem(shownCar, garage?.car?.name)
         garage?.let { g ->
             val ranking = com.dannylombardo.gpstracker.garage.GradeCompare.rank(g.economy)
-            item { SectionTitle("Stations and grades", trailing = g.car.name) }
+            item { SectionTitle(gs(R.string.gar_stations_and_grades), trailing = g.car.name) }
             item {
                 GroupedSection(
                     footer = if (ranking.size < 2) {
-                        "Fill right up at different stations or with different grades (set the grade on each fill-up) and they're compared here by what this car really used. Each needs ${com.dannylombardo.gpstracker.garage.GradeCompare.MIN_KM.roundToInt()} km of driving first."
+                        gs(R.string.gar_fill_right_up_at_different_stations_or, com.dannylombardo.gpstracker.garage.GradeCompare.MIN_KM.roundToInt())
                     } else {
-                        "Cheapest per 100 km first: this car's real L/100km on each, at the price you paid there. Credited to the full tank that started each stretch."
+                        gs(R.string.gar_cheapest_per_100_km_first_this_cars)
                     },
                 ) {
                     if (ranking.isEmpty()) {
-                        GroupedRow("Not enough full tanks yet", subtitle = "Ranks appear after a few full fill-ups")
+                        GroupedRow(gs(R.string.gar_not_enough_full_tanks_yet), subtitle = gs(R.string.gar_ranks_appear_after_a_few_full_fill))
                     }
                     ranking.forEachIndexed { i, row ->
                         if (i > 0) RowDivider(16.dp)
                         GroupedRow(
-                            title = listOfNotNull(row.station ?: "No station", row.grade?.label).joinToString(" · "),
-                            subtitle = "${formatConsumption(row.litresPer100Km)} · ${row.distanceKm.roundToInt()} km, " +
-                                if (row.tanks == 1) "1 tank" else "${row.tanks} tanks",
-                            value = "${formatMoney(row.costPer100Km)}/100 km",
+                            title = listOfNotNull(row.station ?: gs(R.string.gar_no_station), row.grade?.label).joinToString(" · "),
+                            subtitle = gs(R.string.gar_km, formatConsumption(row.litresPer100Km), row.distanceKm.roundToInt()) +
+                                if (row.tanks == 1) gs(R.string.gar_1_tank) else gs(R.string.gar_tanks, row.tanks),
+                            value = gs(R.string.gar_100_km, formatMoney(row.costPer100Km)),
                         )
                     }
                 }
             }
         }
         item {
-            GroupedSection(header = "Reminders") {
+            GroupedSection(header = gs(R.string.gar_reminders)) {
                 GroupedRow(
-                    title = "Low fuel",
-                    subtitle = "After a drive, when the estimated range drops under 80 km",
+                    title = gs(R.string.gar_low_fuel),
+                    subtitle = gs(R.string.gar_after_a_drive_when_the_estimated_range),
                     trailing = { AppSwitch(lowFuel, vm::setLowFuelReminder) },
                 )
                 RowDivider(16.dp)
                 GroupedRow(
-                    title = "Budget alerts",
-                    subtitle = "At 80% of the month's budget and when it's used up",
+                    title = gs(R.string.gar_budget_alerts),
+                    subtitle = gs(R.string.gar_at_80_of_the_months_budget_and),
                     trailing = { AppSwitch(budgetAlert, vm::setBudgetAlert) },
                 )
             }
@@ -233,7 +234,7 @@ private fun FuelGaugeBar(share: Double) {
 @Composable
 internal fun PriceChart(values: List<Double>, color: Color, modifier: Modifier) {
     val grid = MaterialTheme.colorScheme.outlineVariant
-    val spoken = if (values.size < 2) "" else "Price chart: from ${formatPricePerLitre(values.first())} to ${formatPricePerLitre(values.last())}, lowest ${formatPricePerLitre(values.min())}, highest ${formatPricePerLitre(values.max())}"
+    val spoken = if (values.size < 2) "" else gs(R.string.gar_price_chart_from_to_lowest_highest, formatPricePerLitre(values.first()), formatPricePerLitre(values.last()), formatPricePerLitre(values.min()), formatPricePerLitre(values.max()))
     Canvas(modifier.semantics { contentDescription = spoken }) {
         if (values.size < 2) return@Canvas
         val min = values.min()
@@ -263,49 +264,49 @@ internal fun PriceChart(values: List<Double>, color: Color, modifier: Modifier) 
 internal fun ScoreScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Long) -> Unit) {
     val score by vm.score.collectAsStateWithLifecycle()
     val s = score
-    GarageList(title = "Driving score", subtitle = "Smooth is fast", onBack = onBack) {
+    GarageList(title = gs(R.string.gar_driving_score), subtitle = gs(R.string.gar_smooth_is_fast), onBack = onBack) {
         item {
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ProgressRing((s?.weekAverage ?: 0) / 100.0, scoreColor(s?.weekAverage), size = 140.dp, thickness = 14.dp) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(s?.weekAverage?.toString() ?: "–", style = MaterialTheme.typography.displaySmall.tabular())
-                            GaugeLabel("this week")
+                            GaugeLabel(gs(R.string.gar_this_week))
                         }
                     }
                     Spacer(Modifier.width(18.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Figure("Last week", s?.lastWeekAverage?.toString() ?: "–")
-                        Figure("All time", s?.allTimeAverage?.toString() ?: "–")
+                        Figure(gs(R.string.gar_last_week), s?.lastWeekAverage?.toString() ?: "–")
+                        Figure(gs(R.string.gar_all_time), s?.allTimeAverage?.toString() ?: "–")
                     }
                 }
             }
         }
         if (s != null) {
             item {
-                GroupedSection(header = "This week", footer = "Hard braking and launches are from GPS speed changes, so only the firm ones show up. Scores are weighted by distance.") {
-                    GroupedRow(title = "Hard brakes", value = s.weekHardBrakes.toString())
+                GroupedSection(header = gs(R.string.gar_this_week_2), footer = gs(R.string.gar_hard_braking_and_launches_are_from_gps)) {
+                    GroupedRow(title = gs(R.string.gar_hard_brakes), value = s.weekHardBrakes.toString())
                     RowDivider(16.dp)
-                    GroupedRow(title = "Hard launches", value = s.weekHardAccels.toString())
+                    GroupedRow(title = gs(R.string.gar_hard_launches), value = s.weekHardAccels.toString())
                     RowDivider(16.dp)
-                    GroupedRow(title = "Time over 120 km/h", value = "${s.weekMinutesOver120} min")
+                    GroupedRow(title = gs(R.string.gar_time_over_120_km_h), value = gs(R.string.gar_min, s.weekMinutesOver120))
                     RowDivider(16.dp)
-                    GroupedRow(title = "Driving at night", value = "${(s.weekNightShare * 100).roundToInt()}%")
+                    GroupedRow(title = gs(R.string.gar_driving_at_night), value = "${(s.weekNightShare * 100).roundToInt()}%")
                 }
             }
             item {
                 GlassCard {
-                    GaugeLabel("How it works")
+                    GaugeLabel(gs(R.string.gar_how_it_works))
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Every drive starts at 100. Points come off for hard braking (over ${DriveAnalysis.HARD_BRAKE} m/s²) and hard launches, " +
-                            "counted per 100 km; for the share of time spent over 120 km/h; and a little for night driving. Look ahead, ease off early, and roll on smoothly.",
+                        gs(R.string.gar_every_drive_starts_at_100_points_come, DriveAnalysis.HARD_BRAKE) +
+                            gs(R.string.gar_counted_per_100_km_for_the_share),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            if (s.recent.isNotEmpty()) item { SectionTitle("Recent drives") }
+            if (s.recent.isNotEmpty()) item { SectionTitle(gs(R.string.gar_recent_drives)) }
             items(s.recent, key = { it.trip.id }) { d ->
                 GlassCard(onClick = { onOpenTrip(d.trip.id) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -320,7 +321,7 @@ internal fun ScoreScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (L
                                 listOfNotNull(
                                     "${kmNumber(d.trip.distanceMeters)} km",
                                     formatDuration((d.trip.endTime ?: d.trip.startTime) - d.trip.startTime),
-                                    d.insight.hardBrakes.takeIf { it > 0 }?.let { "$it hard brakes" },
+                                    d.insight.hardBrakes.takeIf { it > 0 }?.let { gq(R.plurals.gar_hard_brakes_2, it, it) },
                                 ).joinToString(" · "),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

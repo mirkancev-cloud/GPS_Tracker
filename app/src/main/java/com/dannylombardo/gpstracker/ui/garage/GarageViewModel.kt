@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.app.Application
 import android.net.Uri
 import android.widget.Toast
@@ -146,7 +147,7 @@ data class ScoreSummary(
 
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 class GarageViewModel(application: Application) : AndroidViewModel(application) {
-    private val app = application
+    private val app = application.also { GarageText.attach(it) }
     private val repo = GarageRepository.get(application)
     private val zone: ZoneId get() = ZoneId.systemDefault()
 
@@ -311,7 +312,7 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
         val now = System.currentTimeMillis()
         wave4.saveTireSets(TireLog.mount(everyTireSet.value, set.id, allTrips.value, now))
         items.value.firstOrNull { it.carId == set.carId && it.kind == MaintenanceKind.TIRE_SWAP.name }
-            ?.let { markDone(it, now, null, "Mounted ${set.name}") }
+            ?.let { markDone(it, now, null, gs(R.string.gar_mounted, set.name)) }
     }
 
     val incomes: StateFlow<List<Income>> = wave4.observeIncomes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -331,12 +332,12 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
         DriverSummary.week(driver.id, driver.name, allTrips.value, insightMap.value, weekStart, zone)
 
     /** The buyer's history report for the Garage car: totals and dates only, no places or routes. */
-    fun exportResaleReport(uri: Uri) = runFileJob("Making the history report") {
-        val g = garage.value ?: error("Pick a car first")
+    fun exportResaleReport(uri: Uri) = runFileJob(gs(R.string.gar_making_the_history_report)) {
+        val g = garage.value ?: error(gs(R.string.gar_pick_a_car_first))
         val now = System.currentTimeMillis()
         val report = ResaleReport.build(g.car, g.spec, odometerReadings.value, logs.value, allTrips.value, g.economy, g.odometerKm.takeIf { g.spec?.odometerKm != null }, now, zone)
         ResaleReport.write(app, uri, report)
-        "Report saved"
+        gs(R.string.gar_report_saved)
     }
 
     private val _recalls = MutableStateFlow(0)
@@ -653,7 +654,7 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
 
     enum class CsvKind { DRIVES, FILL_UPS, MAINTENANCE }
 
-    fun exportCsv(kind: CsvKind, uri: Uri) = runFileJob("Exporting") {
+    fun exportCsv(kind: CsvKind, uri: Uri) = runFileJob(gs(R.string.gar_exporting)) {
         val cars = cars.value
         val text = when (kind) {
             CsvKind.DRIVES -> CsvExport.drives(allTrips.value, cars, insightMap.value, zone)
@@ -667,19 +668,19 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
         }
         withContext(Dispatchers.IO) {
             app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                ?: error("Couldn't open the file")
+                ?: error(gs(R.string.gar_couldnt_open_the_file))
         }
-        "Saved"
+        gs(R.string.gar_saved)
     }
 
     /** The business logbook for [year] as a spreadsheet, for the CRA or an accountant. */
-    fun exportLogbook(year: Int, uri: Uri) = runFileJob("Making the logbook") {
+    fun exportLogbook(year: Int, uri: Uri) = runFileJob(gs(R.string.gar_making_the_logbook)) {
         val text = logbookCsv(year)
         withContext(Dispatchers.IO) {
             app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                ?: error("Couldn't open the file")
+                ?: error(gs(R.string.gar_couldnt_open_the_file))
         }
-        "Saved"
+        gs(R.string.gar_saved)
     }
 
     /** The logbook CSV text, with drives' ends named after your places where they match one. */
@@ -715,7 +716,7 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
      * year's receipt photos in one ZIP. Photos that aren't on this phone (say, after restoring
      * a backup) are left out and counted in the message.
      */
-    fun exportAccountantPack(year: Int, uri: Uri) = runFileJob("Making the accountant pack") {
+    fun exportAccountantPack(year: Int, uri: Uri) = runFileJob(gs(R.string.gar_making_the_accountant_pack)) {
         val cars = cars.value
         val logbook = logbookCsv(year)
         val entries = withContext(Dispatchers.Default) {
@@ -727,7 +728,7 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
         var photos = 0
         var missing = 0
         withContext(Dispatchers.IO) {
-            val out = app.contentResolver.openOutputStream(uri, "wt") ?: error("Couldn't open the file")
+            val out = app.contentResolver.openOutputStream(uri, "wt") ?: error(gs(R.string.gar_couldnt_open_the_file))
             java.util.zip.ZipOutputStream(out.buffered()).use { zip ->
                 for (entry in entries) {
                     when (entry) {
@@ -751,30 +752,30 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
                 }
             }
         }
-        "Saved with $photos receipt " + (if (photos == 1) "photo" else "photos") +
-            if (missing > 0) " ($missing not on this phone)" else ""
+        gs(R.string.gar_saved_with_receipt, photos) + (if (photos == 1) gs(R.string.gar_photo) else gs(R.string.gar_photos)) +
+            if (missing > 0) gs(R.string.gar_not_on_this_phone, missing) else ""
     }
 
-    fun exportPdf(range: PdfReport.Range, uri: Uri) = runFileJob("Making the report") {
+    fun exportPdf(range: PdfReport.Range, uri: Uri) = runFileJob(gs(R.string.gar_making_the_report)) {
         PdfReport.write(app, uri, range, allTrips.value, allFuelUps.value, logs.value, cars.value, zone)
-        "Report saved"
+        gs(R.string.gar_report_saved)
     }
 
-    fun backup(uri: Uri) = runFileJob("Backing up") {
+    fun backup(uri: Uri) = runFileJob(gs(R.string.gar_backing_up)) {
         val r = Backup.write(app, uri)
-        "Backed up ${r.drives} drives and ${r.fillUps} fill-ups"
+        gs(R.string.gar_backed_up_drives_and_fill_ups, r.drives, r.fillUps)
     }
 
     /** Automatic weekly backup: the folder, the last time it ran, and any problem. */
     val autoBackup: StateFlow<AutoBackup.Status> = AutoBackup.observe(application)
 
     /** Starts automatic backups in the picked folder, saving the first one straight away. */
-    fun chooseAutoBackupFolder(uri: Uri) = runFileJob("Backing up") {
+    fun chooseAutoBackupFolder(uri: Uri) = runFileJob(gs(R.string.gar_backing_up)) {
         AutoBackup.chooseFolder(app, uri)
         AutoBackup.runNow(app).message
     }
 
-    fun autoBackupNow() = runFileJob("Backing up") { AutoBackup.runNow(app).message }
+    fun autoBackupNow() = runFileJob(gs(R.string.gar_backing_up)) { AutoBackup.runNow(app).message }
 
     fun turnOffAutoBackup() = AutoBackup.turnOff(app)
 
@@ -837,19 +838,19 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /** Wipes the app (see [PrivacyData.deleteEverything]); Android then closes it. */
-    fun deleteEverything() = runFileJob("Deleting everything") {
+    fun deleteEverything() = runFileJob(gs(R.string.gar_deleting_everything)) {
         PrivacyData.deleteEverything(app)
         GarageWidget.updateAll(app)
         _page.value = null
-        "Everything was deleted"
+        gs(R.string.gar_everything_was_deleted)
     }
 
-    fun restore(uri: Uri) = runFileJob("Restoring") {
-        if (DriveState.isServiceRunning) error("Finish the drive in progress first")
+    fun restore(uri: Uri) = runFileJob(gs(R.string.gar_restoring)) {
+        if (DriveState.isServiceRunning) error(gs(R.string.gar_finish_the_drive_in_progress_first))
         val r = Backup.restore(app, uri)
         repo.analysePending(TripRepository.get(app).observeFinishedTrips().first())
         GarageWidget.updateAll(app)
-        "Restored ${r.drives} drives, ${r.fillUps} fill-ups and ${r.cars} cars"
+        gs(R.string.gar_restored_drives_fill_ups_and_cars, r.drives, r.fillUps, r.cars)
     }
 
     private fun runFileJob(label: String, job: suspend () -> String) {
@@ -858,7 +859,7 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
             val message = try {
                 job()
             } catch (e: Exception) {
-                e.message ?: "Something went wrong"
+                e.message ?: gs(R.string.gar_something_went_wrong)
             } finally {
                 _busy.value = null
             }

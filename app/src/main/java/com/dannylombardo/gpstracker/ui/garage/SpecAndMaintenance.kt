@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -93,47 +94,47 @@ internal fun SpecScreen(vm: GarageViewModel, onBack: () -> Unit) {
     }
 
     GarageList(
-        title = "Spec sheet",
+        title = gs(R.string.gar_spec_sheet),
         subtitle = g.car.name,
         onBack = onBack,
-        actions = { GlassTextButton("Save", onClick = ::save) },
+        actions = { GlassTextButton(gs(R.string.gar_save), onClick = ::save) },
     ) {
         item {
-            GroupedSection(header = "The car") {
-                InputRow("Make", make, { make = it }, "Honda")
+            GroupedSection(header = gs(R.string.gar_the_car)) {
+                InputRow(gs(R.string.gar_make), make, { make = it }, "Honda")
                 RowDivider(16.dp)
-                InputRow("Model", model, { model = it }, "Civic")
+                InputRow(gs(R.string.gar_model), model, { model = it }, "Civic")
                 RowDivider(16.dp)
-                InputRow("Year", year, { year = it.filter(Char::isDigit).take(4) }, "2019", number = true)
+                InputRow(gs(R.string.gar_year), year, { year = it.filter(Char::isDigit).take(4) }, "2019", number = true)
                 RowDivider(16.dp)
-                InputRow("Trim", trim, { trim = it }, "Si")
+                InputRow(gs(R.string.gar_trim), trim, { trim = it }, "Si")
                 RowDivider(16.dp)
-                InputRow("Plate", plate, { plate = it }, "Optional")
+                InputRow(gs(R.string.gar_plate), plate, { plate = it }, gs(R.string.gar_optional))
             }
         }
         item {
-            GroupedSection(header = "Under the hood") {
-                InputRow("Engine", engine, { engine = it }, "1.5L turbo I4")
+            GroupedSection(header = gs(R.string.gar_under_the_hood)) {
+                InputRow(gs(R.string.gar_engine), engine, { engine = it }, "1.5L turbo I4")
                 RowDivider(16.dp)
-                InputRow("Drivetrain", drivetrain, { drivetrain = it }, "FWD, 6MT")
+                InputRow(gs(R.string.gar_drivetrain), drivetrain, { drivetrain = it }, "FWD, 6MT")
                 RowDivider(16.dp)
-                InputRow("Power", hp, { hp = it.filter(Char::isDigit).take(4) }, "205", unit = "hp", number = true)
+                InputRow(gs(R.string.gar_power), hp, { hp = it.filter(Char::isDigit).take(4) }, "205", unit = gs(R.string.gar_hp_2), number = true)
                 RowDivider(16.dp)
-                InputRow("Torque", torque, { torque = it.filter(Char::isDigit).take(4) }, "260", unit = "Nm", number = true)
+                InputRow(gs(R.string.gar_torque), torque, { torque = it.filter(Char::isDigit).take(4) }, "260", unit = "Nm", number = true)
             }
         }
         item {
             GroupedSection(
-                header = "Running",
-                footer = "Enter what the dash shows now and the app keeps it going from every drive in this car. " +
-                    "The tank size lets it estimate how far you can go before the next fill-up.",
+                header = gs(R.string.gar_running),
+                footer = gs(R.string.gar_enter_what_the_dash_shows_now_and) +
+                    gs(R.string.gar_the_tank_size_lets_it_estimate_how),
             ) {
-                InputRow("Odometer", odometer, { odometer = it.filter { c -> c.isDigit() }.take(7) }, odoNow, unit = com.dannylombardo.gpstracker.data.Units.distanceUnit(), number = true)
+                InputRow(gs(R.string.gar_odometer), odometer, { odometer = it.filter { c -> c.isDigit() }.take(7) }, odoNow, unit = com.dannylombardo.gpstracker.data.Units.distanceUnit(), number = true)
                 RowDivider(16.dp)
-                InputRow("Fuel tank", tank, { tank = it }, "47", unit = com.dannylombardo.gpstracker.data.Units.volumeUnit(), number = true)
+                InputRow(gs(R.string.gar_fuel_tank), tank, { tank = it }, "47", unit = com.dannylombardo.gpstracker.data.Units.volumeUnit(), number = true)
             }
         }
-        item { PrimaryButton("Save", onClick = ::save, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) }
+        item { PrimaryButton(gs(R.string.gar_save), onClick = ::save, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) }
     }
 }
 
@@ -150,20 +151,20 @@ internal fun MaintenanceScreen(vm: GarageViewModel, onBack: () -> Unit) {
     val insights = rememberGarageInsights(g.car.id)
 
     GarageList(
-        title = "Upkeep",
+        title = gs(R.string.gar_upkeep),
         subtitle = g.spec?.title ?: g.car.name,
         onBack = onBack,
-        actions = { GlassTextButton("Add", onClick = { editing = MaintenanceItem(carId = g.car.id, name = "", lastDoneAt = System.currentTimeMillis()) }) },
+        actions = { GlassTextButton(gs(R.string.gar_add), onClick = { editing = MaintenanceItem(carId = g.car.id, name = "", lastDoneAt = System.currentTimeMillis()) }) },
     ) {
         item {
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        GaugeLabel("Odometer")
+                        GaugeLabel(gs(R.string.gar_odometer))
                         Text(formatKmWhole(g.odometerKm), style = MaterialTheme.typography.headlineSmall)
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        GaugeLabel("Spent on upkeep")
+                        GaugeLabel(gs(R.string.gar_spent_on_upkeep))
                         Text(formatMoney(g.maintenanceSpent), style = MaterialTheme.typography.titleLarge)
                     }
                 }
@@ -174,11 +175,11 @@ internal fun MaintenanceScreen(vm: GarageViewModel, onBack: () -> Unit) {
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TintedButton("Log other work", onClick = { logging = true }, icon = Icons.Rounded.Add, modifier = Modifier.weight(1f))
+                TintedButton(gs(R.string.gar_log_other_work), onClick = { logging = true }, icon = Icons.Rounded.Add, modifier = Modifier.weight(1f))
             }
         }
         if (carLogs.isNotEmpty()) {
-            item { SectionTitle("History", trailing = "${carLogs.size} jobs") }
+            item { SectionTitle(gs(R.string.gar_history), trailing = gq(R.plurals.gar_jobs, carLogs.size, carLogs.size)) }
             item {
                 GroupedSection {
                     carLogs.forEachIndexed { i, log ->
@@ -193,7 +194,7 @@ internal fun MaintenanceScreen(vm: GarageViewModel, onBack: () -> Unit) {
                             value = log.cost?.let(::formatMoney),
                             trailing = {
                                 Text(
-                                    "Delete",
+                                    gs(R.string.gar_delete),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.apple.red,
                                     modifier = Modifier.clickable { vm.deleteLog(log.id) }.padding(4.dp),
@@ -228,7 +229,7 @@ internal fun MaintenanceScreen(vm: GarageViewModel, onBack: () -> Unit) {
     }
     finishing?.let { item ->
         DoneDialog(
-            title = "${item.name} done",
+            title = gs(R.string.gar_done_2, item.name),
             onSave = { cost, note ->
                 vm.markDone(item, System.currentTimeMillis(), cost, note)
                 finishing = null
@@ -239,7 +240,7 @@ internal fun MaintenanceScreen(vm: GarageViewModel, onBack: () -> Unit) {
     if (logging) {
         var name by remember { mutableStateOf("") }
         DoneDialog(
-            title = "Log work",
+            title = gs(R.string.gar_log_work),
             name = name,
             onName = { name = it },
             onSave = { cost, note ->
@@ -268,14 +269,14 @@ private fun MaintenanceCard(s: Maintenance.Status, onDone: () -> Unit, onEdit: (
                 Text(dueText(s), style = MaterialTheme.typography.bodySmall, color = color)
                 Text(
                     listOfNotNull(
-                        s.item.intervalKm?.let { "every ${formatKmWhole(it.toDouble())}" },
-                        s.item.intervalMonths?.let { if (it == 1) "every month" else "every $it months" },
-                    ).joinToString(" or ") + " · last ${shortDate(s.item.lastDoneAt)}",
+                        s.item.intervalKm?.let { gs(R.string.gar_every, formatKmWhole(it.toDouble())) },
+                        s.item.intervalMonths?.let { if (it == 1) gs(R.string.gar_every_month_2) else gs(R.string.gar_every_months, it) },
+                    ).joinToString(gs(R.string.gar_or)) + gs(R.string.gar_last, shortDate(s.item.lastDoneAt)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TintedButton("Done", onClick = onDone, icon = Icons.Rounded.Check, color = color)
+            TintedButton(gs(R.string.gar_done), onClick = onDone, icon = Icons.Rounded.Check, color = color)
         }
     }
 }
@@ -289,11 +290,11 @@ private fun ItemDialog(item: MaintenanceItem, onSave: (MaintenanceItem) -> Unit,
     var kind by remember { mutableStateOf(MaintenanceKind.of(item.kind)) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (item.id == 0L) "New job" else "Edit job") },
+        title = { Text(if (item.id == 0L) gs(R.string.gar_new_job) else gs(R.string.gar_edit_job)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (item.id == 0L) {
-                    Text("Pick one or type your own", style = MaterialTheme.typography.bodySmall)
+                    Text(gs(R.string.gar_pick_one_or_type_your_own), style = MaterialTheme.typography.bodySmall)
                     androidx.compose.foundation.layout.FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -312,18 +313,18 @@ private fun ItemDialog(item: MaintenanceItem, onSave: (MaintenanceItem) -> Unit,
                         }
                     }
                 }
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text(gs(R.string.gar_name)) }, singleLine = true)
                 OutlinedTextField(
                     km,
                     { km = it.filter(Char::isDigit).take(6) },
-                    label = { Text("Every (km)") },
+                    label = { Text(gs(R.string.gar_every_km)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 OutlinedTextField(
                     months,
                     { months = it.filter(Char::isDigit).take(3) },
-                    label = { Text("Or every (months)") },
+                    label = { Text(gs(R.string.gar_or_every_months)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
@@ -331,7 +332,7 @@ private fun ItemDialog(item: MaintenanceItem, onSave: (MaintenanceItem) -> Unit,
                     TextButton(onClick = onDelete) {
                         androidx.compose.material3.Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.apple.red)
                         Spacer(Modifier.width(6.dp))
-                        Text("Delete this job", color = MaterialTheme.apple.red)
+                        Text(gs(R.string.gar_delete_this_job), color = MaterialTheme.apple.red)
                     }
                 }
             }
@@ -350,9 +351,9 @@ private fun ItemDialog(item: MaintenanceItem, onSave: (MaintenanceItem) -> Unit,
                         ),
                     )
                 },
-            ) { Text("Save") }
+            ) { Text(gs(R.string.gar_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(gs(R.string.gar_cancel)) } },
     )
 }
 
@@ -372,24 +373,24 @@ private fun DoneDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (name != null && onName != null) {
-                    OutlinedTextField(name, onName, label = { Text("What was done") }, singleLine = true)
+                    OutlinedTextField(name, onName, label = { Text(gs(R.string.gar_what_was_done)) }, singleLine = true)
                 }
                 OutlinedTextField(
                     cost,
                     { cost = it },
-                    label = { Text("Cost (optional)") },
+                    label = { Text(gs(R.string.gar_cost_optional)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
-                OutlinedTextField(note, { note = it }, label = { Text("Note (optional)") }, singleLine = true)
+                OutlinedTextField(note, { note = it }, label = { Text(gs(R.string.gar_note_optional)) }, singleLine = true)
                 Text(
-                    "Logged for today at the current odometer reading.",
+                    gs(R.string.gar_logged_for_today_at_the_current_odometer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(parseNumber(cost), note.trim().ifBlank { null }) }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onSave(parseNumber(cost), note.trim().ifBlank { null }) }) { Text(gs(R.string.gar_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(gs(R.string.gar_cancel)) } },
     )
 }

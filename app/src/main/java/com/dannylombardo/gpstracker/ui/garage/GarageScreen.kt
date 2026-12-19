@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -89,6 +90,7 @@ internal fun GarageScreen(
     padding: PaddingValues,
     onOpenTrip: (Long) -> Unit = {},
 ) {
+    GarageText.attach(androidx.compose.ui.platform.LocalContext.current)
     val cars by vm.cars.collectAsStateWithLifecycle()
     val carId by vm.carId.collectAsStateWithLifecycle()
     val garage by vm.garage.collectAsStateWithLifecycle()
@@ -110,7 +112,7 @@ internal fun GarageScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { LargeTitle("Garage", subtitle = garage?.spec?.title ?: garage?.car?.name) }
+        item { LargeTitle(gs(R.string.gar_garage), subtitle = garage?.spec?.title ?: garage?.car?.name) }
 
         live?.let { drive ->
             item(key = "live") {
@@ -164,14 +166,14 @@ internal fun GarageScreen(
         }
 
         item(key = "upkeep-title") {
-            SectionTitle("Upkeep", action = "See all", onAction = { vm.open(GaragePage.Maintenance) })
+            SectionTitle(gs(R.string.gar_upkeep), action = gs(R.string.gar_see_all), onAction = { vm.open(GaragePage.Maintenance) })
         }
         item(key = "upkeep") {
             MaintenancePreview(garage?.maintenance.orEmpty(), onClick = { vm.open(GaragePage.Maintenance) })
         }
 
         item(key = "fuel-title") {
-            SectionTitle("Fuel", action = "Plan", onAction = { vm.open(GaragePage.FuelPlanner) })
+            SectionTitle(gs(R.string.gar_fuel), action = gs(R.string.gar_plan), onAction = { vm.open(GaragePage.FuelPlanner) })
         }
         // The virtual fuel gauge has its own card, so the budget card below leaves range out.
         item(key = "fuel") {
@@ -187,15 +189,15 @@ internal fun GarageScreen(
         }
         co2Item(insights)
         item(key = "routes-and-trips") {
-            com.dannylombardo.gpstracker.ui.GroupedSection(header = "Routes and trips") {
-                com.dannylombardo.gpstracker.ui.GroupedRow("Your routes", subtitle = "Usual and shortest times on routes you repeat", showChevron = true, onClick = { vm.open(GaragePage.Routes) })
+            com.dannylombardo.gpstracker.ui.GroupedSection(header = gs(R.string.gar_routes_and_trips)) {
+                com.dannylombardo.gpstracker.ui.GroupedRow(gs(R.string.gar_your_routes), subtitle = gs(R.string.gar_usual_and_shortest_times_on_routes_you), showChevron = true, onClick = { vm.open(GaragePage.Routes) })
                 com.dannylombardo.gpstracker.ui.RowDivider(16.dp)
-                com.dannylombardo.gpstracker.ui.GroupedRow("Road trips", subtitle = "Several days of driving as one trip", showChevron = true, onClick = { vm.open(GaragePage.RoadTrips) })
+                com.dannylombardo.gpstracker.ui.GroupedRow(gs(R.string.gar_road_trips), subtitle = gs(R.string.gar_several_days_of_driving_as_one_trip), showChevron = true, onClick = { vm.open(GaragePage.RoadTrips) })
             }
         }
         garage?.let { g -> beforeYouBuyItem(g) }
         heatmapItem()
-        item(key = "owning-title") { SectionTitle("Owning it") }
+        item(key = "owning-title") { SectionTitle(gs(R.string.gar_owning_it)) }
         item(key = "owning") { OwningRows(vm) }
         item(key = "more") { MoreRows(vm) }
         // Export & backup lives in Settings > Your data.
@@ -221,7 +223,7 @@ internal fun LiveBanner(speedKmh: Int?, km: Double, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(10.dp).alpha(dot).background(Color.White, CircleShape))
             Spacer(Modifier.width(8.dp))
-            GaugeLabel("Live · tap for the dash", color = Color.White.copy(alpha = 0.9f))
+            GaugeLabel(gs(R.string.gar_live_tap_for_the_dash), color = Color.White.copy(alpha = 0.9f))
         }
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
@@ -272,7 +274,7 @@ private fun CarCard(g: CarGarage, onEdit: () -> Unit) {
     HeroCard(GarageColors.carbon, modifier = Modifier.clickable(onClick = onEdit), watermark = Icons.Rounded.DirectionsCar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                GaugeLabel(g.spec?.title?.let { g.car.name } ?: "Your car", color = Color(0xFFFF4D40))
+                GaugeLabel(g.spec?.title?.let { g.car.name } ?: gs(R.string.gar_your_car), color = Color(0xFFFF4D40))
                 Text(
                     g.spec?.title ?: g.car.name,
                     style = MaterialTheme.typography.headlineSmall,
@@ -290,21 +292,21 @@ private fun CarCard(g: CarGarage, onEdit: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Tune, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(if (g.spec == null) "Add specs" else "Specs", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                    Text(if (g.spec == null) gs(R.string.gar_add_specs) else gs(R.string.gar_specs), style = MaterialTheme.typography.labelMedium, color = Color.White)
                 }
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            GaugeLabel(if (g.spec?.odometerKm != null) "Odometer" else "Tracked by the app", color = Color.White.copy(alpha = 0.6f))
+            GaugeLabel(if (g.spec?.odometerKm != null) gs(R.string.gar_odometer) else gs(R.string.gar_tracked_by_the_app), color = Color.White.copy(alpha = 0.6f))
             OdometerDigits(g.odometerKm)
         }
         val spec = g.spec
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            spec?.horsepower?.let { DarkFigure("Power", "$it hp") }
-            spec?.torqueNm?.let { DarkFigure("Torque", "$it Nm") }
-            g.economy.averageLitresPer100Km?.let { DarkFigure("Average", formatConsumption(it)) }
-            if (spec?.horsepower == null) DarkFigure("Drives", g.driveCount.toString())
-            if (g.maintenanceSpent > 0) DarkFigure("Upkeep", formatMoney(g.maintenanceSpent))
+            spec?.horsepower?.let { DarkFigure(gs(R.string.gar_power), gs(R.string.gar_hp, it)) }
+            spec?.torqueNm?.let { DarkFigure(gs(R.string.gar_torque), "$it Nm") }
+            g.economy.averageLitresPer100Km?.let { DarkFigure(gs(R.string.gar_average), formatConsumption(it)) }
+            if (spec?.horsepower == null) DarkFigure(gs(R.string.gar_drives_2), g.driveCount.toString())
+            if (g.maintenanceSpent > 0) DarkFigure(gs(R.string.gar_upkeep), formatMoney(g.maintenanceSpent))
         }
     }
 }
@@ -318,9 +320,9 @@ private fun MileageCard(g: CarGarage) {
             IconTile(Icons.Rounded.Route, MaterialTheme.apple.blue)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("Mileage", style = MaterialTheme.typography.titleMedium)
+                Text(gs(R.string.gar_mileage), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    m.kmPerMonth?.let { "About ${formatKmWhole(it)} a month" } ?: "Fills in as this car drives",
+                    m.kmPerMonth?.let { gs(R.string.gar_about_a_month, formatKmWhole(it)) } ?: gs(R.string.gar_fills_in_as_this_car_drives),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -328,9 +330,9 @@ private fun MileageCard(g: CarGarage) {
         }
         Spacer(Modifier.height(14.dp))
         Row {
-            Figure("This week", formatKmWhole(m.weekKm), Modifier.weight(1f))
-            Figure("This month", formatKmWhole(m.monthKm), Modifier.weight(1f))
-            Figure("This year", formatKmWhole(m.yearKm), Modifier.weight(1f))
+            Figure(gs(R.string.gar_this_week_2), formatKmWhole(m.weekKm), Modifier.weight(1f))
+            Figure(gs(R.string.gar_this_month_2), formatKmWhole(m.monthKm), Modifier.weight(1f))
+            Figure(gs(R.string.gar_this_year), formatKmWhole(m.yearKm), Modifier.weight(1f))
         }
     }
 }
@@ -351,9 +353,9 @@ private fun MaintenancePreview(statuses: List<Maintenance.Status>, onClick: () -
                 IconTile(Icons.Rounded.Build, MaterialTheme.apple.orange)
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text("Track oil, tires and more", style = MaterialTheme.typography.titleMedium)
+                    Text(gs(R.string.gar_track_oil_tires_and_more), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Counts down by the kilometres this car actually drives",
+                        gs(R.string.gar_counts_down_by_the_kilometres_this_car),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -382,16 +384,16 @@ internal fun MaintenanceLine(s: Maintenance.Status) {
 internal fun dueText(s: Maintenance.Status): String {
     val km = s.kmLeft
     val days = s.daysLeft
-    val progress = s.progress ?: return "No interval"
+    val progress = s.progress ?: return gs(R.string.gar_no_interval)
     // Whichever limit is closer decides what's shown.
     val kmRules = km != null && s.item.intervalKm != null && s.kmSince / s.item.intervalKm >= progress - 1e-9
     return when {
-        kmRules && km!! < 0 -> "${formatKmWhole(-km)} overdue"
-        !kmRules && days != null && days < 0 -> "${-days} days overdue"
-        s.state == Maintenance.State.DUE -> "Due now"
-        kmRules -> "${formatKmWhole(km!!)} left"
-        days != null && days > 60 -> "${days / 30} months left"
-        days != null -> "$days days left"
+        kmRules && km!! < 0 -> gs(R.string.gar_overdue, formatKmWhole(-km))
+        !kmRules && days != null && days < 0 -> gq(R.plurals.gar_days_overdue, -days, -days)
+        s.state == Maintenance.State.DUE -> gs(R.string.gar_due_now)
+        kmRules -> gs(R.string.gar_left_2, formatKmWhole(km!!))
+        days != null && days > 60 -> gq(R.plurals.gar_months_left, days / 30, days / 30)
+        days != null -> gq(R.plurals.gar_days_left, days, days)
         else -> ""
     }
 }
@@ -419,20 +421,20 @@ private fun FuelPreview(
                         budget?.let { "${(it.progress * 100).roundToInt()}%" } ?: "–",
                         style = MaterialTheme.typography.titleLarge.tabular(),
                     )
-                    GaugeLabel("budget")
+                    GaugeLabel(gs(R.string.gar_budget_2))
                 }
             }
             Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Figure("Spent this month", formatMoney(monthSpent))
+                Figure(gs(R.string.gar_spent_this_month), formatMoney(monthSpent))
                 when {
                     budget != null -> Figure(
-                        if (budget.left >= 0) "Left · ${budget.daysLeft} days to go" else "Over budget",
+                        if (budget.left >= 0) gs(R.string.gar_left_days_to_go, budget.daysLeft) else gs(R.string.gar_over_budget),
                         formatMoney(kotlin.math.abs(budget.left)),
                         color = if (budget.left >= 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.apple.red,
                     )
                     else -> Text(
-                        "Set a monthly budget",
+                        gs(R.string.gar_set_a_monthly_budget),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -444,7 +446,7 @@ private fun FuelPreview(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.LocalGasStation, contentDescription = null, tint = MaterialTheme.apple.orange, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("About ${formatKmWhole(rangeKm)} to empty", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(gs(R.string.gar_about_to_empty, formatKmWhole(rangeKm)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 consumption?.let {
                     Text(formatConsumption(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -463,27 +465,27 @@ internal fun ScorePreview(score: ScoreSummary?, onClick: () -> Unit) {
             ProgressRing((week ?: 0) / 100.0, scoreColor(week), size = 96.dp, thickness = 10.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(week?.toString() ?: "–", style = MaterialTheme.typography.headlineSmall.tabular())
-                    GaugeLabel("score")
+                    GaugeLabel(gs(R.string.gar_score))
                 }
             }
             Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Driving score this week", style = MaterialTheme.typography.titleMedium)
+                Text(gs(R.string.gar_driving_score_this_week), style = MaterialTheme.typography.titleMedium)
                 val last = score?.lastWeekAverage
                 Text(
                     when {
-                        week == null -> "Scores appear after drives of 1 km or more."
-                        last == null -> "Smoothness, braking and speed, out of 100."
-                        week > last -> "Up ${week - last} on last week. Nice and smooth."
-                        week < last -> "Down ${last - week} on last week."
-                        else -> "Same as last week."
+                        week == null -> gs(R.string.gar_scores_appear_after_drives_of_1_km)
+                        last == null -> gs(R.string.gar_smoothness_braking_and_speed_out_of_100)
+                        week > last -> gs(R.string.gar_up_on_last_week_nice_and_smooth, week - last)
+                        week < last -> gs(R.string.gar_down_on_last_week, last - week)
+                        else -> gs(R.string.gar_same_as_last_week)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (score != null && week != null) {
                     Text(
-                        "${score.weekHardBrakes} hard brakes · ${score.weekHardAccels} hard launches",
+                        gs(R.string.gar_hard_brakes_hard_launches, score.weekHardBrakes, score.weekHardAccels),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -499,11 +501,11 @@ internal fun RecordsStrip(bests: com.dannylombardo.gpstracker.garage.Records.Bes
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        RecordTile(Icons.Rounded.EmojiEvents, MaterialTheme.apple.yellow, "Badges", "$unlocked/$total", onClick)
-        RecordTile(Icons.Rounded.Speed, MaterialTheme.apple.red, "Top speed", bests?.topSpeed?.let { formatSpeed(it.value) } ?: "–", onClick)
-        RecordTile(Icons.Rounded.Timer, MaterialTheme.colorScheme.primary, "0-100 est.", bests?.best0to100?.let { formatSeconds(it.value) } ?: "–", onClick)
-        RecordTile(Icons.Rounded.DirectionsCar, MaterialTheme.apple.blue, "Longest drive", bests?.longestDrive?.let { "${kmNumber(it.value)} km" } ?: "–", onClick)
-        RecordTile(Icons.Rounded.AutoAwesome, MaterialTheme.apple.orange, "Streak", bests?.let { "${it.currentStreakDays} days" } ?: "–", onClick)
+        RecordTile(Icons.Rounded.EmojiEvents, MaterialTheme.apple.yellow, gs(R.string.gar_badges), "$unlocked/$total", onClick)
+        RecordTile(Icons.Rounded.Speed, MaterialTheme.apple.red, gs(R.string.gar_top_speed), bests?.topSpeed?.let { formatSpeed(it.value) } ?: "–", onClick)
+        RecordTile(Icons.Rounded.Timer, MaterialTheme.colorScheme.primary, gs(R.string.gar_0_100_est), bests?.best0to100?.let { formatSeconds(it.value) } ?: "–", onClick)
+        RecordTile(Icons.Rounded.DirectionsCar, MaterialTheme.apple.blue, gs(R.string.gar_longest_drive), bests?.longestDrive?.let { "${kmNumber(it.value)} km" } ?: "–", onClick)
+        RecordTile(Icons.Rounded.AutoAwesome, MaterialTheme.apple.orange, gs(R.string.gar_streak), bests?.let { gq(R.plurals.gar_days, it.currentStreakDays, it.currentStreakDays) } ?: "–", onClick)
     }
 }
 
@@ -521,7 +523,7 @@ internal fun RecordTile(icon: ImageVector, color: Color, label: String, value: S
 internal fun RecapStrip(months: List<YearMonth>, years: List<Int>, onOpen: (Recap.Period) -> Unit) {
     if (months.isEmpty()) {
         GlassCard {
-            Text("Your first recap appears after your first drive.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(gs(R.string.gar_your_first_recap_appears_after_your_first), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         return
     }
@@ -542,7 +544,7 @@ internal fun RecapStrip(months: List<YearMonth>, years: List<Int>, onOpen: (Reca
                     .padding(14.dp),
             ) {
                 Column(Modifier.align(Alignment.TopStart)) {
-                    GaugeLabel(if (period is Recap.Period.Year) "Year wrapped" else "Month wrapped", color = Color.White.copy(alpha = 0.8f))
+                    GaugeLabel(if (period is Recap.Period.Year) gs(R.string.gar_year_wrapped) else gs(R.string.gar_month_wrapped), color = Color.White.copy(alpha = 0.8f))
                 }
                 Text(
                     when (period) {

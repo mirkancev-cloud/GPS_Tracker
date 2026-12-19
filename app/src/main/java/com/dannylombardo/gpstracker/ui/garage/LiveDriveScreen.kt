@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -128,7 +129,7 @@ internal fun LiveDriveScreen(vm: GarageViewModel, onBack: () -> Unit) {
                         .clickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Close", tint = DashText)
+                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = gs(R.string.gar_close), tint = DashText)
                 }
                 Spacer(Modifier.weight(1f))
                 LivePill(live != null)
@@ -141,7 +142,7 @@ internal fun LiveDriveScreen(vm: GarageViewModel, onBack: () -> Unit) {
                         .clickable { vm.setKeepScreenOn(!keepOn) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.LightMode, contentDescription = if (keepOn) "Screen stays on" else "Screen can sleep", tint = if (keepOn) DashRed else DashMuted, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.LightMode, contentDescription = if (keepOn) gs(R.string.gar_screen_stays_on) else gs(R.string.gar_screen_can_sleep), tint = if (keepOn) DashRed else DashMuted, modifier = Modifier.size(20.dp))
                 }
             }
 
@@ -162,26 +163,26 @@ internal fun LiveDriveScreen(vm: GarageViewModel, onBack: () -> Unit) {
 
             if (drive == null) {
                 Spacer(Modifier.height(16.dp))
-                Text("No drive in progress", style = MaterialTheme.typography.titleLarge, color = DashText)
+                Text(gs(R.string.gar_no_drive_in_progress), style = MaterialTheme.typography.titleLarge, color = DashText)
                 Text(
-                    "Drives start on their own when you get going. You can also start one now.",
+                    gs(R.string.gar_drives_start_on_their_own_when_you),
                     style = MaterialTheme.typography.bodyMedium,
                     color = DashMuted,
                     modifier = Modifier.padding(top = 6.dp, bottom = 20.dp),
                 )
-                DashButton("Start a drive", Icons.Rounded.PlayArrow, Color(0xFF1FBF5A), onClick = vm::startDrive)
+                DashButton(gs(R.string.gar_start_a_drive), Icons.Rounded.PlayArrow, Color(0xFF1FBF5A), onClick = vm::startDrive)
                 return@Column
             }
 
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DashTile("Trip", String.format(Locale.getDefault(), "%.1f", com.dannylombardo.gpstracker.data.Units.distance(drive.distanceMeters)), com.dannylombardo.gpstracker.data.Units.distanceUnit(), Modifier.weight(1f))
-                DashTile("Time", clock(now - drive.startTime), null, Modifier.weight(1f))
+                DashTile(gs(R.string.gar_trip), String.format(Locale.getDefault(), "%.1f", com.dannylombardo.gpstracker.data.Units.distance(drive.distanceMeters)), com.dannylombardo.gpstracker.data.Units.distanceUnit(), Modifier.weight(1f))
+                DashTile(gs(R.string.gar_time), clock(now - drive.startTime), null, Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DashTile("Average", drive.averageSpeedMetersPerSecond?.let { com.dannylombardo.gpstracker.data.Units.speed(it).roundToInt().toString() } ?: "–", com.dannylombardo.gpstracker.data.Units.speedUnit(), Modifier.weight(1f))
-                DashTile("Top", if (topKmh > 0) topKmh.roundToInt().toString() else "–", com.dannylombardo.gpstracker.data.Units.speedUnit(), Modifier.weight(1f), valueColor = DashRed)
+                DashTile(gs(R.string.gar_average), drive.averageSpeedMetersPerSecond?.let { com.dannylombardo.gpstracker.data.Units.speed(it).roundToInt().toString() } ?: "–", com.dannylombardo.gpstracker.data.Units.speedUnit(), Modifier.weight(1f))
+                DashTile(gs(R.string.gar_top), if (topKmh > 0) topKmh.roundToInt().toString() else "–", com.dannylombardo.gpstracker.data.Units.speedUnit(), Modifier.weight(1f), valueColor = DashRed)
             }
             Spacer(Modifier.height(10.dp))
             Column(
@@ -192,14 +193,14 @@ internal fun LiveDriveScreen(vm: GarageViewModel, onBack: () -> Unit) {
                     .border(0.5.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(20.dp))
                     .padding(14.dp),
             ) {
-                Text("LAST 2 MINUTES", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp), color = DashMuted)
+                Text(gs(R.string.gar_last_2_minutes), style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp), color = DashMuted)
                 Spacer(Modifier.height(8.dp))
                 SpeedTrace(drive.recentSpeeds.map { it.second }, DashRed, Modifier.fillMaxWidth().height(72.dp))
             }
             Spacer(Modifier.height(18.dp))
-            DashButton("End drive", Icons.Rounded.Stop, DashRed, onClick = vm::endDrive)
+            DashButton(gs(R.string.gar_end_drive), Icons.Rounded.Stop, DashRed, onClick = vm::endDrive)
             Text(
-                "Glance, don't stare. Keep your eyes on the road.",
+                gs(R.string.gar_glance_dont_stare_keep_your_eyes_on),
                 style = MaterialTheme.typography.bodySmall,
                 color = DashMuted,
                 modifier = Modifier.padding(top = 12.dp),
@@ -271,7 +272,7 @@ private fun LivePill(on: Boolean) {
     ) {
         Box(Modifier.size(8.dp).alpha(if (on) a else 0.4f).background(if (on) DashRed else DashMuted, CircleShape))
         Spacer(Modifier.width(6.dp))
-        Text(if (on) "LIVE" else "PARKED", style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 2.sp), color = DashText)
+        Text(if (on) gs(R.string.gar_live) else gs(R.string.gar_parked), style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 2.sp), color = DashText)
     }
 }
 
