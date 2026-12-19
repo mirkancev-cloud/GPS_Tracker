@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.data.OdometerReading
 import com.dannylombardo.gpstracker.data.Trip
@@ -110,8 +111,8 @@ object Logbook {
         fun num(v: Double, d: Int = 1) = String.format(Locale.US, "%.${d}f", v)
         fun row(vararg cells: String?) = cells.joinToString(",") { CsvExport.escape(it) }
         val lines = mutableListOf(
-            row("Business logbook ${y.year}"),
-            row("Date", "Start", "End", "Car", "From", "To", "Reason", "Distance ($unit)", "Tolls", "Parking"),
+            row(Words.get("lg_logbook_title", y.year)),
+            row(Words.get("lg_col_date"), Words.get("lg_col_start"), Words.get("lg_col_end"), Words.get("lg_col_car"), Words.get("lg_col_from"), Words.get("lg_col_to"), Words.get("lg_col_reason"), Words.get("lg_col_distance", unit), Words.get("lg_col_tolls"), Words.get("lg_col_parking")),
         )
         y.businessTrips.forEach { t ->
             val s = Instant.ofEpochMilli(t.startTime).atZone(zone)
@@ -124,38 +125,37 @@ object Logbook {
             )
         }
         if (y.tolls > 0 || y.parking > 0) {
-            lines += row("Total", null, null, null, null, null, null, null, num(y.tolls, 2), num(y.parking, 2))
+            lines += row(Words.get("lg_col_total"), null, null, null, null, null, null, null, num(y.tolls, 2), num(y.parking, 2))
         }
         lines += ""
         lines += row(
-            "Car", "Total $unit", "Business $unit", "Business use (%)",
-            "Odometer 1 Jan", "Odometer 31 Dec", "${if (miles) "Miles" else "Km"} by odometer",
+            Words.get("lg_col_car"), Words.get("lg_logbook_total_unit", unit), Words.get("lg_logbook_business_unit", unit), Words.get("lg_logbook_business_use"),
+            Words.get("lg_logbook_odo_jan"), Words.get("lg_logbook_odo_dec"), if (miles) Words.get("lg_logbook_miles_by_odo") else Words.get("lg_logbook_km_by_odo"),
         )
         y.cars.forEach { c ->
             lines += row(
-                c.car?.name ?: "No car", num(dist(c.totalKm)), num(dist(c.businessKm)), num(c.businessShare * 100),
+                c.car?.name ?: Words.get("lg_no_car"), num(dist(c.totalKm)), num(dist(c.businessKm)), num(c.businessShare * 100),
                 c.odometerStart?.let { num(dist(it), 0) }, c.odometerEnd?.let { num(dist(it), 0) }, c.odometerKm?.let { num(dist(it), 0) },
             )
         }
         lines += ""
         lines += row(
-            "Business km at the CRA allowance rate " +
-                "(${num(y.rates.first5000 * 100, 0)}¢/km for the first 5,000, ${num(y.rates.after * 100, 0)}¢ after)",
+            Words.get("lg_logbook_cra", num(y.rates.first5000 * 100, 0), num(y.rates.after * 100, 0)),
             String.format(Locale.US, "$%.2f", y.value),
         )
         if (y.tolls > 0 || y.parking > 0) {
             lines += row(
-                "Tolls and parking on business drives (claimed on top of the per-km amount)",
+                Words.get("lg_logbook_tolls"),
                 String.format(Locale.US, "$%.2f", y.tolls + y.parking),
             )
         }
-        if (!miles) lines += row("Distances are in kilometres, the unit the Canada Revenue Agency asks for, whatever units the app shows.")
-        val missing = y.cars.filter { it.odometerKm == null }.map { it.car?.name ?: "No car" }
+        if (!miles) lines += row(Words.get("lg_logbook_km_note"))
+        val missing = y.cars.filter { it.odometerKm == null }.map { it.car?.name ?: Words.get("lg_no_car") }
         lines += row(
             if (missing.isEmpty()) {
-                "An estimate, not tax advice. Odometer readings are the ones you entered in the app."
+                Words.get("lg_logbook_estimate")
             } else {
-                "An estimate, not tax advice. Add the odometer at the start and end of the year for: ${missing.joinToString(", ")}."
+                Words.get("lg_logbook_estimate_missing", missing.joinToString(", "))
             },
         )
         return lines.joinToString("\r\n") + "\r\n"

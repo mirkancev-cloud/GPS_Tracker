@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.Driver
 import com.dannylombardo.gpstracker.data.HouseholdDriver
 import com.dannylombardo.gpstracker.data.Trip
@@ -25,8 +26,8 @@ object DriverTotals {
         // A name that was deleted falls back to plain "Someone else".
         val named = others.filter { it.driverId in names }.groupBy { it.driverId!! }
         val unnamed = others.filter { it.driverId !in names }
-        return listOf(row(YOU, null, true, kept.filter { it.countsAsMine })) +
+        return listOf(row(Words.get("lg_driver_you"), null, true, kept.filter { it.countsAsMine })) +
             drivers.map { d -> row(d.name, d.id, false, named[d.id].orEmpty()) }.sortedByDescending { it.km } +
-            listOfNotNull(row(UNNAMED, null, false, unnamed).takeIf { it.drives > 0 })
+            listOfNotNull(row(Words.get("lg_driver_someone_else"), null, false, unnamed).takeIf { it.drives > 0 })
     }
 }

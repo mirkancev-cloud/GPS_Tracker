@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.data.OdometerReading
 import com.dannylombardo.gpstracker.data.Trip
@@ -44,7 +45,7 @@ object LogbookCompleteness {
         val noReason = mine.filter { it.tripPurpose == TripPurpose.BUSINESS && it.purposeNote.isNullOrBlank() }
         val missingOdometer = Logbook.year(year, trips, cars, zone, readings).cars
             .filter { it.businessKm > 0 && (it.odometerStart == null || it.odometerEnd == null) }
-            .map { it.car?.name ?: "A deleted car" }
+            .map { it.car?.name ?: Words.get("lg_deleted_car") }
         return Report(
             year = year,
             drives = mine.size,

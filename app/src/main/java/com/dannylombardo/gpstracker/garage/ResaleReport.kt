@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
@@ -45,10 +46,10 @@ object ResaleReport {
 
         val carLines = listOfNotNull(
             spec?.title,
-            spec?.trim?.takeIf { it.isNotBlank() }?.let { "Trim: $it" },
-            spec?.engine?.takeIf { it.isNotBlank() }?.let { "Engine: $it" },
-            spec?.drivetrain?.takeIf { it.isNotBlank() }?.let { "Drivetrain: $it" },
-            currentOdometerKm?.let { "Odometer on ${date(now)}: ${km(it)}" },
+            spec?.trim?.takeIf { it.isNotBlank() }?.let { Words.get("lg_resale_trim", it) },
+            spec?.engine?.takeIf { it.isNotBlank() }?.let { Words.get("lg_resale_engine", it) },
+            spec?.drivetrain?.takeIf { it.isNotBlank() }?.let { Words.get("lg_resale_drivetrain", it) },
+            currentOdometerKm?.let { Words.get("lg_resale_odometer_on", date(now), km(it)) },
         ).ifEmpty { listOf(car.name) }
 
         // Every dated odometer figure the owner entered: readings, and the ones noted on maintenance.
@@ -59,35 +60,34 @@ object ResaleReport {
             .map { (time, value) -> "${date(time)}: ${km(value)}" }
 
         val jobs = logs.filter { it.carId == car.id }.sortedBy { it.time }.map { l ->
-            listOfNotNull(date(l.time), l.name, l.odometerKm?.let { "at ${km(it)}" }).joinToString(", ")
+            listOfNotNull(date(l.time), l.name, l.odometerKm?.let { Words.get("lg_resale_at", km(it)) }).joinToString(", ")
         }
 
         val drives = trips.filter { it.carId == car.id && it.countsForCar && it.deletedAt == null && it.endTime != null }
         val use = buildList {
             if (drives.isNotEmpty()) {
-                add("${km(drives.sumOf { it.distanceMeters } / 1000)} recorded by the app over ${drives.size} drives since ${date(drives.minOf { it.startTime })}")
+                add(Words.get("lg_resale_recorded", km(drives.sumOf { it.distanceMeters } / 1000), drives.size, date(drives.minOf { it.startTime })))
             }
             economy?.averageLitresPer100Km?.let { avg ->
                 val tanks = economy.intervals.count { it.litresPer100Km != null }
-                add(String.format(Locale.getDefault(), "Real fuel economy: %.1f L/100km, measured over %d full tanks", avg, tanks))
+                add(Words.get("lg_resale_economy", String.format(Locale.getDefault(), "%.1f", avg), tanks))
             }
             economy?.bestLitresPer100Km?.let { best ->
                 economy.worstLitresPer100Km?.let { worst ->
-                    add(String.format(Locale.getDefault(), "Best tank %.1f, worst %.1f L/100km", best, worst))
+                    add(Words.get("lg_resale_best_worst", String.format(Locale.getDefault(), "%.1f", best), String.format(Locale.getDefault(), "%.1f", worst)))
                 }
             }
         }
 
         return Report(
-            title = "Vehicle history: " + (spec?.title ?: car.name),
+            title = Words.get("lg_resale_title", spec?.title ?: car.name),
             sections = listOf(
-                Section("The car", carLines),
-                Section("Odometer history", odometer.ifEmpty { listOf("No odometer readings were entered.") }),
-                Section("Maintenance done", jobs.ifEmpty { listOf("No maintenance was logged in the app.") }),
-                Section("Use and fuel economy", use.ifEmpty { listOf("No drives or full tanks recorded yet.") }),
+                Section(Words.get("lg_resale_the_car"), carLines),
+                Section(Words.get("lg_resale_odometer_history"), odometer.ifEmpty { listOf(Words.get("lg_resale_no_odometer")) }),
+                Section(Words.get("lg_resale_maintenance"), jobs.ifEmpty { listOf(Words.get("lg_resale_no_maintenance")) }),
+                Section(Words.get("lg_resale_use"), use.ifEmpty { listOf(Words.get("lg_resale_no_use")) }),
             ),
-            footer = "The owner's own record, kept in the Driven app and made on ${date(now)}. It is not a certified vehicle history. " +
-                "Places, routes and individual drives are left out on purpose.",
+            footer = Words.get("lg_resale_footer", date(now)),
         )
     }
 
@@ -147,7 +147,7 @@ object ResaleReport {
         y += 14f
         draw(report.footer, muted, 12f)
         doc.finishPage(page)
-        val out = context.contentResolver.openOutputStream(uri, "wt") ?: error("Couldn't open the file")
+        val out = context.contentResolver.openOutputStream(uri, "wt") ?: error(Words.get("lg_cant_open_file"))
         out.use { doc.writeTo(it) }
         doc.close()
     }

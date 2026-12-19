@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
@@ -33,9 +34,9 @@ object InsuranceReportPdf {
         val page = doc.startPage(PdfDocument.PageInfo.Builder(W, H, 1).create())
         val c = page.canvas
         var y = M
-        c.drawText("Driving summary", M, y + 18f, big)
+        c.drawText(Words.get("lg_ins_title"), M, y + 18f, big)
         y += 34f
-        c.drawText("$title · ${day.format(s.from)} to ${day.format(s.until.minusDays(1))}", M, y, h2)
+        c.drawText(Words.get("lg_ins_period", title, day.format(s.from), day.format(s.until.minusDays(1))), M, y, h2)
         y += 10f
         c.drawLine(M, y, W - M, y, rule)
         y += 26f
@@ -48,20 +49,20 @@ object InsuranceReportPdf {
         }
         y += 10f
         listOf(
-            "How these are measured",
-            "Recorded automatically by the Driven app from the phone's GPS, for drives the owner drove.",
-            "Braking, acceleration, speed and night figures come from ${s.analysedDrives} of the ${s.drives} drives (those with a GPS trace).",
-            "A hard brake is slowing by more than ${DriveAnalysis.HARD_BRAKE} m/s² (about 0.36 g); a hard acceleration is more than ${DriveAnalysis.HARD_ACCEL} m/s².",
-            "The driving score starts at 100 and loses points for hard braking and acceleration, time over 120 km/h and night driving.",
-            "This summary contains no routes, addresses, places or times of individual drives.",
+            Words.get("lg_ins_how"),
+            Words.get("lg_ins_how_1"),
+            Words.get("lg_ins_how_2", s.analysedDrives, s.drives),
+            Words.get("lg_ins_how_3", DriveAnalysis.HARD_BRAKE, DriveAnalysis.HARD_ACCEL),
+            Words.get("lg_ins_how_4"),
+            Words.get("lg_ins_how_5"),
         ).forEachIndexed { i, line ->
             c.drawText(line, M, y, if (i == 0) h2 else muted)
             y += if (i == 0) 18f else 14f
         }
-        c.drawText("Driven · driving summary · made ${day.format(java.time.LocalDate.now())}", M, H - 20f, muted)
+        c.drawText(Words.get("lg_ins_footer", day.format(java.time.LocalDate.now())), M, H - 20f, muted)
         doc.finishPage(page)
         try {
-            val out = context.contentResolver.openOutputStream(uri, "wt") ?: error("Couldn't open the file")
+            val out = context.contentResolver.openOutputStream(uri, "wt") ?: error(Words.get("lg_cant_open_file"))
             out.use { doc.writeTo(it) }
         } finally {
             doc.close()
