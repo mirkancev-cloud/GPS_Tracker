@@ -63,6 +63,8 @@ object PrivacyFacts {
         "The coordinates of a drive's stops go to OpenStreetMap's Overpass servers to spot gas stations (off in Settings → Fuel).",
         "Map tiles are loaded for the area a route covers, and place searches and planned routes for trips you add by hand go to OpenStreetMap services.",
         "Only if you turn on the speed-limit check: a thinned copy of each drive's route coordinates goes to the same Overpass servers.",
+        "In Quebec, with gas prices on: the Régie de l'énergie's public price list is downloaded from the Régie, and with photo radar sites on, the public list of sites from the Quebec transport ministry. The same files for everyone: nothing about you is sent.",
+        "Only if you turn on shared gas prices: the newest price reports are downloaded from Driven's database (Google Firestore, in Montréal), the same list for everyone. Only when you report a price yourself, the station, fuel grade, price and time are sent. No account, no sign-in, no device id, not your location or drives. As with any internet request, the server sees the phone's IP address; Driven doesn't keep it.",
         "Backups go only to the file or folder you choose.",
     )
 }

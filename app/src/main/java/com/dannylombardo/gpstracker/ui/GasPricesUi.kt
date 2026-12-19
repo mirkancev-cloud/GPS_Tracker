@@ -29,6 +29,8 @@ import com.dannylombardo.gpstracker.data.NearbyPriceHistory
 import com.dannylombardo.gpstracker.data.FuelUp
 import com.dannylombardo.gpstracker.data.QuebecGasPriceStore
 import com.dannylombardo.gpstracker.data.QuebecGasPrices
+import com.dannylombardo.gpstracker.data.SharedPriceStore
+import com.dannylombardo.gpstracker.data.SharedPrices
 import com.dannylombardo.gpstracker.data.QuebecGasPrices.Freshness
 import com.dannylombardo.gpstracker.data.TripRepository
 import com.dannylombardo.gpstracker.trips.Place
@@ -95,6 +97,11 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
             )
         }
     }
+    // Drivers' own reports, shown beside the Régie's prices when that's turned on.
+    val sharing = SharedPriceStore.isOn(context)
+    if (sharing) LaunchedEffect(Unit) { SharedPriceStore.refreshIfDue(context) }
+    val shared by SharedPriceStore.reports.collectAsStateWithLifecycle()
+    var reporting by remember { mutableStateOf<QuebecGasPrices.Nearby?>(null) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(
             if (french) "Prix de l'essence à proximité" else "Gas prices nearby",
@@ -119,7 +126,12 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
                     item.station.title,
                     icon = Icons.Rounded.LocalGasStation,
                     iconColor = if (index == 0) MaterialTheme.apple.green else MaterialTheme.apple.orange,
-                    subtitle = listOfNotNull(formatKm(item.meters), item.station.address).joinToString(" · "),
+                    subtitle = listOfNotNull(
+                        listOfNotNull(formatKm(item.meters), item.station.address).joinToString(" · "),
+                        // Never in place of the Régie's price: beside it, saying whose it is and how old.
+                        if (sharing) SharedPrices.latest(shared.orEmpty(), SharedPrices.stationId(item.station), grade, now)?.let { SharedPrices.label(it, now, french) } else null,
+                    ).joinToString("\n"),
+                    onClick = if (sharing) ({ reporting = item }) else null,
                     trailing = {
                         Text(
                             formatCents(item.price),
@@ -131,6 +143,15 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
                 )
             }
         }
+        if (sharing) {
+            Text(
+                if (french) "Touchez une station pour signaler le prix que vous y voyez." else "Tap a station to report the price you see there.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+        reporting?.let { item -> ReportPriceDialog(item, grade, french, onDone = { reporting = null }) }
         if (hints.isNotEmpty()) {
             GlassCard {
                 Text(if (french) "Faire le plein maintenant ou attendre ?" else "Fill now or wait?", style = MaterialTheme.typography.titleSmall)

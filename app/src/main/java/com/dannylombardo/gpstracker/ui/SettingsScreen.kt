@@ -289,6 +289,8 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
             GasPricesSettings()
 
+            SharedPricesSettings()
+
             PhotoRadarSettings()
 
             RearSeatSettings()
