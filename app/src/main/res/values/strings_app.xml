@@ -63,7 +63,10 @@
     <string name="app_set_report_what">The report has the error, the app version, the Android version and the phone model. No drives or places.</string>
     <string name="app_set_no_crashes">No crashes recorded</string>
     <string name="app_set_last_crash">Last crash</string>
-    <string name="app_set_reports_saved">%1$d reports saved</string>
+    <plurals name="app_set_reports_saved">
+        <item quantity="one">%1$d report saved</item>
+        <item quantity="other">%1$d reports saved</item>
+    </plurals>
     <string name="app_set_send_report">Send report</string>
     <string name="app_set_crash_subject">Driven crash report</string>
     <string name="app_set_send_crash">Send crash report</string>

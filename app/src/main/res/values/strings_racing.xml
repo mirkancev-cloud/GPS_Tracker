@@ -204,7 +204,10 @@
     <string name="race_track_n">Track %1$d</string>
     <string name="race_note_drag">Performance timing · %1$s</string>
     <string name="race_note_roll">Roll-on timing · %1$s</string>
-    <string name="race_note_laps">Lap timing · %1$d laps</string>
+    <plurals name="race_note_laps">
+        <item quantity="one">Lap timing · %1$d lap</item>
+        <item quantity="other">Lap timing · %1$d laps</item>
+    </plurals>
     <plurals name="race_run_count">
         <item quantity="one">%d run</item>
         <item quantity="other">%d runs</item>
@@ -216,4 +219,11 @@
     <string name="race_card_off">off</string>
     <string name="race_card_gps_accuracy">GPS accuracy</string>
     <string name="race_card_update_rate">Update rate</string>
+    <string name="race_video_title">Run video</string>
+    <string name="race_video_body">A vertical video of about %1$s seconds: the speed gauge, the timer, the result and the car\'s name, in your colours. Made on this phone; nothing is sent until you share it.</string>
+    <string name="race_video_make">Make the video</string>
+    <string name="race_video_making">Making the video… %1$d%%</string>
+    <string name="race_video_share">Share video</string>
+    <string name="race_video_failed">This phone couldn\'t make the video.</string>
+    <string name="race_video_footer">Timed by the phone\'s GPS. Not an official time.</string>
 </resources>

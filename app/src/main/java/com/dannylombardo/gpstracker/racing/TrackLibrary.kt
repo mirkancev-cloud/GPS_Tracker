@@ -101,10 +101,17 @@ object RunCardContent {
     /** The figure people quote first, in order of preference; else the run's first figure. */
     private val headline = listOf("0-100kmh", "0-60mph", "1/4mi")
 
-    fun of(run: RaceRun, metrics: List<Metric>, carName: String?, date: String, signal: String): Content? {
-        val main = (if (run.mode == "drag") headline.firstNotNullOfOrNull { id -> metrics.firstOrNull { it.id == id } } else metrics.firstOrNull { it.id == run.mode })
-            ?: metrics.firstOrNull() ?: return null
-        fun seconds(m: Metric) = String.format(java.util.Locale.US, "%.2f s", m.seconds)
+    /** The one figure a run is known by: what the card and the run video lead with. Null for a run with no figures. */
+    fun headline(run: RaceRun, metrics: List<Metric>): Metric? =
+        (if (run.mode == "drag") headline.firstNotNullOfOrNull { id -> metrics.firstOrNull { it.id == id } } else metrics.firstOrNull { it.id == run.mode })
+            ?: metrics.firstOrNull()
+
+    /** Numbers follow [locale]: the app's language unless a caller says otherwise ("5.83 s" in English, "5,83 s" in French). */
+    fun of(run: RaceRun, metrics: List<Metric>, carName: String?, date: String, signal: String, locale: java.util.Locale = java.util.Locale.getDefault()): Content? {
+        // French puts a space before the percent sign.
+        val percent = if (locale.language == "fr") "%+.1f\u00A0%%" else "%+.1f%%"
+        val main = headline(run, metrics) ?: return null
+        fun seconds(m: Metric) = String.format(locale, "%.2f s", m.seconds)
         fun label(id: String) = CustomRuns.def(id)?.label ?: id
         return Content(
             figure = label(main.id),
@@ -113,11 +120,11 @@ object RunCardContent {
             car = carName?.takeIf { it.isNotBlank() },
             date = date,
             conditions = listOf(
-                txtOr("Slope", R.string.race_card_slope) to (run.gradePercent?.let { String.format(java.util.Locale.US, "%+.1f%%", it) } ?: txtOr("not measured", R.string.race_card_not_measured)),
+                txtOr("Slope", R.string.race_card_slope) to (run.gradePercent?.let { String.format(locale, percent, it) } ?: txtOr("not measured", R.string.race_card_not_measured)),
                 txtOr("Rollout", R.string.race_rollout_word) to if (run.rollout) txtOr("1 ft", R.string.race_one_ft) else txtOr("off", R.string.race_card_off),
-                txtOr("GPS accuracy", R.string.race_card_gps_accuracy) to (run.accuracy?.let { String.format(java.util.Locale.US, "±%.1f m", it) } ?: "–"),
-                txtOr("Speed accuracy", R.string.race_speed_accuracy) to (run.speedAccuracy?.let { String.format(java.util.Locale.US, "±%.1f km/h", it * 3.6) } ?: "–"),
-                txtOr("Update rate", R.string.race_card_update_rate) to String.format(java.util.Locale.US, "%.0f Hz", run.gpsHz),
+                txtOr("GPS accuracy", R.string.race_card_gps_accuracy) to (run.accuracy?.let { String.format(locale, "±%.1f m", it) } ?: "–"),
+                txtOr("Speed accuracy", R.string.race_speed_accuracy) to (run.speedAccuracy?.let { String.format(locale, "±%.1f km/h", it * 3.6) } ?: "–"),
+                txtOr("Update rate", R.string.race_card_update_rate) to String.format(locale, "%.0f Hz", run.gpsHz),
                 txtOr("Satellites", R.string.race_satellites) to (run.satellites?.toString() ?: "–"),
             ),
             signal = signal,

@@ -159,6 +159,9 @@ class ScreenSmokeTest {
     private fun walk(sample: Boolean, dark: Boolean, fontScale: Float, french: Boolean = false) {
         val app = compose.activity.application
         startFresh(app)
+        // As the real app does when its process starts, before anything else: the view models
+        // below start working on background threads straight away and may need the app's words.
+        AppText.attach(app)
         val seeded = if (sample) seed(app) else null
         // As the real app does when it starts: the plain-Kotlin logic reads its words from the string resources too.
         WordsAndroid.install(app)

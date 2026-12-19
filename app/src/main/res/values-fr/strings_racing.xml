@@ -206,7 +206,11 @@
     <string name="race_track_n">Circuit %1$d</string>
     <string name="race_note_drag">Chrono de performance · %1$s</string>
     <string name="race_note_roll">Chrono de reprise · %1$s</string>
-    <string name="race_note_laps">Chrono de tours · %1$d tours</string>
+    <plurals name="race_note_laps">
+        <item quantity="one">Chrono de tours · %1$d tour</item>
+        <item quantity="other">Chrono de tours · %1$d tours</item>
+        <item quantity="many">Chrono de tours · %1$d tours</item>
+    </plurals>
     <plurals name="race_run_count">
         <item quantity="one">%d essai</item>
         <item quantity="other">%d essais</item>
@@ -219,4 +223,11 @@
     <string name="race_card_off">désactivé</string>
     <string name="race_card_gps_accuracy">Précision GPS</string>
     <string name="race_card_update_rate">Cadence</string>
+    <string name="race_video_title">Vidéo de l\'essai</string>
+    <string name="race_video_body">Une vidéo verticale d\'environ %1$s secondes : l\'indicateur de vitesse, le chrono, le résultat et le nom de la voiture, à vos couleurs. Créée sur ce téléphone; rien n\'est envoyé tant que vous ne la partagez pas.</string>
+    <string name="race_video_make">Créer la vidéo</string>
+    <string name="race_video_making">Création de la vidéo… %1$d\u00A0%%</string>
+    <string name="race_video_share">Partager la vidéo</string>
+    <string name="race_video_failed">Ce téléphone n\'a pas pu créer la vidéo.</string>
+    <string name="race_video_footer">Chronométré par le GPS du téléphone. Pas un temps officiel.</string>
 </resources>
