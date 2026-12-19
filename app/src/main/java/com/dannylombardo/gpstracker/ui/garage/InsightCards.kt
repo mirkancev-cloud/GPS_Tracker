@@ -342,7 +342,7 @@ private fun Co2Card(months: List<Co2.Month>) {
         Spacer(Modifier.height(10.dp))
         Text(
             gs(R.string.gar_from_each_cars_real_l_100km_and) +
-                if (skipped > 0) gs(R.string.gar_this_month_left_out_until_that_car, if (skipped == 1) "1 drive" else "$skipped drives") else "",
+                if (skipped > 0) gs(R.string.gar_this_month_left_out_until_that_car, gq(R.plurals.gar_drives_count, skipped, skipped)) else "",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

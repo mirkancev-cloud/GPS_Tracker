@@ -801,62 +801,77 @@
     <plurals name="gar_best_ever_days">
         <item quantity="one">Record absolu : %1$s jour</item>
         <item quantity="other">Record absolu : %1$s jours</item>
+        <item quantity="many">Record absolu : %1$s jours</item>
     </plurals>
     <plurals name="gar_days">
         <item quantity="one">%1$s jour</item>
         <item quantity="other">%1$s jours</item>
+        <item quantity="many">%1$s jours</item>
     </plurals>
     <plurals name="gar_days_left">
         <item quantity="one">%1$s jour restant</item>
         <item quantity="other">%1$s jours restants</item>
+        <item quantity="many">%1$s jours restants</item>
     </plurals>
     <plurals name="gar_days_overdue">
         <item quantity="one">En retard de %1$s jour</item>
         <item quantity="other">En retard de %1$s jours</item>
+        <item quantity="many">En retard de %1$s jours</item>
     </plurals>
     <plurals name="gar_drivers_2">
         <item quantity="one">%1$s conducteur</item>
         <item quantity="other">%1$s conducteurs</item>
+        <item quantity="many">%1$s conducteurs</item>
     </plurals>
     <plurals name="gar_drives_after_dark_night_rider">
         <item quantity="one">%1$s trajet après la tombée du jour. Oiseau de nuit.</item>
         <item quantity="other">%1$s trajets après la tombée du jour. Oiseau de nuit.</item>
+        <item quantity="many">%1$s trajets après la tombée du jour. Oiseau de nuit.</item>
     </plurals>
     <plurals name="gar_fuel_burned_fill_ups">
         <item quantity="one">Essence brûlée · %1$s plein</item>
         <item quantity="other">Essence brûlée · %1$s pleins</item>
+        <item quantity="many">Essence brûlée · %1$s pleins</item>
     </plurals>
     <plurals name="gar_hard_brakes_2">
         <item quantity="one">%1$s freinage brusque</item>
         <item quantity="other">%1$s freinages brusques</item>
+        <item quantity="many">%1$s freinages brusques</item>
     </plurals>
     <plurals name="gar_hard_brakes_in_total">
         <item quantity="one">%1$s freinage brusque au total.</item>
         <item quantity="other">%1$s freinages brusques au total.</item>
+        <item quantity="many">%1$s freinages brusques au total.</item>
     </plurals>
     <plurals name="gar_imported_drives">
         <item quantity="one">%1$s trajet importé</item>
         <item quantity="other">%1$s trajets importés</item>
+        <item quantity="many">%1$s trajets importés</item>
     </plurals>
     <plurals name="gar_imported_fill_ups">
         <item quantity="one">%1$s plein importé</item>
         <item quantity="other">%1$s pleins importés</item>
+        <item quantity="many">%1$s pleins importés</item>
     </plurals>
     <plurals name="gar_jobs">
         <item quantity="one">%1$s travail</item>
         <item quantity="other">%1$s travaux</item>
+        <item quantity="many">%1$s travaux</item>
     </plurals>
     <plurals name="gar_months_left">
         <item quantity="one">%1$s mois restant</item>
         <item quantity="other">%1$s mois restants</item>
+        <item quantity="many">%1$s mois restants</item>
     </plurals>
     <plurals name="gar_regular_spots_found">
         <item quantity="one">%1$s endroit habituel trouvé</item>
         <item quantity="other">%1$s endroits habituels trouvés</item>
+        <item quantity="many">%1$s endroits habituels trouvés</item>
     </plurals>
     <plurals name="gar_saved_business_drives">
         <item quantity="one">%1$s trajet d\'affaires enregistré</item>
         <item quantity="other">%1$s trajets d\'affaires enregistrés</item>
+        <item quantity="many">%1$s trajets d\'affaires enregistrés</item>
     </plurals>
     <string name="gar_this_routes_destination">la destination de ce parcours</string>
     <string name="gar_period_year">année</string>
@@ -866,17 +881,27 @@
     <plurals name="gar_months_count">
         <item quantity="one">%1$s mois</item>
         <item quantity="other">%1$s mois</item>
+        <item quantity="many">%1$s mois</item>
     </plurals>
     <plurals name="gar_fill_ups_count">
         <item quantity="one">%1$s plein</item>
         <item quantity="other">%1$s pleins</item>
+        <item quantity="many">%1$s pleins</item>
     </plurals>
     <plurals name="gar_and_earlier_unmarked_on_route">
-        <item quantity="one">, ainsi que le trajet antérieur non marqué sur ce parcours</item>
+        <item quantity="one">, ainsi que %1$s trajet antérieur non marqué sur ce parcours</item>
         <item quantity="other">, ainsi que les %1$s trajets antérieurs non marqués sur ce parcours</item>
+        <item quantity="many">, ainsi que les %1$s trajets antérieurs non marqués sur ce parcours</item>
     </plurals>
     <plurals name="gar_from_last_months_logged">
-        <item quantity="one">, d\'après le dernier mois consigné).</item>
+        <item quantity="one">, d\'après %1$s mois consigné).</item>
         <item quantity="other">, d\'après les %1$s derniers mois consignés).</item>
+        <item quantity="many">, d\'après les %1$s derniers mois consignés).</item>
+    </plurals>
+    <string name="gar_the_folder_you_picked_inline">le dossier que vous avez choisi</string>
+    <plurals name="gar_drives_count">
+        <item quantity="one">%1$s trajet</item>
+        <item quantity="other">%1$s trajets</item>
+        <item quantity="many">%1$s trajets</item>
     </plurals>
 </resources>

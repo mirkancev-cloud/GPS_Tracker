@@ -55,7 +55,7 @@ internal fun PrivacyScreen(vm: GarageViewModel, onBack: () -> Unit) {
             GroupedSection(
                 header = gs(R.string.gar_where_your_data_lives),
                 footer = if (autoBackup.isOn) {
-                    gs(R.string.gar_automatic_backups_are_saved_to_backup_files, autoBackup.folderName ?: "the folder you picked")
+                    gs(R.string.gar_automatic_backups_are_saved_to_backup_files, autoBackup.folderName ?: gs(R.string.gar_the_folder_you_picked_inline))
                 } else {
                     gs(R.string.gar_backups_exist_only_if_you_save_one)
                 },

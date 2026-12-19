@@ -879,4 +879,9 @@
         <item quantity="one">, from the last %1$s month logged).</item>
         <item quantity="other">, from the last %1$s months logged).</item>
     </plurals>
+    <string name="gar_the_folder_you_picked_inline">the folder you picked</string>
+    <plurals name="gar_drives_count">
+        <item quantity="one">%1$s drive</item>
+        <item quantity="other">%1$s drives</item>
+    </plurals>
 </resources>
