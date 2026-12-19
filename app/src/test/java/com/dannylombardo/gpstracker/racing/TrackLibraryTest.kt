@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.util.Locale
 
 class TrackLibraryTest {
     // The real bundled file: unit tests run from the app module's folder.
@@ -109,7 +110,7 @@ class TrackLibraryTest {
     @Test
     fun runCardLeadsWithTheFigurePeopleQuote() {
         val metrics = listOf(Metric("0-60mph", 5.61), Metric("0-100kmh", 5.83), Metric("60ft", 2.1), Metric("1/4mi", 14.02, 45.0), Metric("custom:Speed:0-130kmh", 9.4), Metric("1/8mi", 9.1))
-        val c = RunCardContent.of(run(), metrics, "M2", "Dec 17, 2026", "Excellent")!!
+        val c = RunCardContent.of(run(), metrics, "M2", "Dec 17, 2026", "Excellent", Locale.US)!!
         assertEquals("0-100 km/h", c.figure)
         assertEquals("5.83 s", c.time)
         assertEquals(listOf("0-60 mph" to "5.61 s", "60 ft" to "2.10 s", "1/4 mile" to "14.02 s", "0-130 km/h" to "9.40 s"), c.others)
@@ -118,11 +119,17 @@ class TrackLibraryTest {
             listOf("Slope" to "+0.4%", "Rollout" to "off", "GPS accuracy" to "±3.2 m", "Speed accuracy" to "±0.9 km/h", "Update rate" to "10 Hz", "Satellites" to "19"),
             c.conditions,
         )
+
+        // The same card in French: decimal commas, and a space before the percent sign.
+        val fr = RunCardContent.of(run(), metrics, "M2", "17 déc. 2026", "Excellent", Locale.CANADA_FRENCH)!!
+        assertEquals("5,83 s", fr.time)
+        assertEquals(listOf("5,61 s", "2,10 s", "14,02 s", "9,40 s"), fr.others.map { it.second })
+        assertEquals(listOf("+0,4\u00A0%", "off", "±3,2 m", "±0,9 km/h", "10 Hz", "19"), fr.conditions.map { it.second })
     }
 
     @Test
     fun runCardForARollOnAndWithGaps() {
-        val c = RunCardContent.of(run(mode = "80-120kmh", grade = null, rollout = true), listOf(Metric("0-100kmh", 6.0), Metric("80-120kmh", 4.12)), " ", "today", "Good")!!
+        val c = RunCardContent.of(run(mode = "80-120kmh", grade = null, rollout = true), listOf(Metric("0-100kmh", 6.0), Metric("80-120kmh", 4.12)), " ", "today", "Good", Locale.US)!!
         assertEquals("80-120 km/h", c.figure)
         assertEquals("4.12 s", c.time)
         assertNull(c.car)

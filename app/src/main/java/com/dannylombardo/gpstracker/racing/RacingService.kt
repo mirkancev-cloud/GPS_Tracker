@@ -520,7 +520,7 @@ class RacingService : LifecycleService() {
         val text = when (mode) {
             RacingMode.Drag -> txt(R.string.race_note_drag, plural(R.plurals.race_run_count, dragRuns))
             RacingMode.RollOn -> txt(R.string.race_note_roll, plural(R.plurals.race_run_count, rollRuns))
-            RacingMode.Laps -> txt(R.string.race_note_laps, lapTimer?.laps?.size ?: 0)
+            RacingMode.Laps -> plural(R.plurals.race_note_laps, lapTimer?.laps?.size ?: 0)
         }
         return NotificationCompat.Builder(this, GpsTrackerApp.CHANNEL_TRACKING)
             .setSmallIcon(R.drawable.ic_car)

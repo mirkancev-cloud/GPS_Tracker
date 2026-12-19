@@ -63,7 +63,11 @@
     <string name="app_set_report_what">Le rapport contient l\'erreur, la version de l\'appli, la version d\'Android et le modèle du téléphone. Aucun trajet ni lieu.</string>
     <string name="app_set_no_crashes">Aucun plantage enregistré</string>
     <string name="app_set_last_crash">Dernier plantage</string>
-    <string name="app_set_reports_saved">%1$d rapports gardés</string>
+    <plurals name="app_set_reports_saved">
+        <item quantity="one">%1$d rapport gardé</item>
+        <item quantity="other">%1$d rapports gardés</item>
+        <item quantity="many">%1$d rapports gardés</item>
+    </plurals>
     <string name="app_set_send_report">Envoyer le rapport</string>
     <string name="app_set_crash_subject">Rapport de plantage Driven</string>
     <string name="app_set_send_crash">Envoyer le rapport de plantage</string>

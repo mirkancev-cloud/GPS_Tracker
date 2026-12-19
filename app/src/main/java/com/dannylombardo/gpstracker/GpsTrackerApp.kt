@@ -13,6 +13,9 @@ class GpsTrackerApp : Application() {
     override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(base)
         AppLanguage.attachApp(base)
+        // The earliest moment there is: before content providers, and so before any service,
+        // receiver, widget or tile that starts the app without a screen can ask for text.
+        AppText.attach(this)
     }
 
     /** A phone setting changed (rotation, dark mode, language): below Android 13 that resets the app's language, so apply the pick again. */

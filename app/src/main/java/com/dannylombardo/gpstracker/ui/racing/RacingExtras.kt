@@ -453,6 +453,7 @@ internal fun LazyListScope.runExtrasItems(run: RaceRun, title: String, mph: Bool
             }
             if (mine != null) CompareCard(mine, figures, mph)
             if (mine != null) RunCardButton(mine, extras)
+            if (mine != null) RunVideoCard(mine, extras, mph)
             ExportCard(
                 footer = txt(R.string.race_export_run_note),
                 gpxKey = RunPaths.runKey(run.id),
@@ -537,6 +538,124 @@ private fun RunCardButton(mine: RunFigures, extras: RacingExtrasViewModel) {
                 }
             },
         )
+    }
+}
+
+/** Where the run video is: not made, being made (0 to 1), ready to share, or failed. */
+private sealed interface RunVideoState {
+    data object Idle : RunVideoState
+
+    data class Making(val progress: Float) : RunVideoState
+
+    data class Ready(val file: java.io.File) : RunVideoState
+
+    data object Failed : RunVideoState
+}
+
+/**
+ * Makes a short vertical video of the run (gauge, timer, result, the car's name) on the
+ * phone, with progress and a way to stop. Nothing is shared until "Share video" is tapped.
+ */
+@Composable
+private fun RunVideoCard(mine: RunFigures, extras: RacingExtrasViewModel, mph: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val cars by extras.cars.collectAsStateWithLifecycle()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val trace = remember(mine.run.id) { RacingCodec.trace(mine.run.trace) }
+    val plan = remember(mine.run.id, mine.metrics, mph) {
+        val metric = com.dannylombardo.gpstracker.racing.RunCardContent.headline(mine.run, mine.metrics)
+        val def = metric?.let { CustomRuns.def(it.id) }
+        if (metric == null || def == null) null else com.dannylombardo.gpstracker.racing.RunVideo.plan(trace, def, metric, mph)
+    } ?: return
+    var state by remember(mine.run.id) { mutableStateOf<RunVideoState>(RunVideoState.Idle) }
+    var job by remember(mine.run.id) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val look = com.dannylombardo.gpstracker.share.RunVideoLook(
+        background = MaterialTheme.colorScheme.background.toArgb(),
+        text = MaterialTheme.colorScheme.onBackground.toArgb(),
+        muted = MaterialTheme.colorScheme.onSurfaceVariant.toArgb(),
+        accent = MaterialTheme.apple.racing.toArgb(),
+    )
+    GlassCard {
+        Text(txt(R.string.race_video_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            txt(R.string.race_video_body, String.format(Locale.getDefault(), "%.0f", plan.durationSeconds)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(10.dp))
+        when (val now = state) {
+            is RunVideoState.Making -> {
+                androidx.compose.material3.LinearProgressIndicator(progress = { now.progress }, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    txt(R.string.race_video_making, (now.progress * 100).toInt()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                TintedButton(txt(R.string.app_cancel), modifier = Modifier.fillMaxWidth(), onClick = { job?.cancel() })
+            }
+            is RunVideoState.Ready -> TintedButton(
+                txt(R.string.race_video_share),
+                icon = Icons.Rounded.IosShare,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    // Sharing a picture empties the same folder, so the video may be gone by now.
+                    if (now.file.exists()) {
+                        context.startActivity(com.dannylombardo.gpstracker.share.RunVideoEncoder.shareIntent(context, now.file, txt(R.string.race_video_share)))
+                    } else {
+                        state = RunVideoState.Idle
+                    }
+                },
+            )
+            else -> {
+                if (now is RunVideoState.Failed) {
+                    Text(txt(R.string.race_video_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Spacer(Modifier.height(10.dp))
+                }
+                TintedButton(
+                    txt(R.string.race_video_make),
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        val words = com.dannylombardo.gpstracker.share.RunVideoWords(
+                            appName = context.getString(com.dannylombardo.gpstracker.R.string.app_name),
+                            car = cars.firstOrNull { it.id == mine.run.carId }?.name?.takeIf { it.isNotBlank() },
+                            figure = raceLabel(plan.def.label),
+                            unit = speedUnit(plan.mph),
+                            footer = txt(R.string.race_video_footer),
+                            locale = Locale.getDefault(),
+                        )
+                        state = RunVideoState.Making(0f)
+                        job = scope.launch {
+                            val folder = com.dannylombardo.gpstracker.share.RunVideoEncoder.folder(context)
+                            val file = java.io.File(folder, "driven-run-${mine.run.id}.mp4")
+                            try {
+                                withContext(Dispatchers.Default) {
+                                    // Only the latest video is kept.
+                                    folder.listFiles { f -> f.name.endsWith(".mp4") }?.forEach { it.delete() }
+                                    var shown = -1
+                                    com.dannylombardo.gpstracker.share.RunVideoEncoder.encode(file, plan, trace, look, words) { p ->
+                                        // A whole percent at a time is plenty for the bar.
+                                        val percent = (p * 100).toInt()
+                                        if (percent != shown) {
+                                            shown = percent
+                                            state = RunVideoState.Making(p)
+                                        }
+                                    }
+                                }
+                                state = RunVideoState.Ready(file)
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                state = RunVideoState.Idle
+                                throw e
+                            } catch (e: Exception) {
+                                android.util.Log.w("RunVideo", "Could not make the run video", e)
+                                state = RunVideoState.Failed
+                            }
+                        }
+                    },
+                )
+            }
+        }
     }
 }
 

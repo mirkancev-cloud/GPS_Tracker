@@ -21,7 +21,19 @@ internal object GarageText {
         resources = context.resources
     }
 
-    fun get(): Resources = resources ?: error("GarageText.attach was not called before reading Garage text")
+    /**
+     * The screen's resources once a Garage screen has attached them; before that (a view model
+     * or background work that runs ahead of the first screen), the application's, which are
+     * in the same language.
+     */
+    fun get(): Resources = resources
+        ?: com.dannylombardo.gpstracker.AppText.resources
+        ?: error("Garage text was asked for with no app running")
+
+    /** Only for tests that need to go back to "nothing attached yet". */
+    internal fun detach() {
+        resources = null
+    }
 }
 
 /** A Garage string, with its placeholders filled in. */

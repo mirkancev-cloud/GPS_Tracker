@@ -17,21 +17,53 @@ import java.util.Locale
  * Text lives in res/values (English) and res/values-fr (Quebec French). Code that has no
  * Context of its own (formatters, enum labels, the racing service's notifications) reads it
  * through [txt] and [plural], which use the resources attached here. [attach] is called when
- * the app starts, whenever a screen is drawn and when the language changes, so the words
- * always match the picked language.
+ * the app's process starts (before any screen, service, receiver or widget exists), whenever
+ * a screen is drawn and when the language changes, so the words always match the picked
+ * language.
+ *
+ * Nothing has to remember to call [attach] first: if text is asked for before it ran (a
+ * background thread racing the start, a test that builds a view model before any screen),
+ * the resources are found from the running application instead.
  */
 object AppText {
     @Volatile
-    var resources: Resources? = null
-        private set
+    private var attached: Resources? = null
+
+    /** Null only where there is no Android at all: a plain unit test on a computer. */
+    val resources: Resources?
+        get() = attached ?: runningApplication()?.let { app ->
+            // The application itself may answer with these very resources (GpsTrackerApp does), so don't ask it in a loop.
+            if (finding.get() == true) return null
+            finding.set(true)
+            try {
+                attach(app)
+            } finally {
+                finding.set(false)
+            }
+            attached
+        }
+
+    private val finding = ThreadLocal<Boolean>()
+
+    /** True once [attach] has run (or the resources were found without it). */
+    internal val isAttached: Boolean get() = attached != null
 
     fun attach(context: Context) {
-        resources = AppLanguage.localized(context.applicationContext).resources
+        // While the application is still being put together it has no "application context" yet.
+        attached = AppLanguage.localized(context.applicationContext ?: context).resources
     }
 
-    /** Only for tests that need to go back to "no resources attached". */
+    /** Only for tests that need to go back to "nothing attached yet". */
     internal fun detach() {
-        resources = null
+        attached = null
+    }
+
+    /** The application of this process, without having been handed a Context. Null off a phone. */
+    @android.annotation.SuppressLint("PrivateApi", "DiscouragedPrivateApi")
+    private fun runningApplication(): Context? = try {
+        Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null) as? Context
+    } catch (e: Throwable) {
+        null
     }
 }
 

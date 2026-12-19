@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.plural
 import com.dannylombardo.gpstracker.txt
 import com.dannylombardo.gpstracker.ui.theme.themeText
 import com.dannylombardo.gpstracker.R
@@ -403,7 +404,7 @@ private fun ReportProblemSection() {
             txt(R.string.app_set_last_crash),
             icon = Icons.Rounded.BugReport,
             iconColor = MaterialTheme.apple.red,
-            subtitle = if (count > 1) txt(R.string.app_set_reports_saved, count) else null,
+            subtitle = if (count > 1) plural(R.plurals.app_set_reports_saved, count) else null,
             value = "${formatShortDate(localDateOf(entry.time))}, ${formatTime(entry.time)}",
         )
         Row(
