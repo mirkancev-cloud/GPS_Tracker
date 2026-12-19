@@ -30,8 +30,8 @@ listing can't drift past what Play accepts.
 
 ## Not done yet
 
-- The French text was written by the team and has not been read by a native Quebec French
-  proofreader.
+- The French text (this listing and the app's own French) was written by the team and has not
+  been read by a native Quebec French proofreader.
 - No screenshots have been taken; `screenshots.md` is the plan only.
 - A privacy policy URL, the content rating questionnaire and the Data safety form are separate
   Play Console steps and are not in this folder.

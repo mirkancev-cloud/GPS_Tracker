@@ -722,6 +722,22 @@ On the **Racing** tab, on top of the performance meter and lap timer:
   with their labels, canvas charts say what they show, onboarding reads its step number, and
   buttons grow with large font sizes instead of clipping.
 
+## English and French
+
+The app is in English and in Quebec French. It follows the phone's language, or you can pick
+one for Driven alone in Settings > Language (Phone, English, Français). On Android 13 and
+newer the same choice also appears in the phone's own settings, under the app's language.
+
+Numbers, dates and money follow the language: French shows "12,1 L/100 km" and "1,50 $".
+Files made for other programs (CSV, GPX, the QuickBooks and Wave files, backups) keep the
+same neutral format in both languages, so they open the same way everywhere.
+
+For developers: English text is in `res/values/strings*.xml` and French in `res/values-fr`.
+`StringsParityTest` fails when a string has no French, when the two don't have the same
+placeholders, or when a French string is just the English one copied over. Android 10 to 12
+have no per-app language, so there the app applies the pick itself (`AppLanguage`), to
+screens, notifications and widgets alike; `AppLanguageOlderPhonesTest` covers that path.
+
 ## Installing
 
 **[Download the latest APK](https://github.com/dannylombardo/GPS_Tracker/releases/latest/download/gps-tracker.apk)**
@@ -751,8 +767,9 @@ which is handy for testing.
 `./gradlew testDebugUnitTest` also opens the app's screens, with no phone or emulator
 (Robolectric). `ScreenSmokeTest` walks onboarding, the four tabs, every page that opens over
 them, every Garage and Racing page and the Garage's dialogs, scrolling each list to its end. It
-does this four times: with no data and with a year of sample data, in light and dark, at the
-normal and the largest font size, and fails if any screen crashes. It adds about two minutes.
+does this five times: with no data and with a year of sample data, in light and dark, at the
+normal and the largest font size, and once more in French at the largest font size (French
+runs longer than English). It fails if any screen crashes, and adds about two minutes.
 
 It checks that screens can be drawn, not how they look. The map can't load there, so maps are
 replaced by an empty box: the pages around a map are covered, the map itself is not.

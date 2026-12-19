@@ -11,7 +11,15 @@ class GpsTrackerApp : Application() {
 
     /** Below Android 13 the app applies its own language choice; newer phones do it for us. */
     override fun attachBaseContext(base: android.content.Context) {
-        super.attachBaseContext(AppLanguage.localized(base))
+        super.attachBaseContext(base)
+        AppLanguage.attachApp(base)
+    }
+
+    /** A phone setting changed (rotation, dark mode, language): below Android 13 that resets the app's language, so apply the pick again. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppLanguage.applyToApp(this)
+        AppText.attach(this)
     }
 
     /**

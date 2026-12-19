@@ -1,1 +1,1 @@
-Journal de trajets automatique, vraie consommation et coûts d'auto. Sans compte.
+Registre de trajets automatique, vraie consommation et coûts. Sans compte.

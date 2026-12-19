@@ -72,6 +72,13 @@ object AppLanguage {
         FRENCH("fr-CA"),
     }
 
+    /**
+     * True below Android 13, where the phone has no per-app language and the app applies the
+     * pick itself. (Tests switch it on to check that path on a newer Android.)
+     */
+    @Volatile
+    internal var appliesItself = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+
     private const val FILE = "language"
     private const val KEY = "app_language"
 
@@ -87,7 +94,7 @@ object AppLanguage {
     fun localeFor(choice: Choice, phone: Locale): Locale = choice.tag?.let(Locale::forLanguageTag) ?: phone
 
     fun current(context: Context): Choice =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (!appliesItself && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val picked = context.getSystemService(LocaleManager::class.java).applicationLocales
             if (picked.isEmpty) Choice.SYSTEM else choiceFor(picked[0].toLanguageTag())
         } else {
@@ -96,13 +103,14 @@ object AppLanguage {
 
     /** Switches language. The screen redraws itself in the new one. */
     fun set(activity: Activity, choice: Choice) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (!appliesItself && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // The system remembers it, recreates the screen and updates the default locale.
             activity.getSystemService(LocaleManager::class.java).applicationLocales =
                 choice.tag?.let(LocaleList::forLanguageTags) ?: LocaleList.getEmptyLocaleList()
         } else {
             activity.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY, choice.tag).apply()
             // Read the choice back the same way a fresh start would, then redraw.
+            applyToApp(activity.applicationContext)
             AppText.attach(activity)
             activity.recreate()
         }
@@ -114,16 +122,51 @@ object AppLanguage {
      * date formatting, through the default locale) use the picked language.
      */
     fun localized(base: Context): Context {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
-        val choice = choiceFor(base.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null))
-        // The phone's own languages, not ours: ours may already be the default from an earlier pick.
-        val phone = Resources.getSystem().configuration.locales
-        val locales = choice.tag?.let(LocaleList::forLanguageTags) ?: phone
+        if (!appliesItself) return base
+        val locales = pickedLocales(base)
         Locale.setDefault(locales[0])
         // Only the language is overridden; dark mode, font size and the rest keep following the phone.
         // "Follow the phone" is spelled out too, because [base] may still carry an earlier pick.
         val config = Configuration()
         config.setLocales(locales)
         return base.createConfigurationContext(config)
+    }
+
+    /** The picked language, or the phone's own languages (not ours: ours may already be the default from an earlier pick). */
+    private fun pickedLocales(context: Context): LocaleList {
+        val choice = choiceFor(context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null))
+        return choice.tag?.let(LocaleList::forLanguageTags) ?: Resources.getSystem().configuration.locales
+    }
+
+    /** The resources the application, its services and its broadcast receivers all read from (Android 10 to 12). */
+    @Volatile
+    private var appResources: Resources? = null
+
+    /**
+     * Android 10 to 12, once, with the application's own base context. Screens get the picked
+     * language through [localized]; services and receivers (notifications, widgets, the tile)
+     * have no such step and read the application's resources, so the language is put there too.
+     */
+    fun attachApp(base: Context) {
+        if (!appliesItself) return
+        appResources = base.resources
+        applyToApp(base)
+    }
+
+    /**
+     * Puts the picked language on the application's resources and on number and date
+     * formatting. Android puts the phone's own language back each time a phone setting
+     * changes (rotation, dark mode), so the application calls this again then.
+     */
+    @Suppress("DEPRECATION") // The newer way (a context of its own) can't reach services and receivers.
+    fun applyToApp(context: Context) {
+        if (!appliesItself) return
+        val resources = appResources ?: return
+        val locales = pickedLocales(context)
+        Locale.setDefault(locales[0])
+        if (resources.configuration.locales == locales) return
+        val config = Configuration(resources.configuration)
+        config.setLocales(locales)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

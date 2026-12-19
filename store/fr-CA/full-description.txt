@@ -1,14 +1,14 @@
-Driven enregistre chaque trajet tout seul et vous dit l'essentiel : la distance, le coût et l'état de votre auto. Pas de compte, pas d'abonnement. Vos trajets restent sur votre téléphone.
+Driven enregistre chaque trajet tout seul et vous dit l'essentiel : la distance, le coût et l'état de votre voiture. Pas de compte, pas d'abonnement. Vos trajets restent sur votre téléphone.
 
 CHAQUE TRAJET, ENREGISTRÉ POUR VOUS
-• Les trajets commencent et finissent tout seuls (capteurs du téléphone et, au choix, Bluetooth de l'auto). Le GPS ne sert que quand vous roulez.
-• Pour chaque trajet : parcours sur la carte, distance, durée, vitesses, et une note de conduite sur 100.
+• Les trajets commencent et finissent tout seuls (capteurs du téléphone et, au choix, Bluetooth de la voiture). Le GPS ne sert que quand vous roulez.
+• Pour chaque trajet : parcours sur la carte, distance, durée, vitesses, et un pointage de conduite sur 100.
 • Indiquez qui conduisait, classez Affaires ou Personnel, ajoutez péages et stationnement, ou entrez un trajet à la main.
-• Recherche, résumé de la semaine et rappel de l'endroit où vous êtes stationné.
+• Recherche, résumé de la semaine et rappel de votre stationnement.
 
 VOTRE VRAIE CONSOMMATION
 • Notez un plein en quelques touches ou photographiez l'afficheur de la pompe.
-• Consommation mesurée de plein à plein : le vrai chiffre de votre auto.
+• Consommation mesurée de plein à plein : le vrai chiffre de votre voiture.
 • Coût en essence de chaque trajet, vos prix mois par mois et autonomie estimée.
 • Au Québec : les stations près de vous et leurs prix, tirés du fichier ouvert de la Régie de l'énergie. Les prix peuvent être dépassés; vérifiez à la pompe. Driven n'est pas affilié au gouvernement du Québec.
 
@@ -16,17 +16,17 @@ VOTRE GARAGE
 • Plusieurs véhicules, motos, motoneiges et VTT compris.
 • Entretien décompté selon vos vrais kilomètres, avec rappels.
 • Garanties, jeux de pneus, kilométrage de location et coffre à gants (assurance, immatriculation).
-• Budget mensuel pour toute l'auto, avec un montant à mettre de côté pour les dépenses à venir.
+• Budget mensuel pour toute la voiture, avec un montant à mettre de côté pour les dépenses à venir.
 • Coût réel de possession et calculateur « Avant d'acheter ».
-• Fiche de l'auto : plaque, NIV, pneus, huile et essuie-glaces.
+• Fiche de la voiture : plaque, NIV, pneus, huile et essuie-glaces.
 
 POUR LE TRAVAIL ET LES IMPÔTS
-• Registre des déplacements d'affaires : date, lieux, raison et kilomètres.
+• Registre des trajets d'affaires : date, lieux, raison et kilomètres.
 • Exportation CSV et PDF, dossier de fin d'année pour votre comptable, fichiers pour QuickBooks et Wave.
 • Les montants par kilomètre affichés sont des estimations, pas des conseils fiscaux.
 
 MIEUX CONNAÎTRE SA CONDUITE
-• Note de conduite par semaine avec un conseil concret, et série de jours en douceur.
+• Pointage de conduite par semaine avec un conseil concret, et série de jours en douceur.
 • Une carte de chaleur des routes que vous empruntez, faite sur votre téléphone.
 • Estimations de CO2, bilans, records personnels et badges.
 • Résumé de conduite d'une page, à remettre à un assureur si vous le voulez. Ni parcours ni adresse.
@@ -54,7 +54,7 @@ VIE PRIVÉE D'ABORD
 • Fonctionne avec TalkBack et les grandes polices.
 • Importation de MileIQ, Driversnote, Fuelly et Drivvo.
 
-L'interface de l'appli est en anglais pour le moment.
+En français ou en anglais, au choix dans les Réglages.
 
 Driven a besoin de l'accès à la position « en tout temps » pour enregistrer les trajets quand l'appli est fermée. Vous pouvez refuser et démarrer vos trajets vous-même.
 
