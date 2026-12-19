@@ -25,7 +25,9 @@ class FrenchWordsTest {
             en.raw(name)?.let { assertEquals(name, placeholders(it), placeholders(fr.raw(name)!!)) }
             en.rawPlural(name)?.let { items ->
                 val french = fr.rawPlural(name)!!
-                assertEquals(name, items.keys, french.keys)
+                // French also has "many" (for millions), worded like "other".
+                assertEquals(name, items.keys + "many", french.keys)
+                assertEquals(name, french.getValue("other"), french.getValue("many"))
                 // "one" may leave the number out ("1 drive" as "un trajet"), "other" may not.
                 assertEquals(name, placeholders(items.getValue("other")), placeholders(french.getValue("other")))
             }
@@ -33,7 +35,7 @@ class FrenchWordsTest {
     }
 
     @Test
-    fun noFrenchStringIsLeftBlankOrUsesStraightQuotesForSpeech() {
+    fun noFrenchStringIsLeftBlank() {
         for (name in fr.names) {
             val text = fr.raw(name) ?: continue
             assertTrue(name, text.isNotBlank())
@@ -60,7 +62,7 @@ class FrenchWordsTest {
         val fine = DetectionLog.PhoneState(true, true, true, true, true, true, true)
         val off = DetectionLog.diagnose(emptyList(), fine.copy(autoTrack = false), 0, fr)
         assertEquals("Le suivi automatique est désactivé", off.title)
-        assertEquals("Ouvrir les paramètres", off.fix.label(fr))
+        assertEquals("Ouvrir les réglages", off.fix.label(fr))
         val walked = DetectionEntry(1, DetectionEntry.Event.NOT_CONFIRMED, DriveConfirmation.NotConfirmed.WALKING_PACE.name)
         assertEquals("Pas un trajet : cela ressemblait à de la marche", DetectionLog.describe(walked, fr))
         assertFalse(DetectionLog.diagnose(listOf(walked), fine, 10, fr).text.contains("drive"))

@@ -61,7 +61,7 @@ object PhotoRadarAlert {
         }
         val french = Locale.getDefault().language == "fr"
         val far = Units.distanceText((meters / 100).toInt().coerceAtLeast(1) * 100.0, decimals = 1)
-        val title = (if (french) site.kind.labelFr else site.kind.label) + (if (french) " à environ $far" else " within about $far")
+        val title = context.getString(R.string.drv_radar_within, if (french) site.kind.labelFr else site.kind.label, far)
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_car)
             .setContentTitle(title)

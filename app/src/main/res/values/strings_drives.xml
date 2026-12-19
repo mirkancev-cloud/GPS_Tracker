@@ -440,4 +440,5 @@
     <string name="drv_purpose_personal">Personal: left out of your business logbook.</string>
     <string name="drv_which_car">Which car?</string>
     <string name="drv_which_car_note">Counts towards this car\'s totals and fuel economy.</string>
+    <string name="drv_radar_within">%1$s within about %2$s</string>
 </resources>

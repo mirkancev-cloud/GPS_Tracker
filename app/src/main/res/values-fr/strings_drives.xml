@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Drives, tracking, trips and sharing (prefix drv_). Français (Québec) -->
 <resources>
-    <string name="drv_missed_fix_turn_on">Ouvrir les paramètres</string>
+    <string name="drv_missed_fix_turn_on">Ouvrir les réglages</string>
     <string name="drv_missed_fix_permissions">Ouvrir les autorisations</string>
     <string name="drv_missed_fix_battery">Autoriser en arrière-plan</string>
     <string name="drv_missed_fix_bluetooth">Autoriser Appareils à proximité</string>
     <string name="drv_missed_off_title">Le suivi automatique est désactivé</string>
-    <string name="drv_missed_off_text">Les trajets ne s\'enregistrent que si vous les démarrez vous-même. Activez la détection automatique des trajets dans Paramètres, sous Suivi.</string>
+    <string name="drv_missed_off_text">Les trajets ne s\'enregistrent que si vous les démarrez vous-même. Activez Détection automatique dans Réglages, sous Suivi.</string>
     <string name="drv_missed_location_title">La position n\'est pas autorisée</string>
     <string name="drv_missed_location_text">Sans la position, l\'appli ne peut pas mesurer un trajet. Autorisez la position pour Driven, réglée à « Toujours autoriser ».</string>
     <string name="drv_missed_activity_title">L\'activité physique n\'est pas autorisée</string>
@@ -22,7 +22,7 @@
     <string name="drv_missed_sleep_text">L\'optimisation de la pile permet au téléphone d\'arrêter l\'appli en arrière-plan, et les trajets ne sont alors pas remarqués. Laissez Driven fonctionner sans restriction de pile.</string>
     <string name="drv_missed_sleep_text_no_trigger">Aucun trajet possible n\'a été remarqué depuis une semaine. L\'optimisation de la pile permet au téléphone d\'arrêter l\'appli en arrière-plan, et les trajets ne sont alors pas remarqués. Laissez Driven fonctionner sans restriction de pile.</string>
     <string name="drv_missed_late_title">Les trajets commencent peut-être en retard</string>
-    <string name="drv_missed_late_text">Les capteurs de mouvement peuvent mettre une minute ou deux à remarquer un trajet, et un très court trajet peut être déjà fini. Autorisez Appareils à proximité et les trajets commenceront dès que le Bluetooth de votre auto se connecte.</string>
+    <string name="drv_missed_late_text">Les capteurs de mouvement peuvent mettre une minute ou deux à remarquer un trajet, et un très court trajet peut être déjà fini. Autorisez Appareils à proximité et les trajets commenceront dès que le Bluetooth de votre voiture se connecte.</string>
     <string name="drv_missed_quiet_title">Le téléphone n\'a signalé aucun trajet dernièrement</string>
     <string name="drv_missed_quiet_text">Tout est bien configuré, mais les capteurs de mouvement n\'ont pas indiqué « en véhicule » depuis une semaine. Un téléphone dans un sac ou sur un support peut tarder à réagir; démarrez alors un trajet à la main dans l\'onglet Trajets.</string>
     <string name="drv_missed_ok_title">Rien ne bloque le suivi des trajets</string>
@@ -30,15 +30,15 @@
     <string name="drv_missed_no_gps_title">Le GPS n\'a jamais obtenu de position</string>
     <string name="drv_missed_no_gps_text">Le téléphone a cru qu\'un trajet commençait, mais le GPS n\'a donné aucune position utilisable à temps (à l\'intérieur, dans un stationnement souterrain, ou position désactivée).</string>
     <string name="drv_missed_no_gps_text_battery">Le téléphone a cru qu\'un trajet commençait, mais le GPS n\'a donné aucune position utilisable à temps (à l\'intérieur, dans un stationnement souterrain, ou position désactivée). Les restrictions de pile peuvent aussi freiner le GPS.</string>
-    <string name="drv_missed_never_moved_title">L\'auto n\'a pas bougé à temps</string>
+    <string name="drv_missed_never_moved_title">La voiture n\'a pas bougé à temps</string>
     <string name="drv_missed_never_moved_text">Un trajet possible a été remarqué, mais le GPS n\'a montré aucun mouvement avant la fin de la vérification; rien n\'a donc été enregistré. Cela arrive quand on reste stationné longtemps avant de partir.</string>
     <string name="drv_missed_walking_title">Cela ressemblait à de la marche</string>
     <string name="drv_missed_walking_text">Le téléphone a cru que vous étiez en véhicule, mais le GPS montrait une vitesse de marche; ce n\'a donc pas été enregistré comme trajet.</string>
     <string name="drv_missed_cycling_title">Cela ressemblait à du vélo ou de la marche</string>
     <string name="drv_missed_cycling_text">Les capteurs de mouvement indiquaient vélo ou à pied et la vitesse n\'a jamais nettement dépassé cela; ce n\'a donc pas été enregistré comme trajet.</string>
-    <string name="drv_missed_not_car_title">Cela ne ressemblait pas à une auto</string>
-    <string name="drv_missed_not_car_text">Le mouvement était trop lent ou trop doux pour le distinguer d\'une sortie à vélo avant la fin de la vérification; il n\'a donc pas été enregistré. Si c\'était un vrai trajet, choisir le Bluetooth de votre auto dans Paramètres le rendra certain la prochaine fois.</string>
-    <string name="drv_missed_event_bluetooth">Bluetooth de l\'auto connecté</string>
+    <string name="drv_missed_not_car_title">Cela ne ressemblait pas à une voiture</string>
+    <string name="drv_missed_not_car_text">Le mouvement était trop lent ou trop doux pour le distinguer d\'une sortie à vélo avant la fin de la vérification; il n\'a donc pas été enregistré. Si c\'était un vrai trajet, choisir le Bluetooth de votre voiture dans Réglages le rendra certain la prochaine fois.</string>
+    <string name="drv_missed_event_bluetooth">Bluetooth de la voiture connecté</string>
     <string name="drv_missed_event_manual">Trajet démarré à la main</string>
     <string name="drv_missed_event_sensors">Les capteurs de mouvement ont remarqué un trajet possible</string>
     <string name="drv_missed_event_confirmed">Confirmé par le GPS : trajet enregistré</string>
@@ -58,8 +58,8 @@
     <string name="drv_limits_within">Dans les limites cartographiées</string>
     <string name="drv_limits_under_minute">Moins d\'une minute au-dessus des limites cartographiées</string>
     <string name="drv_limits_over">Environ %1$d min au-dessus des limites cartographiées</string>
-    <string name="drv_crash_sms_with_place">J\'ai peut-être eu un accident d\'auto et je pourrais avoir besoin d\'aide. Ma dernière position connue : %1$s (Envoyé de l\'appli Driven.)</string>
-    <string name="drv_crash_sms">J\'ai peut-être eu un accident d\'auto et je pourrais avoir besoin d\'aide. (Envoyé de l\'appli Driven.)</string>
+    <string name="drv_crash_sms_with_place">J\'ai peut-être eu un accident de voiture et je pourrais avoir besoin d\'aide. Ma dernière position connue : %1$s (Envoyé de l\'appli Driven.)</string>
+    <string name="drv_crash_sms">J\'ai peut-être eu un accident de voiture et je pourrais avoir besoin d\'aide. (Envoyé de l\'appli Driven.)</string>
     <string name="drv_work_no_days">Aucun jour</string>
     <string name="drv_work_every_day">Tous les jours</string>
     <string name="drv_work_day_range">%1$s au %2$s</string>
@@ -115,13 +115,14 @@
     <plurals name="drv_route_driven_times">
         <item quantity="one">%2$s. Vous avez fait ce trajet %1$d fois.</item>
         <item quantity="other">%2$s. Vous avez fait ce trajet %1$d fois.</item>
+        <item quantity="many">%2$s. Vous avez fait ce trajet %1$d fois.</item>
     </plurals>
     <string name="drv_route_this_drive">Ce trajet</string>
     <string name="drv_route_usual">Habituel</string>
     <string name="drv_route_shortest">Le plus court</string>
     <string name="drv_route_door_to_door">De porte à porte. La circulation et les feux font la différence : il n\'y a rien à battre.</string>
     <string name="drv_phone_header">Utilisation du téléphone</string>
-    <string name="drv_phone_footer">Compte les fois où l\'écran s\'allume ou est déverrouillé pendant que l\'auto roule, pas à l\'arrêt. Rien de ce qui était à l\'écran n\'est vu ni conservé. Un passager qui utilise votre téléphone compte aussi.</string>
+    <string name="drv_phone_footer">Compte les fois où l\'écran s\'allume ou est déverrouillé pendant que la voiture roule, pas à l\'arrêt. Rien de ce qui était à l\'écran n\'est vu ni conservé. Un passager qui utilise votre téléphone compte aussi.</string>
     <string name="drv_phone_score_with">Pointage avec le téléphone : %1$d (%2$d)</string>
     <string name="drv_phone_count_in_score">Le compter dans le pointage</string>
     <string name="drv_phone_points_off">Jusqu\'à %1$d points en moins, affichés ici</string>
@@ -138,6 +139,7 @@
     <plurals name="drv_extras_token_rejected">
         <item quantity="one">%1$d commande avec un jeton erroné ou manquant a été ignorée.</item>
         <item quantity="other">%1$d commandes avec un jeton erroné ou manquant ont été ignorées.</item>
+        <item quantity="many">%1$d commandes avec un jeton erroné ou manquant ont été ignorées.</item>
     </plurals>
     <string name="drv_extras_new_token">Créer un nouveau jeton</string>
     <string name="drv_extras_new_token_hint">Les automatisations qui utilisent l\'ancien cessent de fonctionner jusqu\'à leur mise à jour</string>
@@ -193,6 +195,7 @@
     <plurals name="drv_notdriving_mark_count">
         <item quantity="one">Marquer %1$d déplacement</item>
         <item quantity="other">Marquer %1$d déplacements</item>
+        <item quantity="many">Marquer %1$d déplacements</item>
     </plurals>
     <string name="drv_parked_here">Stationné ici</string>
     <string name="drv_parked_drive_ended">Trajet terminé %1$s</string>
@@ -210,6 +213,7 @@
     <plurals name="drv_split_people">
         <item quantity="one">%1$d personne</item>
         <item quantity="other">%1$d personnes</item>
+        <item quantity="many">%1$d personnes</item>
     </plurals>
     <string name="drv_split_more">Plus de personnes</string>
     <string name="drv_split_each">chacun</string>
@@ -239,16 +243,18 @@
     <plurals name="drv_drives_count">
         <item quantity="one">%1$d trajet</item>
         <item quantity="other">%1$d trajets</item>
+        <item quantity="many">%1$d trajets</item>
     </plurals>
     <string name="drv_you">Vous</string>
     <string name="drv_someone_else">Quelqu\'un d\'autre</string>
-    <string name="drv_by_car">Par auto</string>
+    <string name="drv_by_car">Par voiture</string>
     <string name="drv_chart_open_day">Ouvrir %1$s</string>
     <string name="drv_sort_title">Affaires ou personnel?</string>
     <string name="drv_sort_all_done">Tout est classé. Rien de la dernière semaine n\'attend.</string>
     <plurals name="drv_sort_waiting">
         <item quantity="one">%1$d à classer de la dernière semaine. Les trajets non marqués comptent comme personnels.</item>
         <item quantity="other">%1$d à classer de la dernière semaine. Les trajets non marqués comptent comme personnels.</item>
+        <item quantity="many">%1$d à classer de la dernière semaine. Les trajets non marqués comptent comme personnels.</item>
     </plurals>
     <string name="drv_sort_reminder_footer">Un rappel le soir quand des trajets d\'aujourd\'hui ne sont pas marqués affaires ou personnel. Aucun rappel s\'ils sont tous classés.</string>
     <string name="drv_sort_reminder">Trajets à classer</string>
@@ -266,9 +272,10 @@
     <plurals name="drv_driven_by_others">
         <item quantity="one">%1$d fait par quelqu\'un d\'autre, non compté</item>
         <item quantity="other">%1$d faits par quelqu\'un d\'autre, non comptés</item>
+        <item quantity="many">%1$d faits par quelqu\'un d\'autre, non comptés</item>
     </plurals>
     <string name="drv_no_drives_day">Aucun trajet ce jour-là</string>
-    <string name="drv_search_hint">Chercher lieux, notes ou autos</string>
+    <string name="drv_search_hint">Chercher lieux, notes ou voitures</string>
     <string name="drv_search_clear_text">Effacer le texte</string>
     <string name="drv_clear">Effacer</string>
     <string name="drv_search_any_time">N\'importe quand</string>
@@ -306,6 +313,7 @@
     <plurals name="drv_by_someone_else">
         <item quantity="one">%1$d par quelqu\'un d\'autre</item>
         <item quantity="other">%1$d par quelqu\'un d\'autre</item>
+        <item quantity="many">%1$d par quelqu\'un d\'autre</item>
     </plurals>
     <string name="drv_hide">Masquer</string>
     <string name="drv_recently_deleted">Supprimés récemment</string>
@@ -317,6 +325,7 @@
     <plurals name="drv_fillups_count">
         <item quantity="one">%1$d plein</item>
         <item quantity="other">%1$d pleins</item>
+        <item quantity="many">%1$d pleins</item>
     </plurals>
     <string name="drv_history_swipe_fillup">Glissez un plein de côté pour le supprimer. Les pleins supprimés attendent %1$d jours dans Supprimés récemment.</string>
     <string name="drv_empty">Vider</string>
@@ -333,6 +342,7 @@
     <plurals name="drv_bin_days_left">
         <item quantity="one">%1$d jour restant</item>
         <item quantity="other">%1$d jours restants</item>
+        <item quantity="many">%1$d jours restants</item>
     </plurals>
     <string name="drv_restore">Restaurer</string>
     <string name="drv_delete_for_good">Supprimer définitivement</string>
@@ -342,7 +352,7 @@
     <string name="drv_manual_add_trip">Ajouter un trajet</string>
     <string name="drv_manual_trip">Trajet</string>
     <string name="drv_save">Enregistrer</string>
-    <string name="drv_manual_intro">Pour un trajet que le téléphone n\'a pas enregistré, par exemple quand quelqu\'un d\'autre avait l\'auto. Choisissez le départ et la destination, et la distance est calculée par la route.</string>
+    <string name="drv_manual_intro">Pour un trajet que le téléphone n\'a pas enregistré, par exemple quand quelqu\'un d\'autre avait la voiture. Choisissez le départ et la destination, et la distance est calculée par la route.</string>
     <string name="drv_manual_route">Parcours</string>
     <string name="drv_from">De</string>
     <string name="drv_to">À</string>
@@ -358,10 +368,10 @@
     <string name="drv_manual_back_around">Retour vers %1$s, selon le rythme habituel sur ce parcours.</string>
     <string name="drv_manual_left_at">Départ à</string>
     <string name="drv_manual_who">QUI CONDUISAIT?</string>
-    <string name="drv_manual_driver_me">Compte dans vos totaux de la semaine et dans la consommation de l\'auto.</string>
-    <string name="drv_manual_driver_other">Exclu de vos totaux de la semaine, mais ses km comptent quand même dans la consommation de l\'auto.</string>
-    <string name="drv_manual_driver_not_my_car">Ce n\'était pas votre auto; cela ne compte donc pour rien : ni vos totaux, ni la consommation.</string>
-    <string name="drv_manual_car">AUTO</string>
+    <string name="drv_manual_driver_me">Compte dans vos totaux de la semaine et dans la consommation de la voiture.</string>
+    <string name="drv_manual_driver_other">Exclu de vos totaux de la semaine, mais ses km comptent quand même dans la consommation de la voiture.</string>
+    <string name="drv_manual_driver_not_my_car">Ce n\'était pas votre voiture; cela ne compte donc pour rien : ni vos totaux, ni la consommation.</string>
+    <string name="drv_manual_car">VOITURE</string>
     <string name="drv_manual_delete">Supprimer le trajet</string>
     <string name="drv_manual_choose_place">Choisir un lieu</string>
     <string name="drv_manual_finding">Recherche du parcours…</string>
@@ -377,11 +387,11 @@
     <string name="drv_results">Résultats</string>
     <string name="drv_manual_search_by_osm">Recherche par OpenStreetMap</string>
     <string name="drv_everyone_driving">Conduite de tout le monde</string>
-    <string name="drv_everyone_note">Inclut les trajets faits par quelqu\'un d\'autre, dans toutes les autos. Vos propres totaux ci-dessus les excluent.</string>
+    <string name="drv_everyone_note">Inclut les trajets faits par quelqu\'un d\'autre, dans toutes les voitures. Vos propres totaux ci-dessus les excluent.</string>
     <string name="drv_add_missed_trip">Ajouter un trajet manqué par le téléphone</string>
     <string name="drv_one_of">1 de %1$d</string>
     <string name="drv_me">Moi</string>
-    <string name="drv_not_my_car">Pas mon auto</string>
+    <string name="drv_not_my_car">Pas ma voiture</string>
     <string name="drv_no_drives_today">Aucun trajet aujourd\'hui pour le moment</string>
     <string name="drv_today_empty_older">Les trajets d\'aujourd\'hui apparaissent ici dès qu\'ils se terminent. Les précédents sont sous Tous les trajets.</string>
     <string name="drv_today_empty">Les trajets apparaissent ici dès qu\'ils se terminent.</string>
@@ -392,19 +402,20 @@
     <string name="drv_drives_go_to">Trajets attribués à</string>
     <string name="drv_start_drive_now">Démarrer un trajet</string>
     <string name="drv_bt_tip_title">Captez le début de chaque trajet</string>
-    <string name="drv_bt_tip_text">Les capteurs de mouvement du téléphone peuvent mettre une minute ou deux à remarquer que vous conduisez; le début d\'un trajet peut donc être manqué. Autorisez Appareils à proximité et les trajets commenceront dès que votre téléphone se connecte au Bluetooth de votre auto.</string>
+    <string name="drv_bt_tip_text">Les capteurs de mouvement du téléphone peuvent mettre une minute ou deux à remarquer que vous conduisez; le début d\'un trajet peut donc être manqué. Autorisez Appareils à proximité et les trajets commenceront dès que votre téléphone se connecte au Bluetooth de votre voiture.</string>
     <string name="drv_allow">Autoriser</string>
-    <string name="drv_not_now">Plus tard</string>
+    <string name="drv_not_now">Pas maintenant</string>
     <string name="drv_battery_tip_title">Gardez le suivi des trajets actif</string>
     <string name="drv_battery_tip_text">Pour économiser la pile, votre téléphone peut arrêter les applis en arrière-plan, et les trajets ne sont alors pas remarqués. Laissez Driven fonctionner sans restriction de pile pour que chaque trajet soit enregistré. Le GPS ne s\'active toujours que pendant que vous conduisez.</string>
     <string name="drv_setup_title">Configurer le suivi des trajets</string>
     <string name="drv_setup_step1">Étape 1 de 3 : autorisez la position pour que les trajets puissent être mesurés.</string>
-    <string name="drv_setup_step2">Étape 2 de 3 : autorisez l\'activité physique pour que l\'appli sache quand vous êtes en auto. Le GPS reste désactivé le reste du temps.</string>
+    <string name="drv_setup_step2">Étape 2 de 3 : autorisez l\'activité physique pour que l\'appli sache quand vous êtes en voiture. Le GPS reste désactivé le reste du temps.</string>
     <string name="drv_setup_step3">Étape 3 de 3 : choisissez « Toujours autoriser » pour la position, afin qu\'un trajet puisse commencer quand l\'appli est fermée.</string>
-    <string name="drv_open_settings">Ouvrir les paramètres</string>
+    <string name="drv_open_settings">Ouvrir les réglages</string>
     <plurals name="drv_detail_deleted_note">
         <item quantity="one">Dans Supprimés récemment et exclu de vos totaux. Il sera supprimé définitivement dans %1$d jour si vous ne le restaurez pas.</item>
         <item quantity="other">Dans Supprimés récemment et exclu de vos totaux. Il sera supprimé définitivement dans %1$d jours si vous ne le restaurez pas.</item>
+        <item quantity="many">Dans Supprimés récemment et exclu de vos totaux. Il sera supprimé définitivement dans %1$d jours si vous ne le restaurez pas.</item>
     </plurals>
     <string name="drv_drive">Trajet</string>
     <string name="drv_edit">Modifier</string>
@@ -436,8 +447,9 @@
     <string name="drv_tolls">Péages</string>
     <string name="drv_parking">Stationnement</string>
     <string name="drv_purpose_unmarked">Pas encore marqué; il compte donc comme personnel. Les trajets d\'affaires vont dans votre registre fiscal.</string>
-    <string name="drv_purpose_business">Dans votre registre d\'affaires : Paramètres → Vos données → Registre d\'affaires.</string>
+    <string name="drv_purpose_business">Dans votre registre d\'affaires : Réglages → Vos données → Registre d\'affaires.</string>
     <string name="drv_purpose_personal">Personnel : exclu de votre registre d\'affaires.</string>
-    <string name="drv_which_car">Quelle auto?</string>
-    <string name="drv_which_car_note">Compte dans les totaux et la consommation de cette auto.</string>
+    <string name="drv_which_car">Quelle voiture?</string>
+    <string name="drv_which_car_note">Compte dans les totaux et la consommation de cette voiture.</string>
+    <string name="drv_radar_within">%1$s à environ %2$s</string>
 </resources>
