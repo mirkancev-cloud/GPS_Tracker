@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -47,12 +50,12 @@ internal fun NotDrivingReasonCard(trip: Trip) {
     val current = NotDrivingReason.shownFor(trip, reasons.orEmpty())
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("I wasn't driving", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.drv_notdriving_title), style = MaterialTheme.typography.titleMedium)
             ReasonChips(current) { picked ->
                 scope.launch { NotDrivingStore.mark(context, listOf(trip.id), picked) }
             }
             Text(
-                "Optional. Passenger, bus, train and rideshare trips stay out of your totals, score, records, fuel economy and the logbook.",
+                stringResource(R.string.drv_notdriving_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -79,7 +82,7 @@ private fun ReasonChips(selected: NotDrivingReason?, onPick: (NotDrivingReason?)
 @Composable
 internal fun BulkNotDrivingButton(trips: List<Trip>) {
     var open by remember { mutableStateOf(false) }
-    GlassIconButton(Icons.Rounded.NoTransfer, contentDescription = "Mark trips I wasn't driving", onClick = { open = true })
+    GlassIconButton(Icons.Rounded.NoTransfer, contentDescription = stringResource(R.string.drv_notdriving_mark_description), onClick = { open = true })
     if (!open) return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -90,9 +93,9 @@ internal fun BulkNotDrivingButton(trips: List<Trip>) {
     var reason by remember { mutableStateOf<NotDrivingReason?>(NotDrivingReason.PASSENGER) }
     ModalBottomSheet(onDismissRequest = { open = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("I wasn't driving", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.drv_notdriving_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                "Tick the trips where you were a passenger or on transit. They stay listed but count towards nothing.",
+                stringResource(R.string.drv_notdriving_sheet_note),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -120,10 +123,10 @@ internal fun BulkNotDrivingButton(trips: List<Trip>) {
                 }
             }
             PrimaryButton(
-                when (picked.size) {
-                    0 -> "Pick trips to mark"
-                    1 -> "Mark 1 trip"
-                    else -> "Mark ${picked.size} trips"
+                if (picked.isEmpty()) {
+                    stringResource(R.string.drv_notdriving_pick)
+                } else {
+                    pluralStringResource(R.plurals.drv_notdriving_mark_count, picked.size, picked.size)
                 },
                 enabled = picked.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),

@@ -153,4 +153,6 @@ private fun readGranted(context: android.content.Context) = PrivacyFacts.Granted
     notifications = Permissions.hasNotifications(context),
     bluetooth = Permissions.hasBluetooth(context),
     batteryUnrestricted = BatteryOptimization.isIgnoring(context),
+    calendar = com.dannylombardo.gpstracker.garage.CalendarReader.hasPermission(context),
+    motionSensorInUse = com.dannylombardo.gpstracker.tracking.CrashAlert.settings(context).isReady,
 )

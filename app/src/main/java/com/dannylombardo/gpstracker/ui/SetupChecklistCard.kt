@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -76,7 +78,7 @@ internal fun SetupChecklistCard(viewModel: MainViewModel, modifier: Modifier = M
     GlassCard(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Finish setting up", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.drv_setup_finish), style = MaterialTheme.typography.titleMedium)
                 Text(
                     SetupChecklist.progressLabel(state),
                     style = MaterialTheme.typography.bodySmall,
@@ -86,7 +88,7 @@ internal fun SetupChecklistCard(viewModel: MainViewModel, modifier: Modifier = M
             TextButton(onClick = {
                 prefs(context).edit { putBoolean(KEY_DISMISSED, true) }
                 dismissed = true
-            }) { Text("Dismiss") }
+            }) { Text(stringResource(R.string.drv_dismiss)) }
         }
         LinearProgressIndicator(
             progress = { done.size.toFloat() / Item.entries.size },
@@ -120,7 +122,7 @@ private fun ChecklistRow(item: Item, isDone: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             if (isDone) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-            contentDescription = if (isDone) "Done" else "To do",
+            contentDescription = if (isDone) stringResource(R.string.drv_done) else stringResource(R.string.drv_to_do),
             tint = if (isDone) MaterialTheme.apple.green else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(22.dp),
         )

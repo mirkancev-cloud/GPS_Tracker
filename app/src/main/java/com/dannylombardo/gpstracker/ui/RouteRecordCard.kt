@@ -1,5 +1,9 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.tracking.ContextWords
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,19 +40,19 @@ internal fun RouteRecordCard(trip: Trip) {
     val c = comparison ?: return
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("A regular route", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.drv_route_regular), style = MaterialTheme.typography.titleMedium)
             Text(
-                "${c.text}. You've driven this route ${c.route.count} times.",
+                pluralStringResource(R.plurals.drv_route_driven_times, c.route.count, c.route.count, c.text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Figure("This drive", formatDuration(c.thisMillis))
-                Figure("Usual", formatDuration(c.route.usualMillis))
-                Figure("Shortest", formatDuration(c.route.shortest.durationMillis))
+                Figure(stringResource(R.string.drv_route_this_drive), formatDuration(c.thisMillis))
+                Figure(stringResource(R.string.drv_route_usual), formatDuration(c.route.usualMillis))
+                Figure(stringResource(R.string.drv_route_shortest), formatDuration(c.route.shortest.durationMillis))
             }
             Text(
-                "Door to door. Traffic and lights make the difference, so there's nothing to chase.",
+                stringResource(R.string.drv_route_door_to_door),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -77,18 +81,17 @@ internal fun PhoneUseCard(trip: Trip) {
         value = runCatching { GarageRepository.get(context).insights.first().firstOrNull { it.tripId == trip.id }?.score }.getOrNull()
     }
     GroupedSection(
-        header = "Phone use",
-        footer = "Counts the screen turning on or being unlocked while the car is moving, not at a standstill. " +
-            "Nothing about what was on the screen is seen or kept. A passenger using your phone counts too.",
+        header = stringResource(R.string.drv_phone_header),
+        footer = stringResource(R.string.drv_phone_footer),
     ) {
         GroupedRow(
-            PhoneUseScore.describe(pickups),
-            subtitle = score?.takeIf { inScore && pickups > 0 }?.let { "Score with phone use: ${PhoneUseScore.adjusted(it, pickups)} (${-PhoneUseScore.penalty(pickups)})" },
+            PhoneUseScore.describe(pickups, ContextWords(context)),
+            subtitle = score?.takeIf { inScore && pickups > 0 }?.let { stringResource(R.string.drv_phone_score_with, PhoneUseScore.adjusted(it, pickups), -PhoneUseScore.penalty(pickups)) },
         )
         RowDivider(16.dp)
         GroupedRow(
-            "Count it in the score",
-            subtitle = "Up to ${PhoneUseScore.MAX_PENALTY} points off, shown here",
+            stringResource(R.string.drv_phone_count_in_score),
+            subtitle = stringResource(R.string.drv_phone_points_off, PhoneUseScore.MAX_PENALTY),
             onClick = {
                 inScore = !inScore
                 PhoneUseWatcher.setCountsInScore(context, inScore)

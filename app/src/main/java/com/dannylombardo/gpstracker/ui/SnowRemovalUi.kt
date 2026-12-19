@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,9 +57,9 @@ internal fun SnowRemovalRow(spot: Parking.Spot, modifier: Modifier = Modifier) {
             TextButton(onClick = {
                 SnowRemovalReminder.clear(context)
                 plan = null
-            }) { Text("Cancel reminder") }
+            }) { Text(stringResource(R.string.drv_snow_cancel)) }
         } else {
-            TintedButton("Snow removal reminder", icon = Icons.Rounded.AcUnit, modifier = Modifier.fillMaxWidth(), onClick = { picking = true }, color = MaterialTheme.apple.blue)
+            TintedButton(stringResource(R.string.drv_snow_reminder), icon = Icons.Rounded.AcUnit, modifier = Modifier.fillMaxWidth(), onClick = { picking = true }, color = MaterialTheme.apple.blue)
         }
     }
     if (!picking) return
@@ -66,24 +68,24 @@ internal fun SnowRemovalRow(spot: Parking.Spot, modifier: Modifier = Modifier) {
     val valid = SnowRemoval.isValid(operationAt, System.currentTimeMillis())
     AlertDialog(
         onDismissRequest = { picking = false },
-        title = { Text("When does snow removal start?") },
+        title = { Text(stringResource(R.string.drv_snow_when)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Take the time from the orange signs on the street or the city's notice. Driven doesn't look it up.",
+                    stringResource(R.string.drv_snow_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Today", "Tomorrow", "In 2 days").forEachIndexed { i, label -> Capsule(label, selected = dayOffset == i, onClick = { dayOffset = i }) }
+                    listOf(stringResource(R.string.drv_today), stringResource(R.string.drv_tomorrow), stringResource(R.string.drv_snow_in_2_days)).forEachIndexed { i, label -> Capsule(label, selected = dayOffset == i, onClick = { dayOffset = i }) }
                 }
                 TimePicker(state)
-                Text("Remind me", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.drv_snow_remind_me), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SnowRemoval.LEADS.forEach { m -> Capsule(if (m >= 60) "${m / 60} h before" else "$m min before", selected = lead == m, onClick = { lead = m }) }
+                    SnowRemoval.LEADS.forEach { m -> Capsule(if (m >= 60) stringResource(R.string.drv_snow_hours_before, m / 60) else stringResource(R.string.drv_snow_minutes_before, m), selected = lead == m, onClick = { lead = m }) }
                 }
                 if (!valid) {
-                    Text("That time has already passed.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.apple.red, modifier = Modifier.padding(top = 2.dp))
+                    Text(stringResource(R.string.drv_snow_passed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.apple.red, modifier = Modifier.padding(top = 2.dp))
                 }
             }
         },
@@ -96,8 +98,8 @@ internal fun SnowRemovalRow(spot: Parking.Spot, modifier: Modifier = Modifier) {
                     plan = made
                     picking = false
                 },
-            ) { Text("Set reminder") }
+            ) { Text(stringResource(R.string.drv_snow_set)) }
         },
-        dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.drv_cancel)) } },
     )
 }

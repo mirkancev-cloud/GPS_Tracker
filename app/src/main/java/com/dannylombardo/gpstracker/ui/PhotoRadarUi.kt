@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Speed
@@ -43,8 +45,11 @@ internal fun RadarSitesNote(sites: List<PhotoRadar.Site>, modifier: Modifier = M
     val french = Locale.getDefault().language == "fr"
     val names = sites.take(3).joinToString("; ") { site -> listOfNotNull(if (french) site.kind.labelFr else site.kind.label, site.description).joinToString(": ") }
     Text(
-        (if (french) "Sur ce trajet (points violets) : " else "On this route (violet dots): ") + names +
-            (if (sites.size > 3) (if (french) " et ${sites.size - 3} de plus" else " and ${sites.size - 3} more") else "") + ". " + PhotoRadar.attribution(french),
+        if (sites.size > 3) {
+            stringResource(R.string.drv_radar_on_route_more, names, sites.size - 3, PhotoRadar.attribution(french))
+        } else {
+            stringResource(R.string.drv_radar_on_route, names, PhotoRadar.attribution(french))
+        },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
@@ -71,12 +76,10 @@ internal fun PhotoRadarSettings() {
         PhotoRadarStore.setAlertsOn(context, value)
     }
     GroupedSection(
-        footer = "Quebec only. Marks the fixed photo radar and red-light camera sites a drive passed on its map, from the public list " +
-            "on Données Québec, which the phone downloads itself about once a week. The heads-up is a notification when a recorded " +
-            "drive comes within about 600 m of one. Mobile radar isn't on the list, so never count on silence. " + PhotoRadar.attribution(french = false),
+        footer = stringResource(R.string.drv_radar_footer, PhotoRadar.attribution(french = Locale.getDefault().language == "fr")),
     ) {
         GroupedRow(
-            "Photo radar sites",
+            stringResource(R.string.drv_radar_sites),
             icon = Icons.Rounded.Speed,
             iconColor = MaterialTheme.apple.indigo,
             onClick = { setOn(!on) },
@@ -85,7 +88,7 @@ internal fun PhotoRadarSettings() {
         if (on) {
             RowDivider()
             GroupedRow(
-                "Heads-up while driving",
+                stringResource(R.string.drv_radar_heads_up),
                 icon = Icons.Rounded.NotificationsActive,
                 iconColor = MaterialTheme.apple.orange,
                 onClick = { setAlerts(!alerts) },

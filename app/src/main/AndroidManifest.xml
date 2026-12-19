@@ -224,6 +224,12 @@
 
         <!-- One FileProvider for everything shared with other apps: the camera writes receipt
              photos into it, and drive pictures are handed to the share sheet from it. -->
+        <!-- Holds no data: only makes the app's wording available to code without a Context as the app starts. -->
+        <provider
+            android:name=".tracking.WordsInstaller"
+            android:authorities="${applicationId}.words"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

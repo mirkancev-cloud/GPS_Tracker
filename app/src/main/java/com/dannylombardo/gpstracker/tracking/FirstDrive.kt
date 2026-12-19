@@ -40,7 +40,7 @@ object FirstDrive {
         )
         val notification = NotificationCompat.Builder(context, GpsTrackerApp.CHANNEL_DRIVER_CHECK)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("Your first drive is in")
+            .setContentTitle(context.getString(R.string.drv_first_drive_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)

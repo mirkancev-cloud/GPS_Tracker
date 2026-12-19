@@ -11,6 +11,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 class WorkHoursRuleTest {
+    private val en = TestWords.english
 
     private val toronto = ZoneId.of("America/Toronto")
     private val weekdays = WorkHours(enabled = true)
@@ -70,10 +71,10 @@ class WorkHoursRuleTest {
 
     @Test
     fun describesAndStoresDays() {
-        assertEquals("Mon to Fri", WorkHoursRule.describeDays(weekdays.days))
-        assertEquals("Mon, Wed, Sat", WorkHoursRule.describeDays(setOf(DayOfWeek.SATURDAY, DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)))
-        assertEquals("Every day", WorkHoursRule.describeDays(DayOfWeek.entries.toSet()))
-        assertEquals("No days", WorkHoursRule.describeDays(emptySet()))
+        assertEquals("Mon to Fri", WorkHoursRule.describeDays(weekdays.days, en))
+        assertEquals("Mon, Wed, Sat", WorkHoursRule.describeDays(setOf(DayOfWeek.SATURDAY, DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY), en))
+        assertEquals("Every day", WorkHoursRule.describeDays(DayOfWeek.entries.toSet(), en))
+        assertEquals("No days", WorkHoursRule.describeDays(emptySet(), en))
         assertEquals(weekdays.days, WorkHoursRule.decodeDays(WorkHoursRule.encodeDays(weekdays.days)))
         assertEquals(emptySet<DayOfWeek>(), WorkHoursRule.decodeDays(""))
         assertNull(WorkHoursRule.decodeDays(null))

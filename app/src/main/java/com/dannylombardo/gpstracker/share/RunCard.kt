@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.share
 
+import com.dannylombardo.gpstracker.tracking.Words
+import com.dannylombardo.gpstracker.R
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -19,7 +21,7 @@ import com.dannylombardo.gpstracker.racing.RunCardContent
 object RunCard {
     private const val MARGIN = 80f
 
-    fun render(content: RunCardContent.Content, accent: Int, appName: String): Bitmap {
+    fun render(content: RunCardContent.Content, accent: Int, appName: String, words: Words = Words.app): Bitmap {
         val w = DriveCard.WIDTH
         val h = DriveCard.HEIGHT
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -62,7 +64,7 @@ object RunCard {
         }
 
         // Conditions, two columns.
-        canvas.drawText("CONDITIONS  ·  GPS SIGNAL ${content.signal.uppercase()}", MARGIN, 910f, text(30f, "sans-serif-medium", Typeface.BOLD, line))
+        canvas.drawText(words.get(R.string.drv_run_card_conditions, content.signal.uppercase()), MARGIN, 910f, text(30f, "sans-serif-medium", Typeface.BOLD, line))
         val half = (w - 2 * MARGIN) / 2
         content.conditions.forEachIndexed { i, (label, value) ->
             val x = MARGIN + (i % 2) * half
@@ -72,7 +74,7 @@ object RunCard {
         }
 
         canvas.drawText(
-            "Timed by this phone's GPS and motion sensors. Not an official timeslip.",
+            words.get(R.string.drv_run_card_footer),
             MARGIN, h - MARGIN + 20f, text(26f, "sans-serif", Typeface.NORMAL, Color.argb(120, 255, 255, 255)),
         )
         return bitmap

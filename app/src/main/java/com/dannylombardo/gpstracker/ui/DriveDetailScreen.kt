@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -131,8 +134,7 @@ private fun BinnedNotice(deletedAt: Long) {
             Icon(Icons.Outlined.Delete, contentDescription = null)
             Spacer(Modifier.width(12.dp))
             Text(
-                "In Recently deleted and left out of your totals. " +
-                    "It's removed for good in ${if (days == 1) "1 day" else "$days days"} unless you restore it.",
+                pluralStringResource(R.plurals.drv_detail_deleted_note, days, days),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -202,18 +204,18 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
     // the real system bar insets and its slider sits above the navigation bar.
     Box(Modifier.fillMaxSize()) {
         PageScaffold(
-            title = trip?.let { formatDayAndDate(it.startTime) } ?: "Drive",
+            title = trip?.let { formatDayAndDate(it.startTime) } ?: stringResource(R.string.drv_drive),
             scrolled = scroll.value > 0,
             onBack = onBack,
             actions = {
                 if (trip?.deletedAt != null) {
-                    GlassTextButton("Restore", onClick = { viewModel.restoreTrip(trip.id) })
+                    GlassTextButton(stringResource(R.string.drv_restore), onClick = { viewModel.restoreTrip(trip.id) })
                 } else if (trip != null) {
-                    if (trip.isManual) GlassTextButton("Edit", onClick = { viewModel.openManualTrip(trip) })
+                    if (trip.isManual) GlassTextButton(stringResource(R.string.drv_edit), onClick = { viewModel.openManualTrip(trip) })
                     if (trip.endTime != null) ShareDriveButton(trip, viewModel)
                     GlassIconButton(
                         Icons.Outlined.Delete,
-                        contentDescription = "Delete drive",
+                        contentDescription = stringResource(R.string.drv_delete_drive),
                         onClick = { viewModel.moveToBin(trip.id) },
                         tint = MaterialTheme.apple.red,
                     )
@@ -224,7 +226,7 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
                 loaded == null -> Unit
                 trip == null -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     Text(
-                        "This drive was deleted for good.",
+                        stringResource(R.string.drv_detail_gone),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -283,7 +285,7 @@ internal fun DriveDetailScreen(tripId: Long, viewModel: MainViewModel, onBack: (
                     }
                     if (trip.deletedAt == null && !trip.isManual) DriveEditCard(trip, viewModel)
                     if (fuelUps.isNotEmpty()) {
-                        SectionTitle("Filled up on this drive")
+                        SectionTitle(stringResource(R.string.drv_detail_filled_up))
                         fuelUps.forEach { fuelUp ->
                             FuelUpRow(fuelUp, fuelUpStats[fuelUp.id], onClick = { viewModel.openFuelUp(fuelUp) })
                         }
@@ -334,7 +336,7 @@ private fun MapBox(tripId: Long, route: RouteData?, selectedTime: Long?, onExpan
             route.points.size < 2 -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Rounded.Map, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
-                    if (isManual) "Added by hand without a route" else "No route was recorded for this drive",
+                    if (isManual) stringResource(R.string.drv_detail_no_route_manual) else stringResource(R.string.drv_detail_no_route),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -353,7 +355,7 @@ private fun MapBox(tripId: Long, route: RouteData?, selectedTime: Long?, onExpan
                 Box(Modifier.matchParentSize().clickable(onClick = onExpand))
                 GlassIconButton(
                     Icons.Rounded.OpenInFull,
-                    contentDescription = "Full screen map",
+                    contentDescription = stringResource(R.string.drv_map_full_screen),
                     onClick = onExpand,
                     modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
                     size = 36.dp,
@@ -383,7 +385,7 @@ private fun FullScreenMap(route: RouteData, selectedTime: Long?, onSelect: (Long
         if (route.fixes.isNotEmpty()) SpeedLegend(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp))
         GlassIconButton(
             Icons.Rounded.Close,
-            contentDescription = "Close map",
+            contentDescription = stringResource(R.string.drv_map_close),
             onClick = onClose,
             modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(12.dp),
         )
@@ -424,7 +426,7 @@ private fun DriveSlider(
             MomentReadout(profile, selectedTime)
         } else {
             Text(
-                "Slide to see your speed anywhere on the route",
+                stringResource(R.string.drv_map_slide_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp),
@@ -528,14 +530,14 @@ private fun Summary(trip: Trip) {
             CountingKm(trip.distanceMeters, style = MaterialTheme.typography.displayMedium)
             Spacer(Modifier.weight(1f))
             Text(
-                (if (trip.isManual) "about " else "") + formatDuration(end - trip.startTime),
+                if (trip.isManual) stringResource(R.string.drv_about_duration, formatDuration(end - trip.startTime)) else formatDuration(end - trip.startTime),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TimePoint(RouteColors.start, trip.fromPlace.takeIf { trip.isManual } ?: "Start", formatTime(trip.startTime))
+            TimePoint(RouteColors.start, trip.fromPlace.takeIf { trip.isManual } ?: stringResource(R.string.drv_start), formatTime(trip.startTime))
             Box(
                 Modifier
                     .weight(1f)
@@ -545,7 +547,7 @@ private fun Summary(trip: Trip) {
             )
             TimePoint(
                 RouteColors.end,
-                (if (trip.isRoundTrip) trip.fromPlace else trip.toPlace).takeIf { trip.isManual } ?: "End",
+                (if (trip.isRoundTrip) trip.fromPlace else trip.toPlace).takeIf { trip.isManual } ?: stringResource(R.string.drv_end),
                 formatTime(end),
             )
         }
@@ -567,19 +569,18 @@ private fun ManualTripCard(trip: Trip, onEdit: () -> Unit) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Added by hand", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.drv_added_by_hand), style = MaterialTheme.typography.titleMedium)
                     manualRouteLabel(trip)?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
             Text(
-                "The phone didn't record this one, so the kilometres come from the road route " +
-                    "(or what you typed) and the times are an estimate. It has no speed trace.",
+                stringResource(R.string.drv_detail_manual_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TintedButton("Edit trip", onClick = onEdit, icon = Icons.Rounded.Edit, modifier = Modifier.fillMaxWidth())
+            TintedButton(stringResource(R.string.drv_edit_trip), onClick = onEdit, icon = Icons.Rounded.Edit, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -616,14 +617,14 @@ private fun Stats(trip: Trip, profile: RouteProfile?, fuelCost: Double?) {
             StatRow {
                 StatTile(
                     Icons.Rounded.Speed,
-                    "Average speed",
+                    stringResource(R.string.drv_average_speed),
                     formatSpeed(trip.averageSpeedMetersPerSecond),
                     Modifier.weight(1f),
                     MaterialTheme.apple.blue,
                 )
                 StatTile(
                     Icons.AutoMirrored.Rounded.TrendingUp,
-                    "Top speed",
+                    stringResource(R.string.drv_top_speed_full),
                     formatSpeed(trip.topSpeedMetersPerSecond),
                     Modifier.weight(1f),
                     MaterialTheme.apple.red,
@@ -631,10 +632,10 @@ private fun Stats(trip: Trip, profile: RouteProfile?, fuelCost: Double?) {
             }
         }
         StatRow {
-            StatTile(Icons.Rounded.Timer, "Moving", moving?.let { formatDuration(it) } ?: "–", Modifier.weight(1f), MaterialTheme.apple.green)
+            StatTile(Icons.Rounded.Timer, stringResource(R.string.drv_moving), moving?.let { formatDuration(it) } ?: "–", Modifier.weight(1f), MaterialTheme.apple.green)
             StatTile(
                 Icons.Rounded.PauseCircleOutline,
-                "Stopped",
+                stringResource(R.string.drv_stopped),
                 profile?.let { formatDuration(it.stoppedMillis, zero = "0 min") } ?: "–",
                 Modifier.weight(1f),
                 MaterialTheme.apple.orange,
@@ -645,7 +646,7 @@ private fun Stats(trip: Trip, profile: RouteProfile?, fuelCost: Double?) {
                 if (movingAverage != null) {
                     StatTile(
                         Icons.Rounded.Speed,
-                        "Avg while moving",
+                        stringResource(R.string.drv_avg_while_moving),
                         formatSpeed(movingAverage),
                         Modifier.weight(1f),
                         MaterialTheme.apple.blue,
@@ -654,7 +655,7 @@ private fun Stats(trip: Trip, profile: RouteProfile?, fuelCost: Double?) {
                 if (fuelCost != null) {
                     StatTile(
                         Icons.Rounded.LocalGasStation,
-                        "Fuel cost, about",
+                        stringResource(R.string.drv_fuel_cost_about),
                         formatMoney(fuelCost),
                         Modifier.weight(1f),
                         MaterialTheme.apple.orange,
@@ -679,7 +680,7 @@ private fun Dash(topKmh: Double, averageKmh: Double?) {
                 value = topKmh.toFloat(),
                 max = max,
                 valueText = String.format(java.util.Locale.getDefault(), "%.0f", topKmh),
-                unit = "km/h top",
+                unit = stringResource(R.string.drv_kmh_top),
                 zones = listOf(
                     GaugeZone(0f, 10f, SpeedBand.CRAWLING.color()),
                     GaugeZone(10f, 50f, SpeedBand.SLOW.color()),
@@ -693,8 +694,8 @@ private fun Dash(topKmh: Double, averageKmh: Double?) {
                 modifier = Modifier.weight(1.2f),
             )
             Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                DashReadout("Top speed", formatSpeed(topKmh / 3.6), onHero)
-                DashReadout("Average", averageKmh?.let { formatSpeed(it / 3.6) } ?: "–", onHero, dot = true)
+                DashReadout(stringResource(R.string.drv_top_speed_full), formatSpeed(topKmh / 3.6), onHero)
+                DashReadout(stringResource(R.string.drv_average), averageKmh?.let { formatSpeed(it / 3.6) } ?: "–", onHero, dot = true)
             }
         }
     }
@@ -723,10 +724,10 @@ private fun SpeedCard(profile: RouteProfile, selectedTime: Long?, onSelect: (Lon
                 if (selectedTime != null) {
                     MomentReadout(profile, selectedTime, Modifier.weight(1f))
                     IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Clear", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.drv_clear), modifier = Modifier.size(18.dp))
                     }
                 } else {
-                    Text("Speed", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.drv_speed), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Text("km/h", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -753,7 +754,7 @@ private fun SpeedCard(profile: RouteProfile, selectedTime: Long?, onSelect: (Lon
 private fun DriverCard(trip: Trip, onAnswer: (Driver) -> Unit) {
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Who was driving?", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.drv_who_was_driving), style = MaterialTheme.typography.titleMedium)
             SegmentedControl(
                 options = Driver.entries.map { it.label },
                 selected = trip.driver?.ordinal,
@@ -761,10 +762,10 @@ private fun DriverCard(trip: Trip, onAnswer: (Driver) -> Unit) {
             )
             Text(
                 when (trip.driver) {
-                    null -> "Not answered yet, so it counts as yours for now."
-                    Driver.ME -> "Counts towards your weekly totals and the car's fuel economy."
-                    Driver.SOMEONE_ELSE -> "Left out of your weekly totals, but its km still count towards the car's fuel economy."
-                    Driver.NOT_MY_CAR -> "Wasn't in your car, so it counts towards nothing: not your totals, not fuel economy."
+                    null -> stringResource(R.string.drv_detail_driver_unanswered)
+                    Driver.ME -> stringResource(R.string.drv_manual_driver_me)
+                    Driver.SOMEONE_ELSE -> stringResource(R.string.drv_manual_driver_other)
+                    Driver.NOT_MY_CAR -> stringResource(R.string.drv_manual_driver_not_my_car)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -800,7 +801,7 @@ private fun PurposeCard(trip: Trip, onSave: (TripPurpose?, String?) -> Unit, onS
     }
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Business or personal?", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.drv_sort_title), style = MaterialTheme.typography.titleMedium)
             SegmentedControl(
                 options = TripPurpose.entries.map { it.label },
                 selected = purpose?.ordinal,
@@ -810,20 +811,20 @@ private fun PurposeCard(trip: Trip, onSave: (TripPurpose?, String?) -> Unit, onS
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it.take(200) },
-                    label = { Text("Reason (client, site, errand)") },
+                    label = { Text(stringResource(R.string.drv_purpose_reason)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MoneyField("Tolls", toll, onChange = { toll = it }, modifier = Modifier.weight(1f))
-                    MoneyField("Parking", parking, onChange = { parking = it }, modifier = Modifier.weight(1f))
+                    MoneyField(stringResource(R.string.drv_tolls), toll, onChange = { toll = it }, modifier = Modifier.weight(1f))
+                    MoneyField(stringResource(R.string.drv_parking), parking, onChange = { parking = it }, modifier = Modifier.weight(1f))
                 }
             }
             Text(
                 when (purpose) {
-                    null -> "Not marked yet, so it counts as personal. Business drives go in your tax logbook."
-                    TripPurpose.BUSINESS -> "In your business logbook: Settings → Your data → Business logbook."
-                    TripPurpose.PERSONAL -> "Personal: left out of your business logbook."
+                    null -> stringResource(R.string.drv_purpose_unmarked)
+                    TripPurpose.BUSINESS -> stringResource(R.string.drv_purpose_business)
+                    TripPurpose.PERSONAL -> stringResource(R.string.drv_purpose_personal)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -837,10 +838,10 @@ private fun PurposeCard(trip: Trip, onSave: (TripPurpose?, String?) -> Unit, onS
 private fun CarCard(cars: List<Car>, carId: Long?, onPick: (Long) -> Unit) {
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Which car?", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.drv_which_car), style = MaterialTheme.typography.titleMedium)
             CarChoiceChips(cars, selectedId = carId, onSelect = onPick)
             Text(
-                "Counts towards this car's totals and fuel economy.",
+                stringResource(R.string.drv_which_car_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

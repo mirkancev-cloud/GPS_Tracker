@@ -43,11 +43,10 @@ object FuelPrompt {
             open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val where = visit.station.name ?: "a gas station"
-        val notification = NotificationCompat.Builder(context, GpsTrackerApp.CHANNEL_FUEL)
+                val notification = NotificationCompat.Builder(context, GpsTrackerApp.CHANNEL_FUEL)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("Filled up at $where?")
-            .setContentText("Tap to add the litres and price")
+            .setContentTitle(visit.station.name?.let { context.getString(R.string.drv_fuel_prompt_at, it) } ?: context.getString(R.string.drv_fuel_prompt_station))
+            .setContentText(context.getString(R.string.drv_fuel_prompt_text))
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
             .build()

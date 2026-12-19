@@ -45,6 +45,10 @@ object PrivacyFacts {
         val notifications: Boolean,
         val bluetooth: Boolean,
         val batteryUnrestricted: Boolean,
+        /** Calendar access, used only for business suggestions. */
+        val calendar: Boolean = false,
+        /** Crash alert is on, so the motion sensor is read during drives (it needs no permission). */
+        val motionSensorInUse: Boolean = false,
     )
 
     data class PermissionUse(val name: String, val allowed: Boolean, val why: String)
@@ -56,6 +60,8 @@ object PrivacyFacts {
         PermissionUse("Nearby devices (Bluetooth)", granted.bluetooth, "Starts a drive the moment your car connects. Only your car's name is read."),
         PermissionUse("Notifications", granted.notifications, "The drive in progress, \"Were you driving?\" and fill-up prompts."),
         PermissionUse("Unrestricted battery", granted.batteryUnrestricted, "Stops the phone from shutting drive detection down to save power."),
+        PermissionUse("Calendar", granted.calendar, "Only if you turn on business suggestions: events around a drive are read on the phone, never stored."),
+        PermissionUse("Motion sensor", granted.motionSensorInUse, "Only if you turn on crash alert: read during drives to notice a hard impact. Android asks no permission for it; nothing is stored."),
     )
 
     /** The few things that ever leave the phone, so the page can say exactly what and where to. */

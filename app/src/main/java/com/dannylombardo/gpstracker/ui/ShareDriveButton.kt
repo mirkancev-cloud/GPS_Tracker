@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui
 
+import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.widget.Toast
 import androidx.compose.material.icons.Icons
@@ -39,7 +40,7 @@ internal fun ShareDriveButton(trip: Trip, viewModel: MainViewModel) {
     var busy by remember { mutableStateOf(false) }
     GlassIconButton(
         Icons.Rounded.Share,
-        contentDescription = "Share as a picture",
+        contentDescription = stringResource(R.string.drv_share_as_picture),
         enabled = !busy,
         onClick = {
             busy = true
@@ -66,7 +67,7 @@ internal fun ShareDriveButton(trip: Trip, viewModel: MainViewModel) {
                     }
                     context.startActivity(share)
                 } catch (e: ActivityNotFoundException) {
-                    Toast.makeText(context, "No app on this phone can share pictures", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.drv_no_app_share_pictures), Toast.LENGTH_SHORT).show()
                 } finally {
                     busy = false
                 }

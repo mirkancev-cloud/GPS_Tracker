@@ -599,21 +599,22 @@ class DriveTrackingService : LifecycleService() {
             .setSmallIcon(R.drawable.ic_car)
             .apply {
                 if (distanceMeters == null) {
-                    setContentTitle("Checking for a drive")
-                    setContentText("GPS turns off again if you're not driving")
-                    addAction(0, "Not driving", endDrive)
+                    setContentTitle(getString(R.string.drv_notif_checking))
+                    setContentText(getString(R.string.drv_notif_checking_text))
+                    addAction(0, getString(R.string.drv_notif_not_driving), endDrive)
                 } else {
                     // Distance, minutes, current speed (or "stopped"), average and top speed.
                     val shown = liveShown(distanceMeters, System.currentTimeMillis())
-                    setContentTitle(shown.title)
-                    setContentText(shown.text)
-                    setSubText("Tap for the live dash")
+                    val words = ContextWords(this@DriveTrackingService)
+                    setContentTitle(shown.title(words))
+                    setContentText(shown.text(words))
+                    setSubText(getString(R.string.drv_notif_tap_live))
                     if (tripStartTime > 0) {
                         setWhen(tripStartTime)
                         setShowWhen(true)
                         setUsesChronometer(true)
                     }
-                    addAction(0, "End drive", endDrive)
+                    addAction(0, getString(R.string.drv_end_drive), endDrive)
                 }
             }
             .setContentIntent(openApp)
