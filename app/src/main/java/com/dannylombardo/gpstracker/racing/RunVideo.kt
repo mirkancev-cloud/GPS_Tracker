@@ -214,7 +214,7 @@ object RunVideo {
                 // One colour sample for each two-by-two block, taken from its top-left pixel.
                 if (row and 1 == 0 && col and 1 == 0) {
                     val c = (row / 2) * halfWidth + col / 2
-                    u[c] = (((-26 * r - 87 * g + 112 * b + 128) shr 8) + 128).toByte()
+                    u[c] = (((-26 * r - 86 * g + 112 * b + 128) shr 8) + 128).toByte()
                     v[c] = (((112 * r - 102 * g - 10 * b + 128) shr 8) + 128).toByte()
                 }
             }
