@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,7 +106,7 @@ internal fun LazyListScope.co2Item(insights: GarageInsights) {
 internal fun LazyListScope.gasPriceItems(insights: GarageInsights) {
     val prices = insights.gasPrices ?: return
     item(key = "gas-history-title") {
-        SectionTitle("Your gas prices", trailing = "${prices.months.size} month${if (prices.months.size == 1) "" else "s"}")
+        SectionTitle(gs(R.string.gar_your_gas_prices), trailing = gq(R.plurals.gar_months_count, prices.months.size, prices.months.size))
     }
     item(key = "gas-history") { GasPriceCard(prices) }
 }
@@ -114,11 +115,11 @@ internal fun LazyListScope.gasPriceItems(insights: GarageInsights) {
 internal fun LazyListScope.winterTireSettingItem(insights: GarageInsights) {
     item(key = "winter-tire-setting") {
         GroupedSection(
-            header = "Seasonal reminder",
-            footer = "Quebec requires winter tires from December 1 to March 15. A card shows in the Garage from October 15 to book the swap, and from March 16 to swap back.",
+            header = gs(R.string.gar_seasonal_reminder),
+            footer = gs(R.string.gar_quebec_requires_winter_tires_from_december_1),
         ) {
             GroupedRow(
-                title = "Winter tire reminder",
+                title = gs(R.string.gar_winter_tire_reminder),
                 icon = Icons.Rounded.AcUnit,
                 iconColor = MaterialTheme.apple.blue,
                 trailing = { AppSwitch(insights.winterEnabled, insights.onWinterEnabled) },
@@ -152,13 +153,13 @@ private fun WinterTireCard(reminder: WinterTires.Reminder, onDismiss: () -> Unit
                 Text(reminder.title, style = MaterialTheme.typography.titleMedium)
                 Text(reminder.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
-                    "Hide until next season with ×, or turn it off in Upkeep.",
+                    gs(R.string.gar_hide_until_next_season_with_or_turn),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.apple.tertiaryLabel,
                 )
             }
             IconButton(onClick = onDismiss) {
-                Icon(Icons.Rounded.Close, contentDescription = "Hide until next season", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Rounded.Close, contentDescription = gs(R.string.gar_hide_until_next_season), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -175,11 +176,11 @@ private fun SafeStreakCard(s: SafeStreak.Summary) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (s.current == 1) "1 smooth day" else "${s.current} smooth days",
+                    if (s.current == 1) gs(R.string.gar_1_smooth_day) else gs(R.string.gar_smooth_days, s.current),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    "Every drive scoring ${SafeStreak.SMOOTH_SCORE}+ · best ${s.best}",
+                    gs(R.string.gar_every_drive_scoring_best, SafeStreak.SMOOTH_SCORE, s.best),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -191,7 +192,7 @@ private fun SafeStreakCard(s: SafeStreak.Summary) {
                     tint = if (s.freezeLeftThisWeek) MaterialTheme.apple.blue else MaterialTheme.apple.tertiaryLabel,
                     modifier = Modifier.size(18.dp),
                 )
-                GaugeLabel(if (s.freezeLeftThisWeek) "Freeze ready" else "Freeze used")
+                GaugeLabel(if (s.freezeLeftThisWeek) gs(R.string.gar_freeze_ready) else gs(R.string.gar_freeze_used))
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -204,7 +205,7 @@ private fun SafeStreakCard(s: SafeStreak.Summary) {
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            "Days you don't drive don't count either way. One rough day a week is forgiven by the freeze.",
+            gs(R.string.gar_days_you_dont_drive_dont_count_either),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -225,9 +226,9 @@ private fun StreakDay(date: LocalDate, state: SafeStreak.DayState?, isFuture: Bo
             contentAlignment = Alignment.Center,
         ) {
             when (state) {
-                SafeStreak.DayState.SMOOTH -> Icon(Icons.Rounded.Check, contentDescription = "Smooth", tint = Color.White, modifier = Modifier.size(18.dp))
-                SafeStreak.DayState.FORGIVEN -> Icon(Icons.Rounded.AcUnit, contentDescription = "Forgiven", tint = Color.White, modifier = Modifier.size(16.dp))
-                SafeStreak.DayState.ROUGH -> Icon(Icons.Rounded.Close, contentDescription = "Rough", tint = Color.White, modifier = Modifier.size(16.dp))
+                SafeStreak.DayState.SMOOTH -> Icon(Icons.Rounded.Check, contentDescription = gs(R.string.gar_smooth), tint = Color.White, modifier = Modifier.size(18.dp))
+                SafeStreak.DayState.FORGIVEN -> Icon(Icons.Rounded.AcUnit, contentDescription = gs(R.string.gar_forgiven), tint = Color.White, modifier = Modifier.size(16.dp))
+                SafeStreak.DayState.ROUGH -> Icon(Icons.Rounded.Close, contentDescription = gs(R.string.gar_rough), tint = Color.White, modifier = Modifier.size(16.dp))
                 null -> Unit
             }
         }
@@ -240,13 +241,13 @@ private fun StreakDay(date: LocalDate, state: SafeStreak.DayState?, isFuture: Bo
 private fun ScoreTrendCard(t: ScoreTrend) {
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Score, last ${t.weeks.size} weeks", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(gs(R.string.gar_score_last_weeks, t.weeks.size), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             t.change?.let { c ->
                 Text(
                     when {
-                        c > 0 -> "Up $c"
-                        c < 0 -> "Down ${-c}"
-                        else -> "Steady"
+                        c > 0 -> gs(R.string.gar_up, c)
+                        c < 0 -> gs(R.string.gar_down, -c)
+                        else -> gs(R.string.gar_steady)
                     },
                     style = MaterialTheme.typography.titleSmall,
                     color = when {
@@ -285,7 +286,7 @@ private fun ScoreTrendCard(t: ScoreTrend) {
                 }
             }
         }
-        GaugeLabel("Weeks starting on these days", Modifier.padding(top = 2.dp))
+        GaugeLabel(gs(R.string.gar_weeks_starting_on_these_days), Modifier.padding(top = 2.dp))
         t.tip?.let { tip ->
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.Top) {
@@ -311,9 +312,9 @@ private fun Co2Card(months: List<Co2.Month>) {
             IconTile(Icons.Rounded.Co2, MaterialTheme.apple.teal)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("CO₂ from your driving", style = MaterialTheme.typography.titleMedium)
+                Text(gs(R.string.gar_co_from_your_driving), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${monthName(latest.month)}: ${formatKg(latest.kg)} from ${formatLitres(latest.litres)}" +
+                    gs(R.string.gar_from, monthName(latest.month), formatKg(latest.kg), formatLitres(latest.litres)) +
                         (previous?.takeIf { it.kg > 0 }?.let { p -> " · ${comparedWith(latest.kg, p.kg, monthName(p.month))}" } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -340,8 +341,8 @@ private fun Co2Card(months: List<Co2.Month>) {
         val skipped = latest.skippedDrives
         Spacer(Modifier.height(10.dp))
         Text(
-            "From each car's real L/100km and the fuel it burns (2.31 kg a litre of gasoline, 2.68 diesel)." +
-                if (skipped > 0) " ${if (skipped == 1) "1 drive" else "$skipped drives"} this month left out until that car has two full fill-ups." else "",
+            gs(R.string.gar_from_each_cars_real_l_100km_and) +
+                if (skipped > 0) gs(R.string.gar_this_month_left_out_until_that_car, if (skipped == 1) "1 drive" else "$skipped drives") else "",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -360,12 +361,12 @@ private fun GasPriceCard(p: GasPrices.Summary) {
             p.latest?.let { Figure(monthName(it.month), formatPricePerLitre(it.averagePrice)) }
             p.changeFromPreviousMonth?.let { c ->
                 Figure(
-                    "vs month before",
+                    gs(R.string.gar_vs_month_before),
                     (if (c >= 0) "+" else "−") + formatPricePerLitre(abs(c)).removeSuffix("/L"),
                     color = if (c > 0.0005) MaterialTheme.apple.red else if (c < -0.0005) MaterialTheme.apple.green else MaterialTheme.colorScheme.onSurface,
                 )
             }
-            Figure("Average", formatPricePerLitre(p.overallAverage))
+            Figure(gs(R.string.gar_average), formatPricePerLitre(p.overallAverage))
         }
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -373,7 +374,7 @@ private fun GasPriceCard(p: GasPrices.Summary) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${monthName(m.month)} ${m.month.year}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Text(
-                        "${m.fillUps} fill-up${if (m.fillUps == 1) "" else "s"} · ",
+                        gq(R.plurals.gar_fill_ups_count, m.fillUps, m.fillUps) + " · ",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -393,10 +394,10 @@ private fun GasPriceCard(p: GasPrices.Summary) {
             val station = p.cheapestStation
             Text(
                 when {
-                    station != null -> "Cheapest for you: ${station.name}, ${formatPricePerLitre(station.averagePrice)} on average" +
-                        (p.cheapestStationSaving?.takeIf { it > 0.0005 }?.let { " (${formatPricePerLitre(it).removeSuffix("/L")} a litre under your average)" } ?: "") + "."
-                    p.stationsCompared == 1 -> "Fill up at a second station to see which is cheapest for you."
-                    else -> "Fill-ups with a station name show which station is cheapest for you."
+                    station != null -> gs(R.string.gar_cheapest_for_you_on_average, station.name, formatPricePerLitre(station.averagePrice)) +
+                        (p.cheapestStationSaving?.takeIf { it > 0.0005 }?.let { gs(R.string.gar_a_litre_under_your_average, formatPricePerLitre(it).removeSuffix("/L")) } ?: "") + "."
+                    p.stationsCompared == 1 -> gs(R.string.gar_fill_up_at_a_second_station_to)
+                    else -> gs(R.string.gar_fill_ups_with_a_station_name_show)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -411,6 +412,7 @@ private fun GasPriceCard(p: GasPrices.Summary) {
  */
 @Composable
 internal fun DriveCo2Line(trip: Trip) {
+    GarageText.attach(androidx.compose.ui.platform.LocalContext.current)
     if (!trip.countsForCar) return
     val vm: InsightsViewModel = viewModel()
     val cars by vm.carFuel.collectAsStateWithLifecycle()
@@ -419,11 +421,11 @@ internal fun DriveCo2Line(trip: Trip) {
         Icon(Icons.Rounded.Co2, contentDescription = null, tint = MaterialTheme.apple.teal, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(
-            "About ${formatKg(co2.kg)} of CO₂ from ${formatLitres(co2.litres)} of fuel at ${formatConsumption(co2.litresPer100Km)}" +
+            gs(R.string.gar_about_of_co_from_of_fuel_at, formatKg(co2.kg), formatLitres(co2.litres), formatConsumption(co2.litresPer100Km)) +
                 when (co2.source) {
-                    Co2.Source.STRETCH -> ", this tank's figure"
-                    Co2.Source.CAR_AVERAGE -> ", this car's average"
-                    Co2.Source.RATED -> ", its rated figure"
+                    Co2.Source.STRETCH -> gs(R.string.gar_this_tanks_figure)
+                    Co2.Source.CAR_AVERAGE -> gs(R.string.gar_this_cars_average)
+                    Co2.Source.RATED -> gs(R.string.gar_its_rated_figure)
                 },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -440,8 +442,8 @@ private fun monthName(month: java.time.YearMonth): String = month.month.getDispl
 private fun comparedWith(now: Double, before: Double, beforeName: String): String {
     val pct = ((now / before - 1) * 100).roundToInt()
     return when {
-        pct > 0 -> "up $pct% on $beforeName"
-        pct < 0 -> "down ${-pct}% on $beforeName"
-        else -> "same as $beforeName"
+        pct > 0 -> gs(R.string.gar_up_on, pct, beforeName)
+        pct < 0 -> gs(R.string.gar_down_on, -pct, beforeName)
+        else -> gs(R.string.gar_same_as, beforeName)
     }
 }

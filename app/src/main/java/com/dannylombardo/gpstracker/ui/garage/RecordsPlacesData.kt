@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -83,47 +84,47 @@ internal fun RecordsScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: 
     val badges by vm.badges.collectAsStateWithLifecycle()
     val b = bests
     ReviewOnNewRecord(b)
-    GarageList(title = "Hall of fame", subtitle = "Records and badges", onBack = onBack) {
+    GarageList(title = gs(R.string.gar_hall_of_fame), subtitle = gs(R.string.gar_records_and_badges), onBack = onBack) {
         if (b != null) {
             item {
                 GlassCard {
                     Row {
-                        Figure("Total", "${kmNumber(b.totalMeters)} km", Modifier.weight(1f))
-                        Figure("Drives", b.driveCount.toString(), Modifier.weight(1f))
-                        Figure("Seat time", formatDuration(b.totalMillis, zero = "0 min"), Modifier.weight(1f))
+                        Figure(gs(R.string.gar_total), "${kmNumber(b.totalMeters)} km", Modifier.weight(1f))
+                        Figure(gs(R.string.gar_drives_2), b.driveCount.toString(), Modifier.weight(1f))
+                        Figure(gs(R.string.gar_seat_time), formatDuration(b.totalMillis, zero = "0 min"), Modifier.weight(1f))
                     }
                 }
             }
             item {
                 GroupedSection(
-                    header = "Personal bests",
-                    footer = "0-100 and 80-120 times are estimated from GPS speed every few seconds, so treat them as ballpark. Only your own drives count.",
+                    header = gs(R.string.gar_personal_bests),
+                    footer = gs(R.string.gar_0_100_and_80_120_times_are),
                 ) {
-                    RecordRow(Icons.Rounded.Speed, MaterialTheme.apple.red, "Top speed", b.topSpeed?.let { formatSpeed(it.value) }, b.topSpeed, onOpenTrip)
+                    RecordRow(Icons.Rounded.Speed, MaterialTheme.apple.red, gs(R.string.gar_top_speed), b.topSpeed?.let { formatSpeed(it.value) }, b.topSpeed, onOpenTrip)
                     RowDivider()
                     RecordRow(Icons.Rounded.Timer, MaterialTheme.colorScheme.primary, "0-100 km/h", b.best0to100?.let { formatSeconds(it.value) }, b.best0to100, onOpenTrip)
                     RowDivider()
                     RecordRow(Icons.Rounded.Timer, MaterialTheme.apple.indigo, "80-120 km/h", b.best80to120?.let { formatSeconds(it.value) }, b.best80to120, onOpenTrip)
                     RowDivider()
-                    RecordRow(Icons.Rounded.Route, MaterialTheme.apple.blue, "Longest drive", b.longestDrive?.let { "${kmNumber(it.value)} km" }, b.longestDrive, onOpenTrip)
+                    RecordRow(Icons.Rounded.Route, MaterialTheme.apple.blue, gs(R.string.gar_longest_drive), b.longestDrive?.let { "${kmNumber(it.value)} km" }, b.longestDrive, onOpenTrip)
                     RowDivider()
-                    RecordRow(Icons.Rounded.DirectionsCar, MaterialTheme.apple.teal, "Longest time", b.longestTime?.let { formatDuration(it.value) }, b.longestTime, onOpenTrip)
+                    RecordRow(Icons.Rounded.DirectionsCar, MaterialTheme.apple.teal, gs(R.string.gar_longest_time), b.longestTime?.let { formatDuration(it.value) }, b.longestTime, onOpenTrip)
                     RowDivider()
-                    RecordRow(Icons.Rounded.LocalFireDepartment, MaterialTheme.apple.orange, "Most in a day", b.mostKmInADay?.let { "${kmNumber(it.value)} km" }, b.mostKmInADay, onOpenTrip)
+                    RecordRow(Icons.Rounded.LocalFireDepartment, MaterialTheme.apple.orange, gs(R.string.gar_most_in_a_day), b.mostKmInADay?.let { "${kmNumber(it.value)} km" }, b.mostKmInADay, onOpenTrip)
                     RowDivider()
-                    RecordRow(Icons.Rounded.Eco, MaterialTheme.apple.green, "Smoothest drive", b.bestScore?.let { "${it.value} / 100" }, b.bestScore, onOpenTrip)
+                    RecordRow(Icons.Rounded.Eco, MaterialTheme.apple.green, gs(R.string.gar_smoothest_drive), b.bestScore?.let { "${it.value} / 100" }, b.bestScore, onOpenTrip)
                     RowDivider()
                     GroupedRow(
-                        title = "Daily streak",
+                        title = gs(R.string.gar_daily_streak),
                         icon = Icons.Rounded.Flag,
                         iconColor = MaterialTheme.apple.yellow,
-                        subtitle = "Best ever: ${b.longestStreakDays} days",
-                        value = "${b.currentStreakDays} days",
+                        subtitle = gq(R.plurals.gar_best_ever_days, b.longestStreakDays, b.longestStreakDays),
+                        value = gq(R.plurals.gar_days, b.currentStreakDays, b.currentStreakDays),
                     )
                 }
             }
         }
-        item { SectionTitle("Badges", trailing = "${badges.count { it.unlocked }} of ${badges.size}") }
+        item { SectionTitle(gs(R.string.gar_badges), trailing = gs(R.string.gar_of_2, badges.count { it.unlocked }, badges.size)) }
         items(badges.chunked(2)) { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 pair.forEach { BadgeCard(it, Modifier.weight(1f)) }
@@ -146,7 +147,7 @@ private fun RecordRow(
         title = title,
         icon = icon,
         iconColor = color,
-        subtitle = record?.let { shortDate(it.time) } ?: "Not yet",
+        subtitle = record?.let { shortDate(it.time) } ?: gs(R.string.gar_not_yet),
         value = value ?: "–",
         showChevron = record?.tripId != null,
         onClick = record?.tripId?.let { id -> { onOpenTrip(id) } },
@@ -198,13 +199,13 @@ internal fun PlacesScreen(vm: GarageViewModel, onBack: () -> Unit) {
     val places by vm.places.collectAsStateWithLifecycle()
     var naming by remember { mutableStateOf<Places.Place?>(null) }
     val p = places
-    GarageList(title = "Places", subtitle = "Where you go most", onBack = onBack) {
+    GarageList(title = gs(R.string.gar_places), subtitle = gs(R.string.gar_where_you_go_most), onBack = onBack) {
         if (p == null || p.places.isEmpty()) {
             item {
                 GlassCard {
                     Text(
-                        "Places show up once you've started or ended at least ${Places.MIN_VISITS} drives in the same spot. " +
-                            "They're worked out on your phone from your drives; nothing is looked up online.",
+                        gs(R.string.gar_places_show_up_once_youve_started_or, Places.MIN_VISITS) +
+                            gs(R.string.gar_theyre_worked_out_on_your_phone_from),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -212,22 +213,22 @@ internal fun PlacesScreen(vm: GarageViewModel, onBack: () -> Unit) {
             }
             return@GarageList
         }
-        p.toWork?.let { c -> item { CommuteCard("To work", p.home?.name ?: "Home", p.work?.name ?: "Work", c) } }
-        p.toHome?.let { c -> item { CommuteCard("Back home", p.work?.name ?: "Work", p.home?.name ?: "Home", c) } }
+        p.toWork?.let { c -> item { CommuteCard(gs(R.string.gar_to_work), p.home?.name ?: gs(R.string.gar_home), p.work?.name ?: gs(R.string.gar_work), c) } }
+        p.toHome?.let { c -> item { CommuteCard(gs(R.string.gar_back_home), p.work?.name ?: gs(R.string.gar_work), p.home?.name ?: gs(R.string.gar_home), c) } }
         if (p.toWork == null && p.toHome == null) {
             item {
                 GlassCard {
                     Text(
-                        "Mark one spot as Home and one as Work (tap a place) to see commute times.",
+                        gs(R.string.gar_mark_one_spot_as_home_and_one),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
         }
-        item { SectionTitle("Regular spots", trailing = "${p.places.size}") }
+        item { SectionTitle(gs(R.string.gar_regular_spots), trailing = "${p.places.size}") }
         item {
-            GroupedSection(footer = "Tap a place to name it. The app guesses Home and Work from when you leave and arrive.") {
+            GroupedSection(footer = gs(R.string.gar_tap_a_place_to_name_it_the)) {
                 p.places.forEachIndexed { i, place ->
                     if (i > 0) RowDivider()
                     GroupedRow(
@@ -242,7 +243,7 @@ internal fun PlacesScreen(vm: GarageViewModel, onBack: () -> Unit) {
                             PlaceKind.WORK -> MaterialTheme.apple.blue
                             PlaceKind.OTHER -> MaterialTheme.apple.teal
                         },
-                        subtitle = "${place.visits} visits · last ${shortDate(place.lastVisit)}",
+                        subtitle = gs(R.string.gar_visits_last, place.visits, shortDate(place.lastVisit)),
                         showChevron = true,
                         onClick = { naming = place },
                     )
@@ -255,24 +256,24 @@ internal fun PlacesScreen(vm: GarageViewModel, onBack: () -> Unit) {
         var kind by remember(place) { mutableStateOf(place.kind) }
         AlertDialog(
             onDismissRequest = { naming = null },
-            title = { Text("Name this place") },
+            title = { Text(gs(R.string.gar_name_this_place)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SegmentedControl(
-                        options = listOf("Home", "Work", "Other"),
+                        options = listOf(gs(R.string.gar_home), gs(R.string.gar_work), gs(R.string.gar_other)),
                         selected = kind.ordinal,
                         onSelect = {
                             kind = PlaceKind.entries[it]
-                            if (name.isBlank() || name == "Home" || name == "Work") {
+                            if (name.isBlank() || name == gs(R.string.gar_home) || name == gs(R.string.gar_work)) {
                                 name = when (kind) {
-                                    PlaceKind.HOME -> "Home"
-                                    PlaceKind.WORK -> "Work"
+                                    PlaceKind.HOME -> gs(R.string.gar_home)
+                                    PlaceKind.WORK -> gs(R.string.gar_work)
                                     PlaceKind.OTHER -> ""
                                 }
                             }
                         },
                     )
-                    OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
+                    OutlinedTextField(name, { name = it }, label = { Text(gs(R.string.gar_name)) }, singleLine = true)
                     Text(
                         String.format(java.util.Locale.US, "%.4f, %.4f", place.latitude, place.longitude),
                         style = MaterialTheme.typography.bodySmall,
@@ -284,7 +285,7 @@ internal fun PlacesScreen(vm: GarageViewModel, onBack: () -> Unit) {
                 TextButton(onClick = {
                     vm.namePlace(place, name.trim(), kind)
                     naming = null
-                }) { Text("Save") }
+                }) { Text(gs(R.string.gar_save)) }
             },
             dismissButton = {
                 Row {
@@ -292,9 +293,9 @@ internal fun PlacesScreen(vm: GarageViewModel, onBack: () -> Unit) {
                         TextButton(onClick = {
                             vm.forgetPlaceName(place)
                             naming = null
-                        }) { Text("Forget name", color = MaterialTheme.apple.red) }
+                        }) { Text(gs(R.string.gar_forget_name), color = MaterialTheme.apple.red) }
                     }
-                    TextButton(onClick = { naming = null }) { Text("Cancel") }
+                    TextButton(onClick = { naming = null }) { Text(gs(R.string.gar_cancel)) }
                 }
             },
         )
@@ -308,16 +309,16 @@ private fun CommuteCard(title: String, from: String, to: String, c: Places.Commu
         Text("$from → $to", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(10.dp))
         Row {
-            Figure("Average", formatDuration(c.averageMillis), Modifier.weight(1f))
-            Figure("Fastest", formatDuration(c.fastestMillis), Modifier.weight(1f), color = MaterialTheme.apple.green)
-            Figure("Slowest", formatDuration(c.slowestMillis), Modifier.weight(1f), color = MaterialTheme.apple.red)
+            Figure(gs(R.string.gar_average), formatDuration(c.averageMillis), Modifier.weight(1f))
+            Figure(gs(R.string.gar_fastest), formatDuration(c.fastestMillis), Modifier.weight(1f), color = MaterialTheme.apple.green)
+            Figure(gs(R.string.gar_slowest), formatDuration(c.slowestMillis), Modifier.weight(1f), color = MaterialTheme.apple.red)
         }
         Spacer(Modifier.height(10.dp))
         Text(
             buildString {
-                append("${c.trips} trips, ${kmNumber(c.averageMeters)} km each.")
+                append(gs(R.string.gar_trips_km_each, c.trips, kmNumber(c.averageMeters)))
                 if (c.bestDepartureHour != null && c.bestDepartureMillis != null) {
-                    append(" Leaving around ${c.bestDepartureHour}:00 is quickest (${formatDuration(c.bestDepartureMillis)}).")
+                    append(gs(R.string.gar_leaving_around_00_is_quickest, c.bestDepartureHour, formatDuration(c.bestDepartureMillis)))
                 }
             },
             style = MaterialTheme.typography.bodySmall,
@@ -338,45 +339,45 @@ private fun AutoBackupSection(
     onTurnOff: () -> Unit,
 ) {
     GroupedSection(
-        header = "Automatic weekly backup",
+        header = gs(R.string.gar_automatic_weekly_backup),
         footer = if (status.isOn) {
-            "Once a week a dated backup is saved in this folder. The newest ${AutoBackupPlan.KEEP} automatic backups are kept " +
-                "and older ones deleted; files you save yourself are never touched. A Google Drive folder keeps a copy off the phone."
+            gs(R.string.gar_once_a_week_a_dated_backup_is, AutoBackupPlan.KEEP) +
+                gs(R.string.gar_and_older_ones_deleted_files_you_save)
         } else {
-            "Pick a folder once and a backup is saved there every week, with no need to remember. " +
-                "A Google Drive folder keeps a copy off the phone."
+            gs(R.string.gar_pick_a_folder_once_and_a_backup) +
+                gs(R.string.gar_a_google_drive_folder_keeps_a_copy)
         },
     ) {
         if (!status.isOn) {
             GroupedRow(
-                "Turn on",
+                gs(R.string.gar_turn_on),
                 icon = Icons.Rounded.Schedule,
                 iconColor = MaterialTheme.apple.indigo,
-                subtitle = "Pick a folder for weekly backups",
+                subtitle = gs(R.string.gar_pick_a_folder_for_weekly_backups),
                 showChevron = true,
                 onClick = onPickFolder,
             )
         } else {
             GroupedRow(
-                "Folder",
+                gs(R.string.gar_folder),
                 icon = Icons.Rounded.Folder,
                 iconColor = MaterialTheme.apple.blue,
-                subtitle = status.folderName ?: "The folder you picked",
+                subtitle = status.folderName ?: gs(R.string.gar_the_folder_you_picked),
                 showChevron = true,
                 onClick = onPickFolder,
             )
             RowDivider()
             val problem = status.problem
             GroupedRow(
-                "Last automatic backup",
+                gs(R.string.gar_last_automatic_backup),
                 icon = if (problem != null) Icons.Rounded.Warning else Icons.Rounded.History,
                 iconColor = if (problem != null) MaterialTheme.apple.red else MaterialTheme.apple.green,
-                subtitle = problem ?: status.lastBackupAt?.let { "${formatShortDate(localDateOf(it))}, ${formatTime(it)}" } ?: "Not yet",
+                subtitle = problem ?: status.lastBackupAt?.let { "${formatShortDate(localDateOf(it))}, ${formatTime(it)}" } ?: gs(R.string.gar_not_yet),
             )
             RowDivider()
-            GroupedRow("Back up now", icon = Icons.Rounded.Backup, iconColor = MaterialTheme.apple.indigo, showChevron = true, onClick = onBackUpNow)
+            GroupedRow(gs(R.string.gar_back_up_now), icon = Icons.Rounded.Backup, iconColor = MaterialTheme.apple.indigo, showChevron = true, onClick = onBackUpNow)
             RowDivider()
-            GroupedRow("Turn off automatic backup", titleColor = MaterialTheme.apple.red, onClick = onTurnOff)
+            GroupedRow(gs(R.string.gar_turn_off_automatic_backup), titleColor = MaterialTheme.apple.red, onClick = onTurnOff)
         }
     }
 }
@@ -391,10 +392,10 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
     var confirmRestore by remember { mutableStateOf<android.net.Uri?>(null) }
     val today = LocalDate.now()
     val ranges = listOf(
-        PdfReport.Range("This month", YearMonth.now().atDay(1), today.plusDays(1)),
-        PdfReport.Range("Last month", YearMonth.now().minusMonths(1).atDay(1), YearMonth.now().atDay(1)),
-        PdfReport.Range("This year", LocalDate.of(today.year, 1, 1), today.plusDays(1)),
-        PdfReport.Range("Last year", LocalDate.of(today.year - 1, 1, 1), LocalDate.of(today.year, 1, 1)),
+        PdfReport.Range(gs(R.string.gar_this_month_2), YearMonth.now().atDay(1), today.plusDays(1)),
+        PdfReport.Range(gs(R.string.gar_last_month), YearMonth.now().minusMonths(1).atDay(1), YearMonth.now().atDay(1)),
+        PdfReport.Range(gs(R.string.gar_this_year), LocalDate.of(today.year, 1, 1), today.plusDays(1)),
+        PdfReport.Range(gs(R.string.gar_last_year), LocalDate.of(today.year - 1, 1, 1), LocalDate.of(today.year, 1, 1)),
     )
     val csv = "text/csv"
     val drives = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(csv)) { uri -> uri?.let { vm.exportCsv(GarageViewModel.CsvKind.DRIVES, it) } }
@@ -428,7 +429,7 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
         )
     }
 
-    GarageList(title = "Your data", subtitle = "Export and backup", onBack = onBack) {
+    GarageList(title = gs(R.string.gar_your_data), subtitle = gs(R.string.gar_export_and_backup), onBack = onBack) {
         if (busy != null) {
             item {
                 GlassCard {
@@ -444,8 +445,8 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
             item {
                 BusinessRouteCard(
                     suggestion = suggestion,
-                    from = vm.placeNameAt(suggestion.route.startLat, suggestion.route.startLon, "the same start"),
-                    to = vm.placeNameAt(suggestion.route.endLat, suggestion.route.endLon, "the same destination"),
+                    from = vm.placeNameAt(suggestion.route.startLat, suggestion.route.startLon, gs(R.string.gar_the_same_start)),
+                    to = vm.placeNameAt(suggestion.route.endLat, suggestion.route.endLon, gs(R.string.gar_the_same_destination)),
                     onAccept = { vm.acceptBusinessRoute(suggestion) },
                     onDecline = { vm.declineBusinessRoute(suggestion) },
                 )
@@ -456,13 +457,13 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
         }
         item {
             GroupedSection(
-                header = "Business logbook",
-                footer = "Every drive you marked Business: date, where from and to, the reason and the km, plus each car's total km and business share, as the CRA asks. Mark drives on each drive's page.",
+                header = gs(R.string.gar_business_logbook),
+                footer = gs(R.string.gar_every_drive_you_marked_business_date_where),
             ) {
                 if (!com.dannylombardo.gpstracker.pro.Pro.entitlement(androidx.compose.ui.platform.LocalContext.current).allows(com.dannylombardo.gpstracker.pro.ProFeature.FULL_LOGBOOK)) {
                     GroupedRow(
-                        "On the free plan the logbook covers the last ${com.dannylombardo.gpstracker.pro.ProConfig.FREE_LOGBOOK_DAYS} days",
-                        subtitle = "See what Pro adds",
+                        gs(R.string.gar_on_the_free_plan_the_logbook_covers, com.dannylombardo.gpstracker.pro.ProConfig.FREE_LOGBOOK_DAYS),
+                        subtitle = gs(R.string.gar_see_what_pro_adds),
                         showChevron = true,
                         onClick = { logbookPaywall = true },
                     )
@@ -471,20 +472,20 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
                 listOf(today.year, today.year - 1).forEachIndexed { index, year ->
                     if (index > 0) RowDivider()
                     GroupedRow(
-                        "Logbook $year",
+                        gs(R.string.gar_logbook, year),
                         icon = Icons.Rounded.TableChart,
                         iconColor = MaterialTheme.apple.indigo,
-                        subtitle = "Business drives and km for $year",
+                        subtitle = gs(R.string.gar_business_drives_and_km_for, year),
                         showChevron = true,
                         onClick = { logbookYear = year; logbook.launch("business-logbook-$year.csv") },
                     )
                 }
                 RowDivider()
                 GroupedRow(
-                    "Odometer readings",
+                    gs(R.string.gar_odometer_readings),
                     icon = Icons.Rounded.Speed,
                     iconColor = MaterialTheme.apple.teal,
-                    subtitle = "Start and end of the year, for the logbook",
+                    subtitle = gs(R.string.gar_start_and_end_of_the_year_for),
                     value = odometerReadings.size.takeIf { it > 0 }?.toString(),
                     showChevron = true,
                     onClick = { showOdometer = true },
@@ -493,14 +494,14 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
         }
         item {
             GroupedSection(
-                header = "Selling the car",
-                footer = "A PDF for a buyer: the car, its odometer history, the maintenance done and its real fuel economy. No places, routes or single drives.",
+                header = gs(R.string.gar_selling_the_car),
+                footer = gs(R.string.gar_a_pdf_for_a_buyer_the_car),
             ) {
                 GroupedRow(
-                    "History report",
+                    gs(R.string.gar_history_report),
                     icon = Icons.Rounded.PictureAsPdf,
                     iconColor = MaterialTheme.apple.blue,
-                    subtitle = "For the car shown in the Garage",
+                    subtitle = gs(R.string.gar_for_the_car_shown_in_the_garage),
                     showChevron = true,
                     onClick = { resale.launch("vehicle-history-$stamp.pdf") },
                 )
@@ -508,16 +509,16 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
         }
         item {
             GroupedSection(
-                header = "Accountant pack",
-                footer = "One ZIP with the business logbook, the year's fill-ups and maintenance as spreadsheets, and the receipt photos of that year's fill-ups.",
+                header = gs(R.string.gar_accountant_pack),
+                footer = gs(R.string.gar_one_zip_with_the_business_logbook_the),
             ) {
                 listOf(today.year, today.year - 1).forEachIndexed { index, year ->
                     if (index > 0) RowDivider()
                     GroupedRow(
-                        "Pack for $year",
+                        gs(R.string.gar_pack_for, year),
                         icon = Icons.Rounded.Folder,
                         iconColor = MaterialTheme.apple.green,
-                        subtitle = "Logbook, fill-ups, maintenance, receipts",
+                        subtitle = gs(R.string.gar_logbook_fill_ups_maintenance_receipts),
                         showChevron = true,
                         onClick = { packYear = year; pack.launch(AccountantPack.fileName(year)) },
                     )
@@ -527,16 +528,16 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
         // Import from other apps, bookkeeping layouts and the full open-format export.
         item { DataTransferSections() }
         item {
-            GroupedSection(header = "Spreadsheets", footer = "Opens in Excel, Google Sheets or Numbers. Handy for mileage claims and expenses.") {
-                GroupedRow("Drives", icon = Icons.Rounded.TableChart, iconColor = MaterialTheme.apple.blue, subtitle = "Date, car, driver, km, time, speeds, score", showChevron = true, onClick = { drives.launch("drives-$stamp.csv") })
+            GroupedSection(header = gs(R.string.gar_spreadsheets), footer = gs(R.string.gar_opens_in_excel_google_sheets_or_numbers)) {
+                GroupedRow(gs(R.string.gar_drives_2), icon = Icons.Rounded.TableChart, iconColor = MaterialTheme.apple.blue, subtitle = gs(R.string.gar_date_car_driver_km_time_speeds_score), showChevron = true, onClick = { drives.launch("drives-$stamp.csv") })
                 RowDivider()
-                GroupedRow("Fill-ups", icon = Icons.Rounded.TableChart, iconColor = MaterialTheme.apple.orange, subtitle = "Litres, prices, L/100km, cost per km", showChevron = true, onClick = { fills.launch("fill-ups-$stamp.csv") })
+                GroupedRow(gs(R.string.gar_fill_ups_2), icon = Icons.Rounded.TableChart, iconColor = MaterialTheme.apple.orange, subtitle = gs(R.string.gar_litres_prices_l_100km_cost_per_km), showChevron = true, onClick = { fills.launch("fill-ups-$stamp.csv") })
                 RowDivider()
-                GroupedRow("Maintenance", icon = Icons.Rounded.TableChart, iconColor = MaterialTheme.apple.green, subtitle = "Jobs, costs and odometer readings", showChevron = true, onClick = { jobs.launch("maintenance-$stamp.csv") })
+                GroupedRow(gs(R.string.gar_maintenance), icon = Icons.Rounded.TableChart, iconColor = MaterialTheme.apple.green, subtitle = gs(R.string.gar_jobs_costs_and_odometer_readings), showChevron = true, onClick = { jobs.launch("maintenance-$stamp.csv") })
             }
         }
         item {
-            GroupedSection(header = "PDF report", footer = "Totals, running cost per km, and every drive, fill-up and job in the period.") {
+            GroupedSection(header = gs(R.string.gar_pdf_report), footer = gs(R.string.gar_totals_running_cost_per_km_and_every)) {
                 Column(Modifier.padding(12.dp)) {
                     SegmentedControl(
                         options = ranges.map { it.title.replace("This ", "This ").replace("Last ", "Last ") },
@@ -546,7 +547,7 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
                 }
                 RowDivider(16.dp)
                 GroupedRow(
-                    "Make report",
+                    gs(R.string.gar_make_report),
                     icon = Icons.Rounded.PictureAsPdf,
                     iconColor = MaterialTheme.apple.red,
                     subtitle = ranges[pdfRange].title,
@@ -558,13 +559,13 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
         item { InsuranceReportSection(ranges[pdfRange], stamp) }
         item {
             GroupedSection(
-                header = "Backup",
-                footer = "One file with every drive and route, fill-up, car, spec sheet and maintenance job. Save it to Google Drive or your computer, " +
-                    "then restore it on a new phone. Restoring replaces what's on this phone.",
+                header = gs(R.string.gar_backup),
+                footer = gs(R.string.gar_one_file_with_every_drive_and_route) +
+                    gs(R.string.gar_then_restore_it_on_a_new_phone),
             ) {
-                GroupedRow("Save a backup file", icon = Icons.Rounded.Backup, iconColor = MaterialTheme.apple.indigo, showChevron = true, onClick = { backup.launch("driven-backup-$stamp.json") })
+                GroupedRow(gs(R.string.gar_save_a_backup_file), icon = Icons.Rounded.Backup, iconColor = MaterialTheme.apple.indigo, showChevron = true, onClick = { backup.launch("driven-backup-$stamp.json") })
                 RowDivider()
-                GroupedRow("Restore from a backup", icon = Icons.Rounded.Restore, iconColor = MaterialTheme.apple.red, showChevron = true, onClick = { restore.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*")) })
+                GroupedRow(gs(R.string.gar_restore_from_a_backup), icon = Icons.Rounded.Restore, iconColor = MaterialTheme.apple.red, showChevron = true, onClick = { restore.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*")) })
             }
         }
         item {
@@ -580,15 +581,15 @@ internal fun DataScreen(vm: GarageViewModel, onBack: () -> Unit, onOpenTrip: (Lo
     confirmRestore?.let { uri ->
         AlertDialog(
             onDismissRequest = { confirmRestore = null },
-            title = { Text("Replace everything?") },
-            text = { Text("All drives, fill-ups, cars and garage data on this phone will be replaced with the backup. This can't be undone.") },
+            title = { Text(gs(R.string.gar_replace_everything)) },
+            text = { Text(gs(R.string.gar_all_drives_fill_ups_cars_and_garage)) },
             confirmButton = {
                 TextButton(onClick = {
                     vm.restore(uri)
                     confirmRestore = null
-                }) { Text("Restore", color = MaterialTheme.apple.red) }
+                }) { Text(gs(R.string.gar_restore), color = MaterialTheme.apple.red) }
             },
-            dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text(gs(R.string.gar_cancel)) } },
         )
     }
 }

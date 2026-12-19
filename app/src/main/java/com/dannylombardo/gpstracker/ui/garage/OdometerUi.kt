@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,9 +64,9 @@ internal fun OdometerPromptCard(car: Car, year: Int, onSave: (Double) -> Unit, o
             IconTile(Icons.Rounded.Speed, MaterialTheme.apple.indigo)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("Odometer for $year", style = MaterialTheme.typography.titleMedium)
+                Text(gs(R.string.gar_odometer_for, year), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "What does ${car.name}'s odometer say? It closes ${year - 1} and opens $year in your business logbook.",
+                    gs(R.string.gar_what_does_s_odometer_say_it_closes, car.name, year - 1, year),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -74,15 +75,15 @@ internal fun OdometerPromptCard(car: Car, year: Int, onSave: (Double) -> Unit, o
         OutlinedTextField(
             value = text,
             onValueChange = { text = it.take(9) },
-            label = { Text("Odometer") },
+            label = { Text(gs(R.string.gar_odometer)) },
             suffix = { Text(com.dannylombardo.gpstracker.data.Units.distanceUnit()) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         )
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrimaryButton("Save", onClick = { km?.let(onSave) }, enabled = km != null)
-            TintedButton("Not now", onClick = onLater)
+            PrimaryButton(gs(R.string.gar_save), onClick = { km?.let(onSave) }, enabled = km != null)
+            TintedButton(gs(R.string.gar_not_now), onClick = onLater)
         }
     }
 }
@@ -107,17 +108,17 @@ internal fun OdometerReadingsDialog(
     val number = remember { NumberFormat.getIntegerInstance() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Odometer readings") },
+        title = { Text(gs(R.string.gar_odometer_readings)) },
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "The logbook uses the reading closest to 1 January (from mid-December to the end of January) as the start of that year and the end of the one before.",
+                    gs(R.string.gar_the_logbook_uses_the_reading_closest_to),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (cars.size > 1) CarChoiceChips(cars, selectedId = carId, onSelect = { carId = it })
                 GroupedRow(
-                    "Date",
+                    gs(R.string.gar_date),
                     value = formatShortDate(localDateOf(time)),
                     showChevron = true,
                     onClick = { showDateTimePicker(context, time) { time = it } },
@@ -125,14 +126,14 @@ internal fun OdometerReadingsDialog(
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it.take(9) },
-                    label = { Text("Odometer") },
+                    label = { Text(gs(R.string.gar_odometer)) },
                     suffix = { Text(com.dannylombardo.gpstracker.data.Units.distanceUnit()) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 TintedButton(
-                    "Add reading",
+                    gs(R.string.gar_add_reading),
                     enabled = km != null && carId != null,
                     onClick = {
                         val car = carId
@@ -153,12 +154,12 @@ internal fun OdometerReadingsDialog(
                             )
                         }
                         IconButton(onClick = { onDelete(r.id) }) {
-                            Icon(Icons.Outlined.Delete, contentDescription = "Delete reading", tint = MaterialTheme.apple.red)
+                            Icon(Icons.Outlined.Delete, contentDescription = gs(R.string.gar_delete_reading), tint = MaterialTheme.apple.red)
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(gs(R.string.gar_done)) } },
     )
 }

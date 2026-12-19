@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -78,13 +79,13 @@ internal fun LazyListScope.onThisDayItem(vm: GarageViewModel, onOpenTrip: (Long)
                 Column(Modifier.weight(1f)) {
                     Text(memory.headline, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${memory.detail} · tap to see the drive",
+                        gs(R.string.gar_tap_to_see_the_drive, memory.detail),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 IconButton(onClick = { hidden = true }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Hide", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Rounded.Close, contentDescription = gs(R.string.gar_hide), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -102,9 +103,9 @@ internal fun LazyListScope.specCardItem(g: CarGarage) {
                 IconTile(Icons.Rounded.Badge, MaterialTheme.apple.teal)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Car card", style = MaterialTheme.typography.titleMedium)
+                    Text(gs(R.string.gar_car_card), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (extras.isEmpty && g.spec?.plate.isNullOrBlank()) "Plate, VIN, tire size, oil and wipers in one tap" else "Plate, VIN, tires, oil and wipers, ready to show or send",
+                        if (extras.isEmpty && g.spec?.plate.isNullOrBlank()) gs(R.string.gar_plate_vin_tire_size_oil_and_wipers) else gs(R.string.gar_plate_vin_tires_oil_and_wipers_ready),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -135,30 +136,30 @@ private fun SpecCardDialog(g: CarGarage, extras: SpecExtras, onSave: (SpecExtras
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (editing) "Edit car card" else "Car card", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Text(if (editing) gs(R.string.gar_edit_car_card) else gs(R.string.gar_car_card), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Rounded.Close, contentDescription = gs(R.string.gar_close), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 if (editing) {
                     val vinProblem = SpecCard.vinProblem(draft.vin)
-                    GroupedSection(footer = vinProblem ?: "Make, model, plate, engine and tank size come from the spec sheet. These stay on this phone.") {
-                        InputRow("VIN", draft.vin, { draft = draft.copy(vin = it.uppercase().take(17)) }, "17 characters")
+                    GroupedSection(footer = vinProblem ?: gs(R.string.gar_make_model_plate_engine_and_tank_size)) {
+                        InputRow(gs(R.string.gar_vin), draft.vin, { draft = draft.copy(vin = it.uppercase().take(17)) }, gs(R.string.gar_17_characters))
                         RowDivider(16.dp)
-                        InputRow("Tire size", draft.tireSize, { draft = draft.copy(tireSize = it) }, "225/45 R17")
+                        InputRow(gs(R.string.gar_tire_size), draft.tireSize, { draft = draft.copy(tireSize = it) }, "225/45 R17")
                         RowDivider(16.dp)
-                        InputRow("Oil grade", draft.oilGrade, { draft = draft.copy(oilGrade = it) }, "0W-20")
+                        InputRow(gs(R.string.gar_oil_grade), draft.oilGrade, { draft = draft.copy(oilGrade = it) }, "0W-20")
                         RowDivider(16.dp)
-                        InputRow("Oil capacity", draft.oilCapacityLitres, { draft = draft.copy(oilCapacityLitres = it) }, "4.2", unit = "L", number = true)
+                        InputRow(gs(R.string.gar_oil_capacity), draft.oilCapacityLitres, { draft = draft.copy(oilCapacityLitres = it) }, "4.2", unit = "L", number = true)
                         RowDivider(16.dp)
-                        InputRow("Driver wiper", draft.wiperDriver, { draft = draft.copy(wiperDriver = it) }, "26\"")
+                        InputRow(gs(R.string.gar_driver_wiper), draft.wiperDriver, { draft = draft.copy(wiperDriver = it) }, "26\"")
                         RowDivider(16.dp)
-                        InputRow("Passenger wiper", draft.wiperPassenger, { draft = draft.copy(wiperPassenger = it) }, "18\"")
+                        InputRow(gs(R.string.gar_passenger_wiper), draft.wiperPassenger, { draft = draft.copy(wiperPassenger = it) }, "18\"")
                         RowDivider(16.dp)
-                        InputRow("Rear wiper", draft.wiperRear, { draft = draft.copy(wiperRear = it) }, "Optional")
+                        InputRow(gs(R.string.gar_rear_wiper), draft.wiperRear, { draft = draft.copy(wiperRear = it) }, gs(R.string.gar_optional))
                     }
                     PrimaryButton(
-                        "Save",
+                        gs(R.string.gar_save),
                         onClick = {
                             onSave(draft)
                             editing = false
@@ -177,13 +178,13 @@ private fun SpecCardDialog(g: CarGarage, extras: SpecExtras, onSave: (SpecExtras
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        TintedButton("Edit", onClick = { editing = true }, modifier = Modifier.weight(1f))
+                        TintedButton(gs(R.string.gar_edit), onClick = { editing = true }, modifier = Modifier.weight(1f))
                         TintedButton(
-                            "Share as text",
+                            gs(R.string.gar_share_as_text),
                             icon = Icons.Rounded.IosShare,
                             onClick = {
                                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, SpecCard.text(g.car.name, g.spec, extras))
-                                context.startActivity(Intent.createChooser(send, "Share car card"))
+                                context.startActivity(Intent.createChooser(send, gs(R.string.gar_share_car_card)))
                             },
                             modifier = Modifier.weight(1f),
                         )
@@ -201,11 +202,11 @@ internal fun InsuranceReportSection(range: PdfReport.Range, stamp: String) {
     val vm: InsightsViewModel = viewModel()
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri -> uri?.let { vm.exportInsuranceReport(range, it) } }
     GroupedSection(
-        header = "Insurance-ready summary",
-        footer = "One page for the period picked above: km driven, share at night, hard brakes per 100 km and average score. No routes, places or addresses.",
+        header = gs(R.string.gar_insurance_ready_summary),
+        footer = gs(R.string.gar_one_page_for_the_period_picked_above),
     ) {
         GroupedRow(
-            "Make summary",
+            gs(R.string.gar_make_summary),
             icon = Icons.Rounded.VerifiedUser,
             iconColor = MaterialTheme.apple.green,
             subtitle = range.title,

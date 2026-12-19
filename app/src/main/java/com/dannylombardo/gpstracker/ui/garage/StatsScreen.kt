@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,6 +62,7 @@ import kotlin.math.roundToInt
 /** The Stats tab: lifetime totals, badges, personal bests, driving score, fun facts, recaps and places. */
 @Composable
 internal fun StatsScreen(vm: GarageViewModel, listState: LazyListState, padding: PaddingValues) {
+    GarageText.attach(androidx.compose.ui.platform.LocalContext.current)
     val summary by vm.funStats.collectAsStateWithLifecycle()
     val bests by vm.bests.collectAsStateWithLifecycle()
     val badges by vm.badges.collectAsStateWithLifecycle()
@@ -86,9 +88,9 @@ internal fun StatsScreen(vm: GarageViewModel, listState: LazyListState, padding:
             // Nothing driven yet: say what fills this page instead of rows of zeros.
             item(key = "empty") {
                 com.dannylombardo.gpstracker.ui.GlassCard {
-                    Text("Your stats start with your first drive", style = MaterialTheme.typography.titleMedium)
+                    Text(gs(R.string.gar_your_stats_start_with_your_first_drive), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Lifetime kilometres, personal bests, badges and monthly recaps fill in here as you drive.",
+                        gs(R.string.gar_lifetime_kilometres_personal_bests_badges_an),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -99,27 +101,27 @@ internal fun StatsScreen(vm: GarageViewModel, listState: LazyListState, padding:
 
         item(key = "badges-title") {
             SectionTitle(
-                "Badges",
-                trailing = if (badges.isEmpty()) null else "${badges.count { it.unlocked }} of ${badges.size}",
-                action = "See all",
+                gs(R.string.gar_badges),
+                trailing = if (badges.isEmpty()) null else gs(R.string.gar_of_2, badges.count { it.unlocked }, badges.size),
+                action = gs(R.string.gar_see_all),
                 onAction = openRecords,
             )
         }
         item(key = "badges") { BadgeShelf(badges) }
 
-        item(key = "bests-title") { SectionTitle("Personal bests", action = "See all", onAction = openRecords) }
+        item(key = "bests-title") { SectionTitle(gs(R.string.gar_personal_bests), action = gs(R.string.gar_see_all), onAction = openRecords) }
         item(key = "bests") {
             RecordsStrip(bests, badges.count { it.unlocked }, badges.size, onClick = openRecords)
         }
 
         item(key = "score-title") {
-            SectionTitle("Your driving", action = "Details", onAction = { vm.open(GaragePage.Score) })
+            SectionTitle(gs(R.string.gar_your_driving), action = gs(R.string.gar_details), onAction = { vm.open(GaragePage.Score) })
         }
         item(key = "score") { ScorePreview(score, onClick = { vm.open(GaragePage.Score) }) }
         drivingInsightItems(scoreTrend, safeStreak)
 
         summary?.takeIf { it.driveCount > 0 }?.let { f ->
-            item(key = "facts-title") { SectionTitle("Fun facts") }
+            item(key = "facts-title") { SectionTitle(gs(R.string.gar_fun_facts)) }
             val facts = funFacts(f)
             facts.chunked(2).forEachIndexed { i, pair ->
                 item(key = "facts-$i") {
@@ -134,7 +136,7 @@ internal fun StatsScreen(vm: GarageViewModel, listState: LazyListState, padding:
             }
         }
 
-        item(key = "wrapped-title") { SectionTitle("Recaps") }
+        item(key = "wrapped-title") { SectionTitle(gs(R.string.gar_recaps)) }
         item(key = "wrapped") {
             RecapStrip(periods.first.take(6), periods.second.take(3), onOpen = { vm.open(GaragePage.Wrapped(it)) })
         }
@@ -146,13 +148,13 @@ internal fun StatsScreen(vm: GarageViewModel, listState: LazyListState, padding:
                     IconTile(Icons.Rounded.Place, MaterialTheme.apple.teal)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Places & commute", style = MaterialTheme.typography.titleMedium)
+                        Text(gs(R.string.gar_places_commute), style = MaterialTheme.typography.titleMedium)
                         val commute = p?.toWork
                         Text(
                             when {
-                                commute != null -> "Home to work: ${formatDuration(commute.averageMillis)} on average"
-                                p != null && p.places.isNotEmpty() -> "${p.places.size} regular spots found"
-                                else -> "Your regular spots show up after a few drives"
+                                commute != null -> gs(R.string.gar_home_to_work_on_average, formatDuration(commute.averageMillis))
+                                p != null && p.places.isNotEmpty() -> gq(R.plurals.gar_regular_spots_found, p.places.size, p.places.size)
+                                else -> gs(R.string.gar_your_regular_spots_show_up_after_a)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -170,21 +172,21 @@ private fun LifetimeCard(f: FunStats.Summary) {
     val white = Color.White
     HeroCard(GarageColors.night, watermark = Icons.Rounded.Public) {
         GaugeLabel(
-            f.firstDrive?.let { "All time · since ${it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))}" } ?: "All time",
+            f.firstDrive?.let { gs(R.string.gar_all_time_since, it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))) } ?: gs(R.string.gar_all_time),
             color = white.copy(alpha = 0.75f),
         )
         CountingKm(f.totalKm * 1000, color = white, once = "stats-total")
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            LightFigure("Drives", f.driveCount.toString())
-            LightFigure("Behind the wheel", formatDuration(f.totalMillis, zero = "0 min"))
-            LightFigure("Days driven", f.daysDriven.toString())
+            LightFigure(gs(R.string.gar_drives_2), f.driveCount.toString())
+            LightFigure(gs(R.string.gar_behind_the_wheel), formatDuration(f.totalMillis, zero = "0 min"))
+            LightFigure(gs(R.string.gar_days_driven), f.daysDriven.toString())
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val laps = f.earthLaps
             Text(
                 when {
-                    laps >= 1 -> String.format(Locale.getDefault(), "%.2f times around the Earth", laps)
-                    else -> "${(laps * 100).roundToInt()}% of the way around the Earth"
+                    laps >= 1 -> String.format(Locale.getDefault(), gs(R.string.gar_times_around_the_earth), laps)
+                    else -> gs(R.string.gar_of_the_way_around_the_earth, (laps * 100).roundToInt())
                 },
                 style = MaterialTheme.typography.titleSmall,
                 color = white,
@@ -208,7 +210,7 @@ private fun BadgeShelf(badges: List<Records.Badge>) {
     if (badges.isEmpty()) {
         GlassCard {
             Text(
-                "Badges show up after your first drive.",
+                gs(R.string.gar_badges_show_up_after_your_first_drive),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -235,10 +237,10 @@ private fun funFacts(f: FunStats.Summary): List<Fact> {
     val hourFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     return buildList {
         f.favouriteWeekday?.let {
-            add(Fact(Icons.Rounded.Event, { MaterialTheme.apple.blue }, it.getDisplayName(TextStyle.FULL, locale), "Favourite day to drive"))
+            add(Fact(Icons.Rounded.Event, { MaterialTheme.apple.blue }, it.getDisplayName(TextStyle.FULL, locale), gs(R.string.gar_favourite_day_to_drive)))
         }
         f.favouriteHour?.let {
-            add(Fact(Icons.Rounded.Schedule, { MaterialTheme.apple.indigo }, LocalTime.of(it, 0).format(hourFormat), "Favourite hour on the road"))
+            add(Fact(Icons.Rounded.Schedule, { MaterialTheme.apple.indigo }, LocalTime.of(it, 0).format(hourFormat), gs(R.string.gar_favourite_hour_on_the_road)))
         }
         f.busiestMonth?.let {
             add(
@@ -246,33 +248,33 @@ private fun funFacts(f: FunStats.Summary): List<Fact> {
                     Icons.Rounded.CalendarMonth,
                     { MaterialTheme.apple.orange },
                     it.month.getDisplayName(TextStyle.SHORT, locale) + " " + it.year,
-                    "Busiest month · ${formatKmWhole(f.busiestMonthKm)}",
+                    gs(R.string.gar_busiest_month, formatKmWhole(f.busiestMonthKm)),
                 ),
             )
         }
         f.averageDriveKm?.let {
-            add(Fact(Icons.Rounded.Route, { MaterialTheme.apple.teal }, String.format(locale, "%.1f km", it), "Average drive"))
+            add(Fact(Icons.Rounded.Route, { MaterialTheme.apple.teal }, String.format(locale, "%.1f km", it), gs(R.string.gar_average_drive)))
         }
         f.averageSpeedKmh?.let {
-            add(Fact(Icons.Rounded.Speed, { MaterialTheme.apple.red }, "${it.roundToInt()} km/h", "Average speed, all time"))
+            add(Fact(Icons.Rounded.Speed, { MaterialTheme.apple.red }, "${it.roundToInt()} km/h", gs(R.string.gar_average_speed_all_time)))
         }
         f.weekendShare?.let {
-            add(Fact(Icons.Rounded.Weekend, { MaterialTheme.apple.green }, "${(it * 100).roundToInt()}%", "Of your km on weekends"))
+            add(Fact(Icons.Rounded.Weekend, { MaterialTheme.apple.green }, "${(it * 100).roundToInt()}%", gs(R.string.gar_of_your_km_on_weekends)))
         }
-        add(Fact(Icons.Rounded.Bedtime, { MaterialTheme.apple.indigo }, f.nightDrives.toString(), "Night owl drives (10 pm–5 am)"))
-        add(Fact(Icons.Rounded.WbSunny, { MaterialTheme.apple.yellow }, f.earlyDrives.toString(), "Early bird drives (5–7 am)"))
+        add(Fact(Icons.Rounded.Bedtime, { MaterialTheme.apple.indigo }, f.nightDrives.toString(), gs(R.string.gar_night_owl_drives_10_pm_5_am)))
+        add(Fact(Icons.Rounded.WbSunny, { MaterialTheme.apple.yellow }, f.earlyDrives.toString(), gs(R.string.gar_early_bird_drives_5_7_am)))
         add(
             Fact(
                 Icons.Rounded.DarkMode,
                 { MaterialTheme.apple.secondaryLabel },
                 if (f.moonShare >= 0.01) "${(f.moonShare * 100).roundToInt()}%" else String.format(locale, "%.2f%%", f.moonShare * 100),
-                "Of the way to the Moon",
+                gs(R.string.gar_of_the_way_to_the_moon),
             ),
         )
         if (f.fillUps > 0) {
-            add(Fact(Icons.Rounded.LocalGasStation, { MaterialTheme.apple.orange }, String.format(locale, "%,.0f L", f.litres), "Fuel burned · ${f.fillUps} fill-ups"))
-            add(Fact(Icons.Rounded.Payments, { MaterialTheme.apple.green }, formatMoney(f.fuelMoney), "Spent on fuel"))
-            add(Fact(Icons.Rounded.Co2, { MaterialTheme.apple.secondaryLabel }, String.format(locale, "%,.0f kg", f.co2Kg), "CO₂ from that fuel"))
+            add(Fact(Icons.Rounded.LocalGasStation, { MaterialTheme.apple.orange }, String.format(locale, "%,.0f L", f.litres), gq(R.plurals.gar_fuel_burned_fill_ups, f.fillUps, f.fillUps)))
+            add(Fact(Icons.Rounded.Payments, { MaterialTheme.apple.green }, formatMoney(f.fuelMoney), gs(R.string.gar_spent_on_fuel)))
+            add(Fact(Icons.Rounded.Co2, { MaterialTheme.apple.secondaryLabel }, String.format(locale, "%,.0f kg", f.co2Kg), gs(R.string.gar_co_from_that_fuel)))
         }
     }
 }

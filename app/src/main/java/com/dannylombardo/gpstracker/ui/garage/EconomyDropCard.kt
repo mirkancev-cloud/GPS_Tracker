@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,11 +42,11 @@ internal fun EconomyDropCard(g: CarGarage) {
     if (alert == null || alert.latestFuelUpId == dismissed) return
     GlassCard(contentPadding = PaddingValues(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("${g.car.name} is using more fuel", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.apple.orange)
+            Text(gs(R.string.gar_is_using_more_fuel, g.car.name), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.apple.orange)
             Text(
-                "The last two tanks averaged ${formatConsumption(alert.recentLitresPer100Km)}, about ${alert.percentWorse}% more than " +
-                    (if (alert.sameSeason) "this car's usual for this time of year" else "this car's usual") +
-                    " (${formatConsumption(alert.usualLitresPer100Km)}). Cheap things to check first:",
+                gs(R.string.gar_the_last_two_tanks_averaged_about_more, formatConsumption(alert.recentLitresPer100Km), alert.percentWorse) +
+                    (if (alert.sameSeason) gs(R.string.gar_this_cars_usual_for_this_time_of) else gs(R.string.gar_this_cars_usual)) +
+                    gs(R.string.gar_cheap_things_to_check_first, formatConsumption(alert.usualLitresPer100Km)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -53,7 +54,7 @@ internal fun EconomyDropCard(g: CarGarage) {
                 Text("• $cause", style = MaterialTheme.typography.bodyMedium)
             }
             TintedButton(
-                "Dismiss",
+                gs(R.string.gar_dismiss),
                 onClick = {
                     context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit { putLong("dismissed_${g.car.id}", alert.latestFuelUpId) }
                     dismissed = alert.latestFuelUpId

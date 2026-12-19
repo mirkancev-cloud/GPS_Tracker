@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,12 +61,12 @@ internal fun FuelGaugeCard(garage: CarGarage, onSaveSpec: (CarSpec) -> Unit, mod
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.LocalGasStation, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Fuel gauge", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(gs(R.string.gar_fuel_gauge), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text(FuelPlan.gaugeLabel(range.tankShare), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(formatKmWhole(range.kmLeft), style = MaterialTheme.typography.displaySmall.tabular())
-                Text("to empty", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(gs(R.string.gar_to_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.size(8.dp))
             ProgressBar(range.tankShare, color)
@@ -75,9 +76,9 @@ internal fun FuelGaugeCard(garage: CarGarage, onSaveSpec: (CarSpec) -> Unit, mod
                 Text("F", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
-                "About ${formatLitres(range.litresLeft)} left" + (consumption?.let { " at your ${formatConsumption(it)}" } ?: "") +
-                    ". An estimate from your last full tank; the car's own gauge has the final say." +
-                    if (low) " Time to fill up." else "",
+                gs(R.string.gar_about_left, formatLitres(range.litresLeft)) + (consumption?.let { gs(R.string.gar_at_your, formatConsumption(it)) } ?: "") +
+                    gs(R.string.gar_an_estimate_from_your_last_full_tank) +
+                    if (low) gs(R.string.gar_time_to_fill_up) else "",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -97,30 +98,30 @@ internal fun FuelGaugeCard(garage: CarGarage, onSaveSpec: (CarSpec) -> Unit, mod
     }
     GlassCard(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("How big is ${garage.car.name}'s tank?", style = MaterialTheme.typography.titleMedium)
+            Text(gs(R.string.gar_how_big_is_s_tank, garage.car.name), style = MaterialTheme.typography.titleMedium)
             Text(
-                "With the tank size, Driven can show a fuel gauge and how far you can go, from your last full tank and your real L/100km. It's in the owner's manual.",
+                gs(R.string.gar_with_the_tank_size_driven_can_show),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
-                label = { Text("Tank size in litres") },
+                label = { Text(gs(R.string.gar_tank_size_in_litres)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 PrimaryButton(
-                    "Save",
+                    gs(R.string.gar_save),
                     enabled = litres != null,
                     onClick = {
                         litres?.let { onSaveSpec((garage.spec ?: CarSpec(carId = garage.car.id)).copy(fuelTankLitres = it)) }
                         putAway()
                     },
                 )
-                TextButton(onClick = putAway) { Text("Not now") }
+                TextButton(onClick = putAway) { Text(gs(R.string.gar_not_now)) }
             }
         }
     }

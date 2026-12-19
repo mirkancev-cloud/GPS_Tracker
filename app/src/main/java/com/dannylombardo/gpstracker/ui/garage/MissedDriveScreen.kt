@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.ui.garage
 
+import com.dannylombardo.gpstracker.R
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -53,7 +54,7 @@ internal fun MissedDriveScreen(onBack: () -> Unit) {
     }
     val diagnosis = DetectionLog.diagnose(log, state, System.currentTimeMillis())
 
-    GarageList(title = "Missed a drive?", subtitle = "What stopped it, and how to fix it", onBack = onBack) {
+    GarageList(title = gs(R.string.gar_missed_a_drive), subtitle = gs(R.string.gar_what_stopped_it_and_how_to_fix), onBack = onBack) {
         item {
             GlassCard(contentPadding = PaddingValues(20.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -82,11 +83,11 @@ internal fun MissedDriveScreen(onBack: () -> Unit) {
         }
         item {
             GroupedSection(
-                header = "Recent detection",
-                footer = "Kept only on this phone, newest first. A possible drive is checked with GPS before anything is saved.",
+                header = gs(R.string.gar_recent_detection),
+                footer = gs(R.string.gar_kept_only_on_this_phone_newest_first),
             ) {
                 val recent = log.takeLast(15).reversed()
-                if (recent.isEmpty()) GroupedRow("Nothing yet", subtitle = "Events appear here after the phone notices a possible drive.")
+                if (recent.isEmpty()) GroupedRow(gs(R.string.gar_nothing_yet), subtitle = gs(R.string.gar_events_appear_here_after_the_phone_notices))
                 recent.forEachIndexed { index, entry ->
                     if (index > 0) RowDivider(16.dp)
                     GroupedRow(
