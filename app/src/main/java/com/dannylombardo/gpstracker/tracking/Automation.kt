@@ -32,6 +32,9 @@ object AutomationCommands {
     const val EXTRA_PURPOSE = "purpose"
     const val EXTRA_REASON = "reason"
 
+    /** The secret from Settings that every command must carry. */
+    const val EXTRA_TOKEN = "token"
+
     const val MAX_REASON = 120
 
     sealed interface Command {
@@ -57,15 +60,65 @@ object AutomationCommands {
         reason?.replace(Regex("\\s+"), " ")?.filter { !it.isISOControl() }?.trim()?.take(MAX_REASON)?.trim()?.takeIf { it.isNotEmpty() }
 }
 
-/** The on/off switch for the automation hooks (off by default) and the outgoing announcements. */
+/**
+ * The secret token that proves a command comes from an automation the user set up. The
+ * receiver has to be open to other apps for Tasker to reach it, so without this any app on
+ * the phone could start or stop drives once the switch is on. Pure Kotlin so it can be tested.
+ */
+object AutomationToken {
+    const val LENGTH = 20
+
+    // No look-alike characters (0/O, 1/l/I), since people copy this by hand into Tasker.
+    private const val ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+    fun generate(random: java.util.Random = java.security.SecureRandom()): String =
+        (1..LENGTH).map { ALPHABET[random.nextInt(ALPHABET.length)] }.joinToString("")
+
+    /**
+     * True only for the exact token. Compared in constant time, so how long a wrong guess
+     * takes says nothing about how much of it was right. A missing or empty token never matches.
+     */
+    fun matches(expected: String?, given: String?): Boolean {
+        if (expected.isNullOrEmpty() || given.isNullOrEmpty()) return false
+        return java.security.MessageDigest.isEqual(expected.toByteArray(Charsets.UTF_8), given.toByteArray(Charsets.UTF_8))
+    }
+}
+
+/** The on/off switch for the automation hooks (off by default), their token, and the outgoing announcements. */
 object Automation {
     private const val FILE = "automation"
     private const val KEY_ENABLED = "enabled"
+    private const val KEY_TOKEN = "token"
+    private const val KEY_REJECTED = "rejected"
 
     fun isEnabled(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false)
 
     fun setEnabled(context: Context, on: Boolean) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit { putBoolean(KEY_ENABLED, on) }
+
+    /** The current token, made the first time it's needed. */
+    fun token(context: Context): String {
+        val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        return prefs.getString(KEY_TOKEN, null) ?: resetToken(context)
+    }
+
+    /** Replaces the token, so automations using the old one stop working. */
+    fun resetToken(context: Context): String {
+        val fresh = AutomationToken.generate()
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit {
+            putString(KEY_TOKEN, fresh)
+            putInt(KEY_REJECTED, 0)
+        }
+        return fresh
+    }
+
+    /** Commands turned away for a missing or wrong token since the token was last made. */
+    fun rejectedCount(context: Context): Int = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getInt(KEY_REJECTED, 0)
+
+    internal fun countRejected(context: Context) {
+        val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        prefs.edit { putInt(KEY_REJECTED, prefs.getInt(KEY_REJECTED, 0) + 1) }
+    }
 
     /** Tells automation apps a drive started or ended. Deliberately carries no extras at all. */
     fun announce(context: Context, action: String) {
@@ -77,12 +130,17 @@ object Automation {
 /**
  * Receives automation commands from other apps. It is exported so Tasker and Assistant
  * routines can reach it, so it is strict: nothing happens unless the user turned the hooks
- * on, only the three known commands are accepted, and no result or data is ever sent back.
+ * on and the command carries the secret token from Settings; only the three known commands
+ * are accepted; wrong tokens are counted; and no result or data is ever sent back.
  */
 class AutomationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
         if (!Automation.isEnabled(app)) return
+        if (!AutomationToken.matches(Automation.token(app), intent.getStringExtra(AutomationCommands.EXTRA_TOKEN))) {
+            Automation.countRejected(app)
+            return
+        }
         val command = AutomationCommands.parse(
             intent.action,
             intent.getStringExtra(AutomationCommands.EXTRA_PURPOSE),

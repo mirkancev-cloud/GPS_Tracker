@@ -87,6 +87,7 @@ class DriveTrackingService : LifecycleService() {
     private var notifiedAt = 0L
     private var notificationTicker: Job? = null
     private var phoneUse: PhoneUseWatcher? = null
+    private var crashWatcher: CrashWatcher? = null
     private var tripStartTime = 0L
     private var recentSpeeds: List<Pair<Long, Float>> = emptyList()
     private var locationActive = false
@@ -277,6 +278,9 @@ class DriveTrackingService : LifecycleService() {
         // Counts phone pickups while the car moves; needs no permission (see PhoneUseWatcher).
         phoneUse?.stop(this, null)
         phoneUse = PhoneUseWatcher.start(this)
+        // Optional crash alert (off by default): watches the accelerometer for the length of the drive.
+        crashWatcher?.stop()
+        crashWatcher = CrashWatcher.start(this)
         val id = writeLock.withLock {
             val resumable = repository.findResumableTrip(now, RESUME_WINDOW_MS)
             repository.closeAbandonedTrips(exceptTripId = resumable?.id, minDistanceMeters = MIN_TRIP_METERS)
@@ -369,6 +373,7 @@ class DriveTrackingService : LifecycleService() {
         val id = tripId ?: return
         val currentTracker = tracker ?: return
         val counted = currentTracker.add(fix)
+        if (fix.accuracyMeters == null || fix.accuracyMeters <= LIVE_MAX_ACCURACY_M) crashWatcher?.onFix(fix)
         // Optional heads-up near a fixed photo radar site (off unless turned on in Settings).
         PhotoRadarAlert.onFix(this, fix.latitude, fix.longitude, fix.speedMetersPerSecond)
         // The live dash wants every usable reading, including the short hops the
@@ -453,6 +458,8 @@ class DriveTrackingService : LifecycleService() {
             }
             phoneUse?.stop(this, if (kept) id else null)
             phoneUse = null
+            crashWatcher?.stop()
+            crashWatcher = null
             if (kept) DriverCheck.ask(this, id, distance)
             // For Tasker and the like; carries no drive data.
             if (kept) Automation.announce(this, AutomationCommands.DRIVE_ENDED)
@@ -522,6 +529,8 @@ class DriveTrackingService : LifecycleService() {
         locationActive = false
         phoneUse?.stop(this, null)
         phoneUse = null
+        crashWatcher?.stop()
+        crashWatcher = null
         DriveState.isServiceRunning = false
         DriveState.setActiveTrip(null)
         DriveState.setLive(null)

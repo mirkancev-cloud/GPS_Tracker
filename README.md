@@ -178,7 +178,7 @@ to fix.
   overlaps a calendar event, or ends up to 45 minutes before one or starts up to 45 minutes after
   one, shows **A business drive?** on its page with the event's title as the reason. Nothing is
   marked until you tap **Mark Business**. Events are read on the phone when the page opens and are
-  never stored or sent; only a reason you accept is saved.
+  never stored or sent; only a reason you accept is saved. **No** is remembered for that drive.
 - **Speed-limit check**: after a drive (or with **Check this drive** on an older one) the posted
   limits mapped in OpenStreetMap along the route are compared with the recorded speed, and the
   drive's page shows the estimated time over the mapped limits and how much of the drive had a
@@ -192,11 +192,37 @@ to fix.
   - `com.dannylombardo.gpstracker.automation.MARK_LAST_DRIVE` with the text extra `purpose` set to
     `business` or `personal`, and optionally `reason`, marks your most recent drive.
 
+  Every command must also carry the text extra `token` with the secret token shown under the
+  switch in Settings (tap it to copy; **Make a new token** replaces it). Commands with a wrong or
+  missing token are ignored and counted there, so another app on the phone can't start or stop
+  your drives.
+
   Driven sends `com.dannylombardo.gpstracker.automation.DRIVE_STARTED` and `…DRIVE_ENDED` when a
   drive starts and ends, for a Tasker "Intent Received" profile. The hooks are one-way: commands
   return nothing and the two announcements carry no data, so another app can't read your drives
   through them. While the switch is off, every command is ignored and nothing is announced.
-  In Tasker: Send Intent, Action as above, Package `com.dannylombardo.gpstracker`, Target Broadcast Receiver.
+  In Tasker: Send Intent, Action as above, Extra `token:<your token>`, Package `com.dannylombardo.gpstracker`, Target Broadcast Receiver.
+
+## Crash alert (Settings → Crash alert, off by default)
+
+**Crash alert is a helper, not an emergency service. It can miss crashes and it can go off by
+mistake. If you need help, call 911 yourself.**
+
+Turn it on and type a contact's name and phone number. During recorded drives the app then
+watches the phone's motion sensor. It reacts only to a hard impact (4 g or more) while GPS showed
+the car moving at 25 km/h or more, followed by the car and the phone staying still for the next
+20 seconds, so potholes, hard braking and a dropped phone don't set it off.
+
+When that happens, a loud alarm and a 30-second full-screen countdown start, with your last known
+location on the screen. **I'm OK** stops it. If the countdown runs out, the phone's own messaging
+screen opens with a text to your contact and a map link already filled in (or the dial screen, if
+you chose that), and **you** press send. Driven never sends a message, never places a call and
+never contacts 911 by itself; it doesn't have the permissions to. **Call 911** on the alert only
+opens the dial screen. If the phone was locked or the app closed, Android may show the alert as a
+notification to tap instead of a full screen. **Test the alert** in Settings shows what it's like.
+
+It will not catch every crash: low-speed bumps, a crash the car rolls on from, a phone that is
+thrown clear or broken, and phones whose sensor can't read hard jolts are all missed.
 
 ## Weekly overview
 

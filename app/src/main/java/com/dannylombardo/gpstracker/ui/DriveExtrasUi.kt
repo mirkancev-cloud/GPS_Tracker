@@ -67,7 +67,7 @@ internal fun DriveExtrasSection() {
         header = "Optional extras",
         footer = "All off unless you turn them on. Calendar events are read on this phone only and never stored. " +
             "Speed limits come from OpenStreetMap, can be wrong or missing, and aren't official; the route's coordinates are sent to look them up. " +
-            "Automation lets apps like Tasker start or stop a drive and mark the last one; they can't read your drives.",
+            "Automation lets apps like Tasker start or stop a drive and mark the last one, only with your secret token; they can't read your drives.",
     ) {
         GroupedRow(
             "Business suggestions from my calendar",
@@ -95,6 +95,28 @@ internal fun DriveExtrasSection() {
             onClick = { setAutomation(!automation) },
             trailing = { AppSwitch(checked = automation, onCheckedChange = ::setAutomation) },
         )
+        if (automation) {
+            var token by remember { mutableStateOf(Automation.token(context)) }
+            var rejected by remember { mutableStateOf(Automation.rejectedCount(context)) }
+            val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+            RowDivider()
+            GroupedRow(
+                "Secret token: $token",
+                subtitle = "Every command must include this as the extra \"token\". Tap to copy." +
+                    if (rejected > 0) " $rejected command${if (rejected == 1) "" else "s"} with a wrong or missing token ${if (rejected == 1) "was" else "were"} ignored." else "",
+                onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(token)) },
+            )
+            RowDivider()
+            GroupedRow(
+                "Make a new token",
+                subtitle = "Automations using the old one stop working until you update them",
+                titleColor = MaterialTheme.apple.red,
+                onClick = {
+                    token = Automation.resetToken(context)
+                    rejected = 0
+                },
+            )
+        }
     }
 }
 
@@ -107,7 +129,7 @@ internal fun CalendarSuggestionCard(trip: Trip, onAccept: (String) -> Unit) {
     val context = LocalContext.current
     val end = trip.endTime ?: return
     if (trip.tripPurpose == TripPurpose.BUSINESS && !trip.purposeNote.isNullOrBlank()) return
-    var hidden by remember(trip.id) { mutableStateOf(false) }
+    var hidden by remember(trip.id) { mutableStateOf(CalendarReader.isDeclined(context, trip.id)) }
     val event by produceState<CalendarSuggestions.Event?>(null, trip.id) {
         value = withContext(Dispatchers.IO) {
             val around = CalendarSuggestions.NEAR_MS
@@ -127,7 +149,14 @@ internal fun CalendarSuggestionCard(trip: Trip, onAccept: (String) -> Unit) {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PrimaryButton("Mark Business", onClick = { onAccept(reason) }, modifier = Modifier.weight(1f))
-                TintedButton("No", onClick = { hidden = true }, modifier = Modifier.weight(1f))
+                TintedButton(
+                    "No",
+                    onClick = {
+                        CalendarReader.decline(context, trip.id)
+                        hidden = true
+                    },
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
