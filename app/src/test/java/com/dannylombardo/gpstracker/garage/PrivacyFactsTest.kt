@@ -44,7 +44,7 @@ class PrivacyFactsTest {
                 batteryUnrestricted = false,
             ),
         )
-        assertEquals(6, uses.size)
+        assertEquals(8, uses.size)
         assertTrue(uses.first { it.name == "Location" }.allowed)
         assertFalse(uses.first { it.name == "Location all the time" }.allowed)
         assertTrue(uses.all { it.why.isNotBlank() })
