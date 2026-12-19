@@ -43,7 +43,7 @@ object CsvExport {
                 time.format(start),
                 time.format(end),
                 t.carId?.let { names[it] },
-                (t.driver ?: Driver.ME).label,
+                (t.driver ?: Driver.ME).labelEnglish,
                 num(t.distanceMeters / 1000, 2),
                 num((t.endTime - t.startTime) / 60_000.0, 1),
                 num(t.averageSpeedMetersPerSecond?.times(3.6)),
@@ -75,7 +75,7 @@ object CsvExport {
                 num(s?.distanceSincePreviousMeters?.div(1000)),
                 num(s?.litresPer100Km),
                 num(s?.costPerKm, 3),
-                f.fuelGrade?.label,
+                f.fuelGrade?.labelEnglish,
             )
         }
         return lines.joinToString("\r\n") + "\r\n"

@@ -6,12 +6,17 @@ package com.dannylombardo.gpstracker.data
  * everything's done, or when dismissed.
  */
 object SetupChecklist {
-    enum class Item(val title: String, val detail: String) {
-        CAR("Name your car", "So drives and fill-ups land on the right one"),
-        BATTERY("Keep tracking alive", "Stop the phone's battery saver from putting Driven to sleep"),
-        BLUETOOTH("Pick your car's Bluetooth", "Drives start the moment the phone connects"),
-        FILL_UP("Log your first fill-up", "The start of your real L/100km"),
-        SORT_DRIVE("Sort your first drive", "Mark one business or personal"),
+    enum class Item(private val key: String) {
+        CAR("lg_setup_car"),
+        BATTERY("lg_setup_battery"),
+        BLUETOOTH("lg_setup_bluetooth"),
+        FILL_UP("lg_setup_fill_up"),
+        SORT_DRIVE("lg_setup_sort"),
+        ;
+
+        val title: String get() = Words.get(key)
+
+        val detail: String get() = Words.get(key + "_detail")
     }
 
     /** What the app knows right now. */
@@ -35,7 +40,7 @@ object SetupChecklist {
     fun shouldShow(state: State, dismissed: Boolean): Boolean = !dismissed && done(state).size < Item.entries.size
 
     /** "2 of 5 done". */
-    fun progressLabel(state: State): String = "${done(state).size} of ${Item.entries.size} done"
+    fun progressLabel(state: State): String = Words.get("lg_setup_progress", done(state).size, Item.entries.size)
 
     /** A car counts as named once it isn't just the starter car with its starter name. */
     fun carNamed(carNames: List<String>, defaultName: String): Boolean =
@@ -53,6 +58,6 @@ object FirstDriveMoment {
     fun text(distanceMeters: Double, durationMillis: Long): String {
         val minutes = (durationMillis / 60_000).coerceAtLeast(1)
         val time = if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
-        return "${Units.distanceText(distanceMeters)} in $time, logged without you touching the phone. Tap to see the route."
+        return Words.get("lg_first_drive_text", Units.distanceText(distanceMeters), time)
     }
 }

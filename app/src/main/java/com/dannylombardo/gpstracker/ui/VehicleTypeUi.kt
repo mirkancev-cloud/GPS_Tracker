@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DirectionsCar
@@ -46,7 +48,7 @@ internal fun VehicleTypeMenuItems(carId: Long, onPicked: () -> Unit) {
         DropdownMenuItem(
             text = { Text(type.label) },
             leadingIcon = { Icon(type.icon, contentDescription = null) },
-            trailingIcon = { if (type == current) Icon(Icons.Rounded.Check, contentDescription = "Picked") },
+            trailingIcon = { if (type == current) Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.fuel_picked)) },
             onClick = {
                 VehicleTypes.set(context, carId, type)
                 onPicked()

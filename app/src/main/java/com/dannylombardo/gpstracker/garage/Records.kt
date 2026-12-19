@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.FuelUp
 import com.dannylombardo.gpstracker.data.Trip
 import java.time.DayOfWeek
@@ -120,21 +121,21 @@ object Records {
         val fills = fuelUps.count { it.deletedAt == null }
         fun share(value: Double, goal: Double) = (value / goal).coerceIn(0.0, 1.0)
         return listOf(
-            Badge("first", "Keys in the ignition", "Record your first drive", share(mine.size.toDouble(), 1.0), BadgeIcon.FLAG),
-            Badge("km100", "Century", "Drive 100 km", share(km, 100.0), BadgeIcon.ROAD),
-            Badge("km1000", "Grand tourer", "Drive 1,000 km", share(km, 1_000.0), BadgeIcon.ROAD),
-            Badge("km10000", "High miler", "Drive 10,000 km", share(km, 10_000.0), BadgeIcon.GLOBE),
-            Badge("roadtrip", "Road trip", "One drive of 300 km or more", share((bests.longestDrive?.value ?: 0.0) / 1000, 300.0), BadgeIcon.ROAD),
-            Badge("ton", "Ton up", "Hit 100 km/h", share(topKmh, 100.0), BadgeIcon.SPEED),
-            Badge("marathon", "Iron butt", "Two hours behind the wheel in one drive", share((bests.longestTime?.value ?: 0L) / 60_000.0, 120.0), BadgeIcon.TIMER),
-            Badge("night", "Night rider", "10 drives starting after 10 PM", share(nightDrives.toDouble(), 10.0), BadgeIcon.MOON),
-            Badge("early", "Dawn patrol", "3 drives starting before 6 AM", share(earlyDrives.toDouble(), 3.0), BadgeIcon.SUN),
-            Badge("smooth", "Smooth operator", "5 drives of 20 km+ scoring 95 or more", share(smooth.toDouble(), 5.0), BadgeIcon.LEAF),
-            Badge("weekend", "Weekend warrior", "200 km in one weekend", share(weekendBest, 200.0), BadgeIcon.FIRE),
-            Badge("streak", "Daily driver", "Drive 7 days in a row", share(bests.longestStreakDays.toDouble(), 7.0), BadgeIcon.FIRE),
-            Badge("pit", "Pit crew", "Log 10 fill-ups", share(fills.toDouble(), 10.0), BadgeIcon.FUEL),
-            Badge("wrench", "Grease monkey", "Log 3 maintenance jobs", share(maintenanceLogs.toDouble(), 3.0), BadgeIcon.WRENCH),
-            Badge("regular", "Regular", "Record 100 drives", share(mine.size.toDouble(), 100.0), BadgeIcon.TROPHY),
+            Badge("first", Words.get("lg_badge_first"), Words.get("lg_badge_first_how"), share(mine.size.toDouble(), 1.0), BadgeIcon.FLAG),
+            Badge("km100", Words.get("lg_badge_km100"), Words.get("lg_badge_km100_how"), share(km, 100.0), BadgeIcon.ROAD),
+            Badge("km1000", Words.get("lg_badge_km1000"), Words.get("lg_badge_km1000_how"), share(km, 1_000.0), BadgeIcon.ROAD),
+            Badge("km10000", Words.get("lg_badge_km10000"), Words.get("lg_badge_km10000_how"), share(km, 10_000.0), BadgeIcon.GLOBE),
+            Badge("roadtrip", Words.get("lg_badge_roadtrip"), Words.get("lg_badge_roadtrip_how"), share((bests.longestDrive?.value ?: 0.0) / 1000, 300.0), BadgeIcon.ROAD),
+            Badge("ton", Words.get("lg_badge_ton"), Words.get("lg_badge_ton_how"), share(topKmh, 100.0), BadgeIcon.SPEED),
+            Badge("marathon", Words.get("lg_badge_marathon"), Words.get("lg_badge_marathon_how"), share((bests.longestTime?.value ?: 0L) / 60_000.0, 120.0), BadgeIcon.TIMER),
+            Badge("night", Words.get("lg_badge_night"), Words.get("lg_badge_night_how"), share(nightDrives.toDouble(), 10.0), BadgeIcon.MOON),
+            Badge("early", Words.get("lg_badge_early"), Words.get("lg_badge_early_how"), share(earlyDrives.toDouble(), 3.0), BadgeIcon.SUN),
+            Badge("smooth", Words.get("lg_badge_smooth"), Words.get("lg_badge_smooth_how"), share(smooth.toDouble(), 5.0), BadgeIcon.LEAF),
+            Badge("weekend", Words.get("lg_badge_weekend"), Words.get("lg_badge_weekend_how"), share(weekendBest, 200.0), BadgeIcon.FIRE),
+            Badge("streak", Words.get("lg_badge_streak"), Words.get("lg_badge_streak_how"), share(bests.longestStreakDays.toDouble(), 7.0), BadgeIcon.FIRE),
+            Badge("pit", Words.get("lg_badge_pit"), Words.get("lg_badge_pit_how"), share(fills.toDouble(), 10.0), BadgeIcon.FUEL),
+            Badge("wrench", Words.get("lg_badge_wrench"), Words.get("lg_badge_wrench_how"), share(maintenanceLogs.toDouble(), 3.0), BadgeIcon.WRENCH),
+            Badge("regular", Words.get("lg_badge_regular"), Words.get("lg_badge_regular_how"), share(mine.size.toDouble(), 100.0), BadgeIcon.TROPHY),
         )
     }
 }

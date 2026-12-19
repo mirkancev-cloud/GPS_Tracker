@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -19,7 +21,7 @@ import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.tracking.PairedDevice
 
 /**
- * "Pick your cars": the phone's paired Bluetooth devices, each with a switch. Once any is
+ * stringResource(R.string.fuel_bt_title): the phone's paired Bluetooth devices, each with a switch. Once any is
  * picked, only those start or end drives, and each one's drives go to the car chosen for it.
  * Car stereos are listed first; other devices (headphones, watches) are behind a row, in case
  * a car calls itself something else.
@@ -39,12 +41,11 @@ internal fun PickYourCarsSection(
     val shown = if (showOthers) carStereos + others else carStereos
 
     GroupedSection(
-        header = "Pick your cars",
+        header = stringResource(R.string.fuel_bt_title),
         footer = when {
-            devices.isEmpty() -> "No paired Bluetooth devices found. Pair your car in your phone's Bluetooth settings first."
-            picked.isEmpty() -> "Nothing picked, so any car's Bluetooth counts, like a friend's car or a rental. " +
-                "Pick yours so only it starts and ends drives."
-            else -> "Only the cars picked here start and end drives, and their drives go to the car shown."
+            devices.isEmpty() -> stringResource(R.string.fuel_bt_none)
+            picked.isEmpty() -> stringResource(R.string.fuel_bt_nothing_picked)
+            else -> stringResource(R.string.fuel_bt_picked)
         },
     ) {
         shown.forEachIndexed { index, device ->
@@ -57,15 +58,15 @@ internal fun PickYourCarsSection(
                 iconColor = if (isPicked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 subtitle = when {
                     isPicked -> null
-                    device.isCarStereo -> "Car stereo"
-                    else -> "Other device"
+                    device.isCarStereo -> stringResource(R.string.fuel_bt_stereo)
+                    else -> stringResource(R.string.fuel_bt_other)
                 },
                 trailing = { AppSwitch(checked = isPicked, onCheckedChange = { onPick(device.address, it) }) },
             )
             if (isPicked && cars.isNotEmpty()) {
                 Row(Modifier.padding(start = 64.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     ActiveCarPicker(
-                        label = "Drives go to",
+                        label = stringResource(R.string.fuel_bt_goes_to),
                         cars = cars,
                         active = car,
                         onPick = { onCarFor(device.address, it) },
@@ -76,7 +77,7 @@ internal fun PickYourCarsSection(
         if (others.isNotEmpty() && !showOthers) {
             if (shown.isNotEmpty()) RowDivider()
             GroupedRow(
-                "Show other devices (${others.size})",
+                stringResource(R.string.fuel_bt_show_others, others.size),
                 icon = Icons.Rounded.UnfoldMore,
                 iconColor = MaterialTheme.colorScheme.outline,
                 onClick = { showOthers = true },

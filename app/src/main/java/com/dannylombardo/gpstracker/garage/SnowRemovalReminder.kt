@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -91,8 +92,8 @@ object SnowRemovalReminder {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Snow removal", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "The reminder you set to move the car before snow removal"
+                NotificationChannel(CHANNEL, Words.get("lg_snow_channel"), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = Words.get("lg_snow_channel_detail")
                 },
             )
         }
@@ -104,7 +105,7 @@ object SnowRemovalReminder {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("Move the car: snow removal")
+            .setContentTitle(Words.get("lg_snow_title"))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

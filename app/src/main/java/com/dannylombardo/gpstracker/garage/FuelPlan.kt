@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.FuelUp
 import java.time.DayOfWeek
 import java.time.Instant
@@ -71,12 +72,12 @@ object FuelPlan {
 
     /** The gauge in words, to the nearest quarter, the way you'd read a needle. */
     fun gaugeLabel(tankShare: Double): String = when {
-        tankShare <= 0.02 -> "Running on empty"
-        tankShare < LOW_TANK_SHARE -> "Nearly empty"
-        tankShare < 0.375 -> "About a quarter tank"
-        tankShare < 0.625 -> "About half a tank"
-        tankShare < 0.875 -> "About three quarters"
-        else -> "Full, or close to it"
+        tankShare <= 0.02 -> Words.get("lg_gauge_empty")
+        tankShare < LOW_TANK_SHARE -> Words.get("lg_gauge_nearly_empty")
+        tankShare < 0.375 -> Words.get("lg_gauge_quarter")
+        tankShare < 0.625 -> Words.get("lg_gauge_half")
+        tankShare < 0.875 -> Words.get("lg_gauge_three_quarters")
+        else -> Words.get("lg_gauge_full")
     }
 
     /** A tank size someone typed, if it's believable for a car (10 to 250 litres). */

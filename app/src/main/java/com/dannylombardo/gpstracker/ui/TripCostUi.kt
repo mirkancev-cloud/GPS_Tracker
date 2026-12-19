@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +39,7 @@ import com.dannylombardo.gpstracker.ui.theme.tabular
 import kotlinx.coroutines.delay
 
 /**
- * The Fuel tab's "What will a trip cost?" button and its sheet: search a destination, and
+ * The Fuel tab's stringResource(R.string.fuel_trip_cost_title) button and its sheet: search a destination, and
  * the road distance from where the car is parked is priced at this car's real L/100km and
  * the last price paid. Uses the same place search and router as trips added by hand.
  */
@@ -46,7 +48,7 @@ import kotlinx.coroutines.delay
 internal fun TripCostEntry(viewModel: MainViewModel, economy: FuelEconomy.Summary?, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        TintedButton("What will a trip cost?", onClick = { open = true }, icon = Icons.Rounded.Route)
+        TintedButton(stringResource(R.string.fuel_trip_cost_title), onClick = { open = true }, icon = Icons.Rounded.Route)
     }
     if (!open) return
     val context = LocalContext.current
@@ -83,10 +85,10 @@ internal fun TripCostEntry(viewModel: MainViewModel, economy: FuelEconomy.Summar
 
     ModalBottomSheet(onDismissRequest = { open = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("What will a trip cost?", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.fuel_trip_cost_title), style = MaterialTheme.typography.titleLarge)
             when {
                 litresPer100Km == null || price == null -> Note(
-                    "This needs your car's real L/100km: log two full-tank fill-ups with some driving between them, then come back.",
+                    stringResource(R.string.fuel_trip_cost_needs),
                 )
                 else -> {
                     OutlinedTextField(
@@ -95,7 +97,7 @@ internal fun TripCostEntry(viewModel: MainViewModel, economy: FuelEconomy.Summar
                             query = it
                             destination = null
                         },
-                        label = { Text("Where to?") },
+                        label = { Text(stringResource(R.string.fuel_trip_cost_where)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -103,9 +105,9 @@ internal fun TripCostEntry(viewModel: MainViewModel, economy: FuelEconomy.Summar
                     val found = results
                     when {
                         picked == null && searching -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                        picked == null && found == null -> Note("Couldn't search just now. Check you're online and try again.")
+                        picked == null && found == null -> Note(stringResource(R.string.fuel_trip_cost_search_failed))
                         picked == null && found != null -> if (found.isNotEmpty()) {
-                            GroupedSection(footer = "Search by OpenStreetMap") {
+                            GroupedSection(footer = stringResource(R.string.fuel_trip_cost_search_by)) {
                                 found.take(5).forEachIndexed { index, place ->
                                     if (index > 0) RowDivider()
                                     GroupedRow(
@@ -120,14 +122,14 @@ internal fun TripCostEntry(viewModel: MainViewModel, economy: FuelEconomy.Summar
                                 }
                             }
                         }
-                        from == null -> Note("Record a drive first: the trip is measured from where the car was last parked.")
-                        routeFailed -> Note("Couldn't work out the route just now. Check you're online and try again.")
+                        from == null -> Note(stringResource(R.string.fuel_trip_cost_no_start))
+                        routeFailed -> Note(stringResource(R.string.fuel_trip_cost_route_failed))
                         route == null -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                         else -> {
                             val planned = route!!
                             val estimate = TripCost.estimate(planned.distanceMeters, planned.durationMillis, litresPer100Km, price, roundTrip)
                             SegmentedControl(
-                                options = listOf("One way", "Round trip"),
+                                options = listOf(stringResource(R.string.fuel_trip_cost_one_way), stringResource(R.string.fuel_trip_cost_round_trip)),
                                 selected = if (roundTrip) 1 else 0,
                                 onSelect = { roundTrip = it == 1 },
                             )
@@ -135,12 +137,11 @@ internal fun TripCostEntry(viewModel: MainViewModel, economy: FuelEconomy.Summar
                                 GlassCard {
                                     Text(formatMoney(estimate.cost), style = MaterialTheme.typography.displaySmall.tabular())
                                     Text(
-                                        "${formatKm(estimate.distanceMeters)} · about ${formatDuration(estimate.durationMillis)} · ${formatLitres(estimate.litres)}",
+                                        stringResource(R.string.fuel_trip_cost_summary, formatKm(estimate.distanceMeters), formatDuration(estimate.durationMillis), formatLitres(estimate.litres)),
                                         style = MaterialTheme.typography.bodyLarge,
                                     )
                                     Text(
-                                        "From where you last parked, at your ${formatConsumption(litresPer100Km)} and the " +
-                                            "${formatPricePerLitre(price)} you last paid. An estimate: highway trips usually come in under it.",
+                                        stringResource(R.string.fuel_trip_cost_basis, formatConsumption(litresPer100Km), formatPricePerLitre(price)),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(top = 8.dp),

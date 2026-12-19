@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import java.time.LocalDate
 import java.time.MonthDay
 
@@ -48,10 +49,8 @@ object WinterTires {
                     seasonKey = "fall-${today.year}",
                     keyDate = required,
                     daysUntilKeyDate = days,
-                    title = "Book your winter tire swap",
-                    detail = "Winter tires are required in Quebec from December 1" +
-                        (if (days == 1L) ", tomorrow." else ", in $days days.") +
-                        " Garages fill up in November, so book early.",
+                    title = Words.get("lg_winter_tires_book"),
+                    detail = if (days == 1L) Words.get("lg_winter_tires_book_tomorrow") else Words.get("lg_winter_tires_book_days", days),
                 )
             }
             day.isAfter(REQUIRED_UNTIL) && !day.isAfter(SWAP_BACK_UNTIL) -> {
@@ -61,8 +60,8 @@ object WinterTires {
                     seasonKey = "spring-${today.year}",
                     keyDate = free,
                     daysUntilKeyDate = today.until(free, java.time.temporal.ChronoUnit.DAYS),
-                    title = "You can swap back to summer tires",
-                    detail = "Winter tires were required until March 15. Swapping back once it stays above 7°C saves the winter set and some fuel.",
+                    title = Words.get("lg_winter_tires_swap_back"),
+                    detail = Words.get("lg_winter_tires_swap_back_detail"),
                 )
             }
             else -> null

@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
@@ -231,14 +233,14 @@ private fun FuelUpForm(
                 .align(Alignment.CenterHorizontally),
         )
         Box(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 12.dp)) {
-            SheetTextButton("Cancel", onClick = onDismiss, modifier = Modifier.align(Alignment.CenterStart))
+            SheetTextButton(stringResource(R.string.fuel_cancel), onClick = onDismiss, modifier = Modifier.align(Alignment.CenterStart))
             Text(
-                if (isNew) "Add Fill-up" else "Fill-up",
+                if (isNew) stringResource(R.string.fuel_form_add) else stringResource(R.string.fuel_fill_up),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.align(Alignment.Center),
             )
             SheetTextButton(
-                "Save",
+                stringResource(R.string.fuel_save),
                 onClick = ::save,
                 enabled = canSave,
                 bold = true,
@@ -277,7 +279,7 @@ private fun FuelUpForm(
             if (cars.size > 1) {
                 Column {
                     Text(
-                        "Car",
+                        stringResource(R.string.fuel_car),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
@@ -287,8 +289,8 @@ private fun FuelUpForm(
             }
 
             GroupedSection(
-                header = "Fill-up",
-                footer = if (canSave) "Total ${formatMoney(litres!! * price!!)}" else null,
+                header = stringResource(R.string.fuel_fill_up),
+                footer = if (canSave) stringResource(R.string.fuel_total, formatMoney(litres!! * price!!)) else null,
             ) {
                 NumberRow(
                     Units.volumeName(),
@@ -299,10 +301,10 @@ private fun FuelUpForm(
                     },
                     placeholder = "0.0",
                     unit = Units.volumeUnit(),
-                    note = READ_FROM_PHOTO.takeIf { litresFromPhoto },
+                    note = stringResource(R.string.fuel_read_from_photo).takeIf { litresFromPhoto },
                 )
                 NumberRow(
-                    "Price per ${Units.volumeName().lowercase().removeSuffix("s")}",
+                    Units.pricePerVolumeName(),
                     priceText,
                     onChange = {
                         priceText = it
@@ -310,11 +312,11 @@ private fun FuelUpForm(
                     },
                     placeholder = "0.000",
                     unit = "/" + Units.volumeUnit(),
-                    note = READ_FROM_PHOTO.takeIf { priceFromPhoto },
+                    note = stringResource(R.string.fuel_read_from_photo).takeIf { priceFromPhoto },
                 )
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(
-                        "Fuel",
+                        stringResource(R.string.fuel_grade),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 6.dp),
@@ -326,16 +328,16 @@ private fun FuelUpForm(
                     )
                 }
                 GroupedRow(
-                    "Filled the tank right up",
-                    subtitle = "Turn off for a part fill",
+                    stringResource(R.string.fuel_full_tank),
+                    subtitle = stringResource(R.string.fuel_full_tank_hint),
                     trailing = { AppSwitch(checked = fullTank, onCheckedChange = { fullTank = it }) },
                 )
             }
 
-            GroupedSection(header = "Details") {
-                TextRow("Station", station, onChange = { station = it }, placeholder = "Optional")
+            GroupedSection(header = stringResource(R.string.fuel_details)) {
+                TextRow(stringResource(R.string.fuel_station), station, onChange = { station = it }, placeholder = stringResource(R.string.fuel_optional))
                 GroupedRow(
-                    "Date",
+                    stringResource(R.string.fuel_date),
                     value = "${formatDate(time)}, ${formatTime(time)}",
                     onClick = ::pickDateTime,
                     showChevron = true,
@@ -352,9 +354,9 @@ private fun FuelUpForm(
             )
 
             if (!isNew) {
-                GroupedSection(footer = "Turn on if you filled up in between and didn't log it. L/100km then starts counting again from this fill-up.") {
+                GroupedSection(footer = stringResource(R.string.fuel_missed_hint)) {
                     GroupedRow(
-                        "Missed a fill-up before this",
+                        stringResource(R.string.fuel_missed),
                         trailing = { AppSwitch(checked = missedBefore, onCheckedChange = { missedBefore = it }) },
                     )
                 }
@@ -363,7 +365,7 @@ private fun FuelUpForm(
             if (!isNew) {
                 GroupedSection {
                     GroupedRow(
-                        "Delete Fill-up",
+                        stringResource(R.string.fuel_delete),
                         titleColor = MaterialTheme.apple.red,
                         onClick = onDelete,
                     )
@@ -481,33 +483,33 @@ private fun FuelUpStatsPanel(fuelUp: FuelUp, stats: FuelEconomy.FuelUpStats) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (since == null) {
                 Text(
-                    "The first fill-up for this car, so there's nothing to measure from yet.",
+                    stringResource(R.string.fuel_first_for_car),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
                 return@Column
             }
             Row {
-                PanelStat("Since last fill-up", formatKm(since), Modifier.weight(1f))
-                PanelStat("Time since", stats.millisSincePrevious?.let { formatGap(it.toDouble()) } ?: "–", Modifier.weight(1f))
+                PanelStat(stringResource(R.string.fuel_since_last_title), formatKm(since), Modifier.weight(1f))
+                PanelStat(stringResource(R.string.fuel_time_since), stats.millisSincePrevious?.let { formatGap(it.toDouble()) } ?: "–", Modifier.weight(1f))
             }
             val interval = stats.interval
             if (interval != null && interval.distanceMeters > 0) {
                 Row {
-                    PanelStat("This tank", interval.litresPer100Km?.let(::formatConsumption) ?: "–", Modifier.weight(1f))
-                    PanelStat("Cost per km", interval.costPerKm?.let(::formatCostPerKm) ?: "–", Modifier.weight(1f))
+                    PanelStat(stringResource(R.string.fuel_this_tank), interval.litresPer100Km?.let(::formatConsumption) ?: "–", Modifier.weight(1f))
+                    PanelStat(stringResource(R.string.fuel_cost_per_km), interval.costPerKm?.let(::formatCostPerKm) ?: "–", Modifier.weight(1f))
                 }
                 if (interval.distanceMeters != since) {
                     Text(
-                        "Tank measured over ${formatKm(interval.distanceMeters)}, counting the part fills since your last full tank.",
+                        stringResource(R.string.fuel_tank_measured, formatKm(interval.distanceMeters)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.75f),
                     )
                 }
             } else {
                 Text(
-                    if (fuelUp.isFullTank) "L/100km and cost per km show once there's a full tank before this one."
-                    else "A part fill: its litres count towards the next full tank's L/100km.",
+                    if (fuelUp.isFullTank) stringResource(R.string.fuel_needs_full_before)
+                    else stringResource(R.string.fuel_part_fill_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.75f),
                 )
@@ -529,9 +531,6 @@ private fun parseNumber(text: String): Double? = text.trim().replace(',', '.').t
 
 private fun plainNumber(value: Double): String = value.toBigDecimal().stripTrailingZeros().toPlainString()
 
-/** The mark on a field the pump photo filled in, until it is edited. */
-private const val READ_FROM_PHOTO = "Read from photo — check"
-
 /** A fill-up whose L/100km can't be right, with the two one-tap fixes. */
 @Composable
 private fun SuspectPanel(suspect: FuelCheck.Suspect, onPartFill: () -> Unit, onMissed: () -> Unit) {
@@ -541,20 +540,20 @@ private fun SuspectPanel(suspect: FuelCheck.Suspect, onPartFill: () -> Unit, onM
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("This one looks off", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+            Text(stringResource(R.string.fuel_looks_off), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
             Text(
-                "${formatConsumption(suspect.litresPer100Km)} over this tank, against the car's usual ${formatConsumption(suspect.usual)}. " +
+                stringResource(R.string.fuel_suspect_compare, formatConsumption(suspect.litresPer100Km), formatConsumption(suspect.usual)) + " " +
                     if (suspect.kind == FuelCheck.Kind.TOO_LOW) {
-                        "Litres are missing: either this wasn't a full tank, or a fill-up before it wasn't logged."
+                        stringResource(R.string.fuel_suspect_too_low)
                     } else {
-                        "Usually the tank wasn't really full the time before, or this fill wasn't a full one. If a fill-up is missing, say so."
+                        stringResource(R.string.fuel_suspect_too_high)
                     },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TintedButton("It was a part fill", onClick = onPartFill)
-                TintedButton("Missed one before", onClick = onMissed)
+                TintedButton(stringResource(R.string.fuel_was_part), onClick = onPartFill)
+                TintedButton(stringResource(R.string.fuel_missed_one), onClick = onMissed)
             }
         }
     }

@@ -1,5 +1,8 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -91,13 +94,13 @@ internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padd
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { ScreenHeader("Fuel", "Your real L/100km, from full tanks") }
+        item { ScreenHeader(stringResource(R.string.fuel_title), stringResource(R.string.fuel_subtitle)) }
         item {
             if (shownCarId != null) {
                 EconomyCard(
                     economyByCar[shownCarId] ?: FuelEconomy.Summary(emptyList(), null),
                     fuelUps.firstOrNull(),
-                    title = if (cars.size > 1) carNames[shownCarId] ?: "Fuel economy" else "Fuel economy",
+                    title = if (cars.size > 1) carNames[shownCarId] ?: stringResource(R.string.fuel_economy) else stringResource(R.string.fuel_economy),
                 )
             } else {
                 AllCarsEconomyCard(cars, economyByCar, fuelUps)
@@ -113,12 +116,12 @@ internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padd
             item(key = "suspect") {
                 GlassCard(onClick = { viewModel.openFuelUp(odd) }) {
                     Text(
-                        if (suspects.size == 1) "A fill-up looks off" else "${suspects.size} fill-ups look off",
+                        pluralStringResource(R.plurals.fuel_suspect_title, suspects.size, suspects.size),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
                     Text(
-                        "Its L/100km is far from this car's usual. Tap to mark it a part fill or say a fill-up was missed.",
+                        stringResource(R.string.fuel_suspect_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -140,7 +143,7 @@ internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padd
         if (monthCharging > 0) {
             item(key = "month-charging") {
                 Text(
-                    "Includes ${formatMoney(monthCharging)} of charging, logged under Garage → Energy and charging.",
+                    stringResource(R.string.fuel_month_charging, formatMoney(monthCharging)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -148,9 +151,9 @@ internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padd
         }
         item(key = "month") {
             SectionTitle(
-                "This month",
+                stringResource(R.string.fuel_this_month),
                 trailing = (monthFuelUps.sumOf { f -> f.totalCost } + monthCharging).takeIf { it > 0 }?.let { formatMoney(it) },
-                action = "See all",
+                action = stringResource(R.string.fuel_see_all),
                 onAction = viewModel::openFuelHistory,
             )
         }
@@ -168,18 +171,18 @@ internal fun FuelScreen(viewModel: MainViewModel, listState: LazyListState, padd
                         size = 64.dp,
                     )
                     Text(
-                        if (fuelUps.isEmpty()) "No fill-ups yet" else "No fill-ups yet this month",
+                        if (fuelUps.isEmpty()) stringResource(R.string.fuel_none_yet) else stringResource(R.string.fuel_none_this_month),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        if (fuelUps.isEmpty()) "Log each visit to the pump and your L/100km works itself out."
-                        else "Earlier ones are under All fill-ups.",
+                        if (fuelUps.isEmpty()) stringResource(R.string.fuel_empty_first)
+                        else stringResource(R.string.fuel_empty_earlier),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                     PrimaryButton(
-                        "Add fill-up",
+                        stringResource(R.string.fuel_add_fill_up),
                         onClick = { viewModel.openFuelUp() },
                         icon = Icons.Rounded.Add,
                         modifier = Modifier.padding(top = 8.dp),
@@ -217,8 +220,8 @@ private fun EconomyCard(economy: FuelEconomy.Summary, latest: FuelUp?, title: St
                 }
             } else {
                 Text(
-                    if (latest == null) "Log your first fill-up with the + at the top. Fill right up twice and your real L/100km shows here."
-                    else "Fill the tank right up once more and your real L/100km shows here.",
+                    if (latest == null) stringResource(R.string.fuel_hint_first)
+                    else stringResource(R.string.fuel_hint_once_more),
                     style = MaterialTheme.typography.bodyLarge,
                     color = onHero,
                 )
@@ -227,13 +230,13 @@ private fun EconomyCard(economy: FuelEconomy.Summary, latest: FuelUp?, title: St
             if (latest == null && economy.fuelUps.isEmpty()) return@run
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HeroStat(
-                    "Since full tank",
+                    stringResource(R.string.fuel_since_full),
                     economy.distanceSinceLastFullMeters?.let(::formatKm) ?: "–",
                     onHero,
                     Modifier.weight(1f),
                 )
                 HeroStat(
-                    "Last price",
+                    stringResource(R.string.fuel_last_price),
                     latest?.let { formatPricePerLitre(it.pricePerLitre) } ?: "–",
                     onHero,
                     Modifier.weight(1f),
@@ -241,13 +244,13 @@ private fun EconomyCard(economy: FuelEconomy.Summary, latest: FuelUp?, title: St
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HeroStat(
-                    "Cost per km",
+                    stringResource(R.string.fuel_cost_per_km),
                     economy.averageCostPerKm?.let(::formatCostPerKm) ?: "–",
                     onHero,
                     Modifier.weight(1f),
                 )
                 HeroStat(
-                    "Km per fill-up",
+                    stringResource(R.string.fuel_km_per_fill),
                     economy.averageDistanceBetweenMeters?.let(::formatKm) ?: "–",
                     onHero,
                     Modifier.weight(1f),
@@ -279,10 +282,10 @@ private fun GaugeEconomy(average: Double, stretches: Int, onHero: Color) {
             modifier = Modifier.weight(1.1f),
         )
         Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Real economy", style = MaterialTheme.typography.labelMedium, color = onHero.copy(alpha = 0.8f))
+            Text(stringResource(R.string.fuel_real_economy), style = MaterialTheme.typography.labelMedium, color = onHero.copy(alpha = 0.8f))
             BigNumber(consumptionNumber(average), if (consumptionUnit() == "mpg") "mpg" else "L", color = onHero, style = MaterialTheme.typography.displaySmall)
             Text(
-                "Measured over $stretches full " + if (stretches == 1) "tank" else "tanks",
+                pluralStringResource(R.plurals.fuel_measured_over_cap, stretches, stretches),
                 style = MaterialTheme.typography.bodySmall,
                 color = onHero.copy(alpha = 0.75f),
             )
@@ -291,10 +294,11 @@ private fun GaugeEconomy(average: Double, stretches: Int, onHero: Color) {
 }
 
 /** The verdict on an economy figure, and its colour on the fuel card. */
+@Composable
 private fun verdict(average: Double): Pair<String, Color> = when {
-    average < 7 -> "Frugal" to Color(0xFF7CFFB2)
-    average < 11 -> "About average" to Color.White
-    else -> "Thirsty" to Color(0xFFFFB4A8)
+    average < 7 -> stringResource(R.string.fuel_verdict_frugal) to Color(0xFF7CFFB2)
+    average < 11 -> stringResource(R.string.fuel_verdict_average) to Color.White
+    else -> stringResource(R.string.fuel_verdict_thirsty) to Color(0xFFFFB4A8)
 }
 
 /** Just the number, big, with a verdict pill. */
@@ -316,7 +320,7 @@ private fun BigNumberEconomy(average: Double, stretches: Int, onHero: Color) {
             }
             Spacer(Modifier.width(10.dp))
             Text(
-                "over $stretches full " + if (stretches == 1) "tank" else "tanks",
+                pluralStringResource(R.plurals.fuel_over_tanks, stretches, stretches),
                 style = MaterialTheme.typography.bodySmall,
                 color = onHero.copy(alpha = 0.75f),
             )
@@ -351,7 +355,7 @@ private fun MeterEconomy(average: Double, stretches: Int, onHero: Color) {
             Text("0", style = MaterialTheme.typography.labelSmall, color = onHero.copy(alpha = 0.75f))
             Spacer(Modifier.weight(1f))
             Text(
-                "measured over $stretches full " + if (stretches == 1) "tank" else "tanks",
+                pluralStringResource(R.plurals.fuel_measured_over, stretches, stretches),
                 style = MaterialTheme.typography.labelSmall,
                 color = onHero.copy(alpha = 0.75f),
             )
@@ -367,7 +371,7 @@ private fun AllCarsEconomyCard(cars: List<Car>, economyByCar: Map<Long, FuelEcon
     val onHero = HeroColors.content
     HeroCard(HeroColors.fuel, watermark = Icons.Rounded.LocalGasStation) {
         run {
-            Text("Fuel economy by car", style = MaterialTheme.typography.titleMedium, color = onHero)
+            Text(stringResource(R.string.fuel_economy_by_car), style = MaterialTheme.typography.titleMedium, color = onHero)
             cars.forEach { car ->
                 val economy = economyByCar[car.id]
                 val average = economy?.averageLitresPer100Km
@@ -382,7 +386,7 @@ private fun AllCarsEconomyCard(cars: List<Car>, economyByCar: Map<Long, FuelEcon
                         )
                         val details = listOfNotNull(
                             economy?.averageCostPerKm?.let(::formatCostPerKm),
-                            economy?.averageDistanceBetweenMeters?.let { "${formatKm(it)} per fill-up" },
+                            economy?.averageDistanceBetweenMeters?.let { stringResource(R.string.fuel_per_fill_up, formatKm(it)) },
                         )
                         if (details.isNotEmpty()) {
                             Text(
@@ -398,7 +402,7 @@ private fun AllCarsEconomyCard(cars: List<Car>, economyByCar: Map<Long, FuelEcon
                         BigNumber(consumptionNumber(average), consumptionUnit(), color = onHero, style = MaterialTheme.typography.headlineLarge)
                     } else {
                         Text(
-                            "Needs 2 full tanks",
+                            stringResource(R.string.fuel_needs_two),
                             style = MaterialTheme.typography.bodyMedium,
                             color = onHero.copy(alpha = 0.75f),
                             modifier = Modifier.padding(bottom = 4.dp),
@@ -407,8 +411,8 @@ private fun AllCarsEconomyCard(cars: List<Car>, economyByCar: Map<Long, FuelEcon
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroStat("Spent, all cars", formatMoney(fuelUps.sumOf { it.totalCost }), onHero, Modifier.weight(1f))
-                HeroStat("Litres, all cars", formatLitres(fuelUps.sumOf { it.litres }), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.fuel_spent_all), formatMoney(fuelUps.sumOf { it.totalCost }), onHero, Modifier.weight(1f))
+                HeroStat(stringResource(R.string.fuel_litres_all), formatLitres(fuelUps.sumOf { it.litres }), onHero, Modifier.weight(1f))
             }
         }
     }
@@ -420,22 +424,22 @@ private fun FuelStatsSection(economy: FuelEconomy.Summary) {
     val fuelUps = economy.fuelUps
     val apple = MaterialTheme.apple
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader("All-time stats")
+        SectionHeader(stringResource(R.string.fuel_all_time))
         StatRow {
-            StatTile(Icons.Rounded.Payments, "Spent on fuel", formatMoney(fuelUps.sumOf { it.totalCost }), Modifier.weight(1f), apple.green)
-            StatTile(Icons.Rounded.WaterDrop, "Litres bought", formatLitres(fuelUps.sumOf { it.litres }), Modifier.weight(1f), apple.blue)
+            StatTile(Icons.Rounded.Payments, stringResource(R.string.fuel_spent_on_fuel), formatMoney(fuelUps.sumOf { it.totalCost }), Modifier.weight(1f), apple.green)
+            StatTile(Icons.Rounded.WaterDrop, stringResource(R.string.fuel_litres_bought), formatLitres(fuelUps.sumOf { it.litres }), Modifier.weight(1f), apple.blue)
         }
         StatRow {
             StatTile(
                 Icons.Rounded.Sell,
-                "Average price",
+                stringResource(R.string.fuel_average_price),
                 economy.averagePricePerLitre?.let(::formatPricePerLitre) ?: "–",
                 Modifier.weight(1f),
                 apple.green,
             )
             StatTile(
                 Icons.Rounded.Receipt,
-                "Average fill-up",
+                stringResource(R.string.fuel_average_fill),
                 formatMoney(fuelUps.sumOf { it.totalCost } / fuelUps.size),
                 Modifier.weight(1f),
                 apple.teal,
@@ -444,14 +448,14 @@ private fun FuelStatsSection(economy: FuelEconomy.Summary) {
         StatRow {
             StatTile(
                 Icons.Rounded.Event,
-                "Between fill-ups",
+                stringResource(R.string.fuel_between),
                 economy.averageMillisBetween?.let(::formatGap) ?: "–",
                 Modifier.weight(1f),
                 apple.orange,
             )
             StatTile(
                 Icons.Rounded.LocalGasStation,
-                "Fill-ups",
+                stringResource(R.string.fuel_fill_ups),
                 fuelUps.size.toString(),
                 Modifier.weight(1f),
                 apple.indigo,
@@ -461,14 +465,14 @@ private fun FuelStatsSection(economy: FuelEconomy.Summary) {
             StatRow {
                 StatTile(
                     Icons.Rounded.Eco,
-                    "Best tank",
+                    stringResource(R.string.fuel_best_tank),
                     economy.bestLitresPer100Km?.let(::formatConsumption) ?: "–",
                     Modifier.weight(1f),
                     apple.green,
                 )
                 StatTile(
                     Icons.Rounded.LocalFireDepartment,
-                    "Worst tank",
+                    stringResource(R.string.fuel_worst_tank),
                     economy.worstLitresPer100Km?.let(::formatConsumption) ?: "–",
                     Modifier.weight(1f),
                     apple.red,
@@ -499,21 +503,21 @@ private fun FuelUpRowContent(fuelUp: FuelUp, stats: FuelEconomy.FuelUpStats?, ca
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(fuelUp.stationName ?: "Fill-up", style = MaterialTheme.typography.titleSmall)
+            Text(fuelUp.stationName ?: stringResource(R.string.fuel_fill_up), style = MaterialTheme.typography.titleSmall)
             Text(
                 "${formatDayAndDate(fuelUp.time)}, ${formatTime(fuelUp.time)}" + (carName?.let { " · $it" } ?: ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                "${formatLitres(fuelUp.litres)} at ${formatPricePerLitre(fuelUp.pricePerLitre)}" +
-                    if (fuelUp.isFullTank) "" else " · part fill",
+                stringResource(R.string.fuel_litres_at_price, formatLitres(fuelUp.litres), formatPricePerLitre(fuelUp.pricePerLitre)) +
+                    if (fuelUp.isFullTank) "" else " · " + stringResource(R.string.fuel_part_fill),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             stats?.distanceSincePreviousMeters?.let {
                 Text(
-                    "${formatKm(it)} since last fill-up",
+                    stringResource(R.string.fuel_since_last, formatKm(it)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
@@ -24,12 +25,14 @@ object Heatmap {
     private const val METERS_PER_DEGREE = 111_195.0
 
     /** How far back the map looks. */
-    enum class Period(val label: String, val days: Long?) {
-        MONTH("30 days", 30),
-        QUARTER("3 months", 91),
-        YEAR("Year", 365),
-        ALL("All time", null),
+    enum class Period(private val key: String, val days: Long?) {
+        MONTH("lg_heatmap_month", 30),
+        QUARTER("lg_heatmap_quarter", 91),
+        YEAR("lg_heatmap_year", 365),
+        ALL("lg_heatmap_all", null),
         ;
+
+        val label: String get() = Words.get(key)
 
         /** The earliest drive start that counts, in epoch millis, or null for everything. */
         fun since(nowMillis: Long): Long? = days?.let { nowMillis - it * 86_400_000L }

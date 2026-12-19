@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AirlineSeatReclineNormal
 import androidx.compose.material3.MaterialTheme
@@ -22,11 +24,10 @@ internal fun RearSeatSettings() {
         RearSeatCheck.setOn(context, value)
     }
     GroupedSection(
-        footer = "A notification when a drive ends: check the back seat for a child, a pet or anything left behind. " +
-            "It's only a reminder. It can arrive a few minutes after you park, or not at all if the phone is off or the drive wasn't recorded, so never rely on it.",
+        footer = stringResource(R.string.fuel_rear_seat_footer),
     ) {
         GroupedRow(
-            "Rear-seat check",
+            stringResource(R.string.fuel_rear_seat),
             icon = Icons.Rounded.AirlineSeatReclineNormal,
             iconColor = MaterialTheme.apple.red,
             onClick = { set(!on) },

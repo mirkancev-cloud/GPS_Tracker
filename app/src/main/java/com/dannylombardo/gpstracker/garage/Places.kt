@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.Trip
 import java.time.DayOfWeek
 import java.time.Instant
@@ -10,6 +11,9 @@ import java.time.ZoneId
  * and your commute between home and work. Nothing leaves the phone.
  */
 object Places {
+    /** How a "To Work" label starts in the phone's language ("To ", "Vers "), for code that reads labels back. */
+    fun toPrefix(): String = Words.get("lg_place_to", "").trimEnd() + " "
+
     /** Drive ends closer than this belong to the same place. */
     const val RADIUS_M = 250.0
 
@@ -120,9 +124,9 @@ object Places {
                 longitude = c.lon,
                 visits = c.visits,
                 name = match?.name ?: when (kind) {
-                    PlaceKind.HOME -> "Home"
-                    PlaceKind.WORK -> "Work"
-                    PlaceKind.OTHER -> "Spot ${index + 1}"
+                    PlaceKind.HOME -> Words.get("lg_place_home")
+                    PlaceKind.WORK -> Words.get("lg_place_work")
+                    PlaceKind.OTHER -> Words.get("lg_place_spot", index + 1)
                 },
                 kind = kind,
                 savedId = match?.id,
@@ -193,10 +197,10 @@ object Places {
             val from = nameAt(insight.startLat, insight.startLon)
             val to = nameAt(insight.endLat, insight.endLon)
             val label = when {
-                from != null && to != null && from == to -> "Around $from"
+                from != null && to != null && from == to -> Words.get("lg_place_around", from)
                 from != null && to != null -> "$from → $to"
-                from != null -> "From $from"
-                to != null -> "To $to"
+                from != null -> Words.get("lg_place_from", from)
+                to != null -> Words.get("lg_place_to", to)
                 else -> null
             }
             if (label != null) labels[trip.id] = label

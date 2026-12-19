@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -45,7 +47,7 @@ internal fun NamedDriverCard(trip: Trip) {
     var newName by remember(trip.id) { mutableStateOf("") }
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Who drove?", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.fuel_who_drove), style = MaterialTheme.typography.titleMedium)
             if (drivers.isNotEmpty()) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     drivers.forEach { d ->
@@ -67,12 +69,12 @@ internal fun NamedDriverCard(trip: Trip) {
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it.take(30) },
-                    label = { Text("Add a driver") },
+                    label = { Text(stringResource(R.string.fuel_add_driver)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
                 TintedButton(
-                    "Add",
+                    stringResource(R.string.fuel_add),
                     enabled = newName.isNotBlank(),
                     onClick = {
                         val name = newName.trim()

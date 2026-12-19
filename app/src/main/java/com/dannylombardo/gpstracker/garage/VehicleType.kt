@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.content.Context
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,18 +13,20 @@ import kotlinx.coroutines.flow.asStateFlow
  * a motorcycle has no cabin filter or wipers) while adding the jobs that kind does have.
  * Drives, fill-ups and fuel economy work the same for all of them.
  */
-enum class VehicleType(
-    val label: String,
-    /** What to call it in a sentence: "your bike". */
-    val noun: String,
-    /** What a trip in it is called. */
-    val tripWord: String,
-) {
-    CAR("Car or truck", "car", "drive"),
-    MOTORCYCLE("Motorcycle", "bike", "ride"),
-    SNOWMOBILE("Snowmobile", "sled", "ride"),
-    ATV("ATV or side-by-side", "ATV", "ride"),
+enum class VehicleType(private val key: String) {
+    CAR("lg_vehicle_car"),
+    MOTORCYCLE("lg_vehicle_motorcycle"),
+    SNOWMOBILE("lg_vehicle_snowmobile"),
+    ATV("lg_vehicle_atv"),
     ;
+
+    val label: String get() = Words.get(key)
+
+    /** What to call it in a sentence: "your bike". */
+    val noun: String get() = Words.get(key + "_noun")
+
+    /** What a trip in it is called. */
+    val tripWord: String get() = Words.get(if (this == CAR) "lg_vehicle_trip_drive" else "lg_vehicle_trip_ride")
 
     /** Car-only upkeep this kind of vehicle doesn't have. */
     val hiddenKinds: Set<MaintenanceKind>
@@ -45,9 +48,9 @@ enum class VehicleType(
     val extraStarters: List<Pair<String, Int?>>
         get() = when (this) {
             CAR -> emptyList()
-            MOTORCYCLE -> listOf("Chain clean and lube" to 1_000, "Chain and sprockets" to 25_000)
-            SNOWMOBILE -> listOf("Track and slides check" to 2_000, "Ski runners (carbides)" to 3_000, "Chaincase oil" to 5_000)
-            ATV -> listOf("Air filter clean" to 1_000, "CV boots and driveline check" to 2_000)
+            MOTORCYCLE -> listOf(Words.get("lg_vehicle_job_chain_lube") to 1_000, Words.get("lg_vehicle_job_chain") to 25_000)
+            SNOWMOBILE -> listOf(Words.get("lg_vehicle_job_track") to 2_000, Words.get("lg_vehicle_job_runners") to 3_000, Words.get("lg_vehicle_job_chaincase") to 5_000)
+            ATV -> listOf(Words.get("lg_vehicle_job_air_filter") to 1_000, Words.get("lg_vehicle_job_driveline") to 2_000)
         }
 
     /** The upkeep list a new vehicle of this kind starts with: the usual jobs it has, in the usual order. */

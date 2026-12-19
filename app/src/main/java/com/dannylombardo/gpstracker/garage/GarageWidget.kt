@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -84,25 +85,25 @@ class GarageWidget : AppWidgetProvider() {
         }
 
         private fun weekDetail(week: WeeklySummary): String {
-            if (week.driveCount == 0) return "No drives yet"
+            if (week.driveCount == 0) return Words.get("lg_widget_no_drives")
             val minutes = week.drivingMillis / 60_000
             val time = if (minutes >= 60) "${minutes / 60}h ${minutes % 60}m" else "${minutes}m"
-            val drives = if (week.driveCount == 1) "1 drive" else "${week.driveCount} drives"
+            val drives = Words.count("lg_n_drives", week.driveCount, week.driveCount)
             return "$drives · $time"
         }
 
         private fun lastDrive(trip: Trip?, today: LocalDate, zone: ZoneId): String {
-            if (trip == null) return "Last drive: none yet"
+            if (trip == null) return Words.get("lg_widget_no_last")
             val start = Instant.ofEpochMilli(trip.startTime).atZone(zone)
             val day = when (start.toLocalDate()) {
-                today -> "Today"
-                today.minusDays(1) -> "Yesterday"
+                today -> Words.get("lg_today")
+                today.minusDays(1) -> Words.get("lg_yesterday")
                 else -> start.format(DateTimeFormatter.ofPattern("EEE d MMM"))
             }
             val time = start.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
             val km = String.format(Locale.getDefault(), "%.1f km", trip.distanceMeters / 1000)
-            val top = trip.topSpeedMetersPerSecond?.let { " · top ${(it * 3.6).toInt()} km/h" } ?: ""
-            return "Last drive  $day $time · $km$top"
+            val top = trip.topSpeedMetersPerSecond?.let { " · " + Words.get("lg_widget_top", (it * 3.6).toInt()) } ?: ""
+            return Words.get("lg_widget_last_drive") + "  $day $time · $km$top"
         }
 
         /** Seven little bars, Monday to Sunday, today's in red. */

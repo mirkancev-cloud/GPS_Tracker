@@ -24,13 +24,16 @@ data class DriveFilter(
     val purpose: PurposeFilter = PurposeFilter.ANY,
 ) {
     /** Business, personal, or not sorted yet. */
-    enum class PurposeFilter(val label: String) {
-        ANY("Any purpose"),
-        BUSINESS("Business"),
-        PERSONAL("Personal"),
+    enum class PurposeFilter(private val key: String) {
+        ANY("lg_filter_any_purpose"),
+        BUSINESS("lg_purpose_business"),
+        PERSONAL("lg_purpose_personal"),
 
         /** Your own drives you haven't marked yet. Someone else's drives are left out: they can't be marked. */
-        UNSORTED("Unsorted"),
+        UNSORTED("lg_filter_unsorted"),
+        ;
+
+        val label: String get() = Words.get(key)
     }
 
     /** True when anything narrows the list; false shows every drive as usual. */
@@ -70,12 +73,14 @@ data class DriveFilter(
         if (!isActive) trips else trips.filter { matches(it, labels[it.id], it.carId?.let(carNames::get), zone) }
 
     /** Ready-made date ranges for the filter chips. Weeks start on Monday, like the rest of the app. */
-    enum class DateRange(val label: String) {
-        THIS_WEEK("This week"),
-        THIS_MONTH("This month"),
-        LAST_30_DAYS("Last 30 days"),
-        THIS_YEAR("This year"),
+    enum class DateRange(private val key: String) {
+        THIS_WEEK("lg_range_this_week"),
+        THIS_MONTH("lg_range_this_month"),
+        LAST_30_DAYS("lg_range_last_30"),
+        THIS_YEAR("lg_range_this_year"),
         ;
+
+        val label: String get() = Words.get(key)
 
         /** The first and last day of the range, as seen on [today]. */
         fun days(today: LocalDate): Pair<LocalDate, LocalDate> = when (this) {

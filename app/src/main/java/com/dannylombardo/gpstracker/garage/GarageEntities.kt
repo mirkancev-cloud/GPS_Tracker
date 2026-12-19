@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -99,22 +100,28 @@ data class DriveInsight(
     val peakBrakeMs2: Double? = null,
 )
 
-enum class MaintenanceKind(val label: String, val defaultKm: Int?, val defaultMonths: Int?) {
-    OIL("Oil change", 8_000, 12),
-    TIRE_ROTATION("Tire rotation", 10_000, null),
-    TIRE_SWAP("Seasonal tire swap", null, 6),
-    BRAKES("Brake inspection", 20_000, 12),
-    AIR_FILTER("Engine air filter", 20_000, 24),
-    CABIN_FILTER("Cabin air filter", 20_000, 12),
-    SPARK_PLUGS("Spark plugs", 100_000, null),
-    COOLANT("Coolant flush", 80_000, 60),
-    TRANSMISSION("Transmission fluid", 60_000, null),
-    BATTERY("Battery check", null, 12),
-    WIPERS("Wiper blades", null, 12),
-    INSPECTION("Safety inspection", null, 12),
-    WASH("Wash & detail", null, 1),
-    OTHER("Other", null, null),
+enum class MaintenanceKind(private val key: String, val defaultKm: Int?, val defaultMonths: Int?) {
+    OIL("lg_job_oil", 8_000, 12),
+    TIRE_ROTATION("lg_job_tire_rotation", 10_000, null),
+    TIRE_SWAP("lg_job_tire_swap", null, 6),
+    BRAKES("lg_job_brakes", 20_000, 12),
+    AIR_FILTER("lg_job_air_filter", 20_000, 24),
+    CABIN_FILTER("lg_job_cabin_filter", 20_000, 12),
+    SPARK_PLUGS("lg_job_spark_plugs", 100_000, null),
+    COOLANT("lg_job_coolant", 80_000, 60),
+    TRANSMISSION("lg_job_transmission", 60_000, null),
+    BATTERY("lg_job_battery", null, 12),
+    WIPERS("lg_job_wipers", null, 12),
+    INSPECTION("lg_job_inspection", null, 12),
+    WASH("lg_job_wash", null, 1),
+    OTHER("lg_job_other", null, null),
     ;
+
+    /** In the phone's language. A job added to a car's list keeps the name it was given then. */
+    val label: String get() = Words.get(key)
+
+    /** Always English, for files other programs read. */
+    val labelEnglish: String get() = Words.english(key)
 
     companion object {
         fun of(name: String): MaintenanceKind = entries.firstOrNull { it.name == name } ?: OTHER

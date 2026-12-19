@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.FuelEconomy
 import com.dannylombardo.gpstracker.data.FuelUp
 import com.dannylombardo.gpstracker.data.Trip
@@ -36,17 +37,26 @@ data class Recap(
 ) {
     sealed interface Period {
         val title: String
+
+        /**
+         * The period as it reads inside a sentence, after "My ..." or "Your ...". In English
+         * that's the title. In French a bare year doesn't work there ("Votre 2026"), so a
+         * year becomes "année 2026": "Mon année 2026 au volant", "Votre année 2026".
+         */
+        val phrase: String
         val start: LocalDate
         val end: LocalDate
 
         data class Month(val month: YearMonth) : Period {
             override val title get() = month.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault()) + " " + month.year
+            override val phrase get() = title
             override val start: LocalDate get() = month.atDay(1)
             override val end: LocalDate get() = month.atEndOfMonth().plusDays(1)
         }
 
         data class Year(val year: Int) : Period {
             override val title get() = year.toString()
+            override val phrase get() = Words.get("lg_recap_year_phrase", year)
             override val start: LocalDate get() = LocalDate.of(year, 1, 1)
             override val end: LocalDate get() = LocalDate.of(year + 1, 1, 1)
         }
