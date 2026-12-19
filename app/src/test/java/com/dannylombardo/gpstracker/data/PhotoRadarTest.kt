@@ -75,10 +75,8 @@ class PhotoRadarTest {
         val t = 1_000_000_000_000L
         assertFalse(PhotoRadar.shouldFetch(t, t + 6 * 86_400_000L))
         assertTrue(PhotoRadar.shouldFetch(t, t + 7 * 86_400_000L))
-        listOf(true, false).forEach { french ->
-            val line = PhotoRadar.attribution(french)
-            assertTrue("Données Québec (CC BY 4.0)" in line)
-            assertFalse("offici" in line.lowercase())
-        }
+        val line = PhotoRadar.attribution()
+        assertTrue("Données Québec (CC BY 4.0)" in line)
+        assertFalse("offici" in line.lowercase())
     }
 }

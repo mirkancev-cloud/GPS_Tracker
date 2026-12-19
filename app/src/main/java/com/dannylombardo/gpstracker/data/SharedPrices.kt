@@ -98,38 +98,24 @@ object SharedPrices {
     fun canReport(lastReportAt: Long, now: Long): Boolean = now - lastReportAt >= MIN_REPORT_GAP_MS || now < lastReportAt
 
     /** "just now", "25 min ago", "3 h ago", "2 days ago". */
-    fun age(time: Long, now: Long, french: Boolean): String {
-        val minutes = ((now - time) / 60_000).coerceAtLeast(0)
+    fun age(time: Long, now: Long): String {
+        val minutes = ((now - time).coerceAtLeast(0) / 60_000)
         return when {
-            minutes < 2 -> if (french) "à l'instant" else "just now"
-            minutes < 60 -> if (french) "il y a $minutes min" else "$minutes min ago"
-            minutes < 48 * 60 -> if (french) "il y a ${minutes / 60} h" else "${minutes / 60} h ago"
-            else -> if (french) "il y a ${minutes / 1440} jours" else "${minutes / 1440} days ago"
+            minutes < 2 -> Words.get("lg_shared_just_now")
+            minutes < 60 -> Words.get("lg_shared_min_ago", minutes.toString())
+            minutes < 48 * 60 -> Words.get("lg_shared_h_ago", (minutes / 60).toString())
+            else -> Words.get("lg_shared_days_ago", (minutes / 1440).toString())
         }
     }
 
     /** The line beside a station's Régie price. Says whose number it is and how old. */
-    fun label(report: Report, now: Long, french: Boolean): String {
-        val cents = String.format(java.util.Locale.US, "%.1f¢", report.price / 10.0)
-        return if (french) "Signalé par un conducteur ${age(report.time, now, true)} : $cents" else "Reported by a driver ${age(report.time, now, false)}: $cents"
+    fun label(report: Report, now: Long): String {
+        val cents = String.format(java.util.Locale.US, "%.1f", report.price / 10.0).replace(".", Words.get("lg_decimal_mark"))
+        return Words.get("lg_shared_label", age(report.time, now), cents)
     }
 
-    /** The short terms shown before someone's first report. */
-    fun terms(french: Boolean): List<String> = if (french) {
-        listOf(
-            "Signalez seulement un prix que vous venez de voir à la pompe ou sur l'enseigne de cette station.",
-            "Ce qui est partagé : la station, le type de carburant, le prix et l'heure. Rien sur vous : pas de compte, pas d'identifiant d'appareil, pas votre position ni vos trajets.",
-            "Les signalements sont visibles par tous les utilisateurs de Driven et supprimés après 7 jours. Ils ne peuvent pas être modifiés ni retirés une fois envoyés.",
-            "Pas de faux prix ni d'envois répétés. Les prix signalés sont fournis tels quels, sans garantie.",
-        )
-    } else {
-        listOf(
-            "Only report a price you have just seen at this station's pump or sign.",
-            "What's shared: the station, the fuel grade, the price and the time. Nothing about you: no account, no device id, not your location or your drives.",
-            "Reports are visible to everyone using Driven and are deleted after 7 days. They can't be edited or taken back once sent.",
-            "No made-up prices or repeated sending. Reported prices come as they are, with no guarantee.",
-        )
-    }
+    /** What someone agrees to before sending a price. Shown in the report dialog. */
+    fun terms(): List<String> = (1..4).map { Words.get("lg_shared_term_$it") }
 
     // ------------------------------------------------------------ Firestore's web interface
 

@@ -39,6 +39,19 @@ class FrenchWordsTest {
         // A year needs "année" to read right after "Mon ..." or "Votre ...".
         assertEquals("année 2026", Recap.Period.Year(2026).phrase)
         assertEquals("2026", Recap.Period.Year(2026).title)
+        // Gas prices and photo radar: the words came from an in-code switch before; now from the same resources.
+        val report = SharedPrices.Report("q_1_1", FuelGrade.REGULAR, 1579, 0L)
+        assertEquals("Signalé par un conducteur il y a 2 h : 157,9 ¢", SharedPrices.label(report, 2 * 3_600_000L))
+        assertEquals("Radar photo", PhotoRadar.Kind.SPEED.label)
+        assertEquals(true, QuebecGasPrices.attribution().startsWith("Prix : Régie de l'énergie"))
+        assertEquals(true, PhotoRadar.attribution().startsWith("Emplacements : ministère"))
+        assertEquals(false, (SharedPrices.terms() + FillAdvice.detourText(detourSample(), 40.0)).any { "offici" in it.lowercase() })
+    }
+
+    private fun detourSample(): FillAdvice.Detour {
+        fun near(name: String, price: Double, meters: Double) =
+            QuebecGasPrices.Nearby(QuebecGasPrices.Station(name, name, null, 45.5, -73.7, price, null, null), price, meters)
+        return FillAdvice.bestDetour(listOf(near("Corner", 1.70, 500.0), near("Costco", 1.62, 2_500.0)), 40.0, 9.0)!!
     }
 
     @Test

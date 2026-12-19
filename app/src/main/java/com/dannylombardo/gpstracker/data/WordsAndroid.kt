@@ -2,6 +2,8 @@ package com.dannylombardo.gpstracker.data
 
 import android.annotation.SuppressLint
 import android.content.Context
+import com.dannylombardo.gpstracker.AppLanguage
+import com.dannylombardo.gpstracker.AppText
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -22,17 +24,21 @@ object WordsAndroid {
         fun id(key: String, type: String, cache: ConcurrentHashMap<String, Int>): Int =
             cache.getOrPut(key) { app.resources.getIdentifier(key, type, app.packageName) }
 
+        // The language picked inside the app, not only the phone's: on Android 10 to 12 the app's own
+        // resources stay in the phone's language, so ask the same place the screens ask (AppText).
+        // Looked up on every call, because the pick can change while the app runs.
+        fun words() = AppText.resources ?: AppLanguage.localized(app).resources
+
         Words.install(
             object : Words.Lookup {
-                // The app's resources follow the phone's language as it changes, so this always answers in the current one.
                 override fun text(key: String, args: Array<out Any?>): String? {
                     val id = id(key, "string", strings)
-                    return if (id == 0) null else if (args.isEmpty()) app.getString(id) else app.getString(id, *args)
+                    return if (id == 0) null else if (args.isEmpty()) words().getString(id) else words().getString(id, *args)
                 }
 
                 override fun quantity(key: String, count: Int, args: Array<out Any?>): String? {
                     val id = id(key, "plurals", plurals)
-                    return if (id == 0) null else app.resources.getQuantityString(id, count, *args)
+                    return if (id == 0) null else words().getQuantityString(id, count, *args)
                 }
             },
         )

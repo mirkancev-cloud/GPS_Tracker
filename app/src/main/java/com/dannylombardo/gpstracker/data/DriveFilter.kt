@@ -64,7 +64,7 @@ data class DriveFilter(
         if (wanted.isEmpty()) return true
         val haystack = normalise(
             listOfNotNull(label, trip.fromPlace, trip.toPlace, trip.purposeNote, carName).joinToString(" "),
-        )
+        ) + otherLanguage(label)
         return wanted.all { it in haystack }
     }
 
@@ -99,6 +99,30 @@ data class DriveFilter(
 
     companion object {
         val NONE = DriveFilter()
+
+        /**
+         * The words the app itself puts in a drive's label ("To Work", "Vers Travail"), English beside
+         * French. Labels follow the app's language, so without this "work" would stop finding drives
+         * once the app is in French, and "travail" would find nothing in English.
+         * DriveFilterTest checks these against the string files.
+         */
+        internal val LABEL_WORDS = listOf(
+            "home" to "maison",
+            "work" to "travail",
+            "spot" to "lieu",
+            "to" to "vers",
+            "from" to "de",
+            "around" to "autour de",
+        )
+
+        /** [label]'s own words in the other language, ready to add to what a search looks through. */
+        internal fun otherLanguage(label: String?): String {
+            if (label == null) return ""
+            val text = " " + normalise(label) + " "
+            return LABEL_WORDS.flatMap { (english, french) ->
+                listOfNotNull(french.takeIf { " $english " in text }, english.takeIf { " $french " in text })
+            }.joinToString("") { " $it" }
+        }
 
         /** Lower case, accents dropped and runs of spaces or punctuation turned into one space. */
         internal fun normalise(text: String): String =

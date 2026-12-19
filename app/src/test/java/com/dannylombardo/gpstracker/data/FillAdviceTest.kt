@@ -75,17 +75,15 @@ class FillAdviceTest {
     fun wordingIsAHintNeverAPromise() {
         val history = mapOf(day - 1 to 1.60, day - 2 to 1.62, day - 3 to 1.64)
         for (price in listOf(1.50, 1.62, 1.75)) {
-            for (french in listOf(false, true)) {
-                val text = FillAdvice.standingText(FillAdvice.standing(price, day, history)!!, french).lowercase()
-                listOf("will ", "guaranteed", "definitely", "sera ", "certain", "official", "officiel").forEach { assertFalse("$it in: $text", it in text) }
-            }
+            val text = FillAdvice.standingText(FillAdvice.standing(price, day, history)!!).lowercase()
+            listOf("will ", "guaranteed", "definitely", "official").forEach { assertFalse("$it in: $text", it in text) }
         }
-        val low = FillAdvice.standingText(FillAdvice.standing(1.50, day, history)!!, french = false)
+        val low = FillAdvice.standingText(FillAdvice.standing(1.50, day, history)!!)
         assertTrue(low, low.startsWith("Today's price looks low") && "160.0–164.0¢" in low && "nobody knows tomorrow's price" in low)
         val detour = FillAdvice.bestDetour(listOf(near("Corner", 1.70, 500.0), near("Costco", 1.62, 2_500.0)), 40.0, 9.0)!!
         assertEquals(
             "Costco is posting 8.0¢ less than the nearest station: about $2.44 saved on 40 L, even counting roughly 5 km of extra driving.",
-            FillAdvice.detourText(detour, 40.0, french = false),
+            FillAdvice.detourText(detour, 40.0),
         )
     }
 }

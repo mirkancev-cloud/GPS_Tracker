@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.content.Context
 import androidx.core.content.edit
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +22,7 @@ import java.net.URLEncoder
  * altogether if the server refuses it.
  */
 object Recalls {
-    const val SOURCE = "Transport Canada, Vehicle Recalls Database"
+    val SOURCE: String get() = Words.get("lg_recalls_source")
     const val SEARCH_PAGE = "https://wwwapps.tc.gc.ca/Saf-Sec-Sur/7/VRDB-BDRV/search-recherche/menu.aspx?lang=eng"
     const val CHECK_EVERY_MILLIS = 24 * 60 * 60 * 1000L
 

@@ -79,7 +79,6 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
     }
     // Outside Quebec, or nowhere near a listed station: say nothing.
     if (nearby.isEmpty()) return
-    val french = Locale.getDefault().language == "fr"
     // "Fill now or wait?": today's typical price against the days this phone has seen, and
     // whether a cheaper station is worth the drive. Only from prices fresh enough to show.
     val today = java.time.LocalDate.now().toEpochDay()
@@ -94,8 +93,8 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
             val fill = FillAdvice.usualFill(mine.sortedByDescending { it.time }.take(6).map { it.litres })
             listOfNotNull(
                 FillAdvice.standing(typical, today, NearbyPriceHistory.forGrade(context, grade), recent.map { it.pricePerLitre })
-                    ?.let { FillAdvice.standingText(it, french) },
-                FillAdvice.bestDetour(nearby, fill, litresPer100Km)?.let { FillAdvice.detourText(it, fill, french) },
+                    ?.let { FillAdvice.standingText(it) },
+                FillAdvice.bestDetour(nearby, fill, litresPer100Km)?.let { FillAdvice.detourText(it, fill) },
             )
         }
     }
@@ -130,7 +129,7 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
                     subtitle = listOfNotNull(
                         listOfNotNull(formatKm(item.meters), item.station.address).joinToString(" · "),
                         // Never in place of the Régie's price: beside it, saying whose it is and how old.
-                        if (sharing) SharedPrices.latest(shared.orEmpty(), SharedPrices.stationId(item.station), grade, now)?.let { SharedPrices.label(it, now, french) } else null,
+                        if (sharing) SharedPrices.latest(shared.orEmpty(), SharedPrices.stationId(item.station), grade, now)?.let { SharedPrices.label(it, now) } else null,
                     ).joinToString("\n"),
                     onClick = if (sharing) ({ reporting = item }) else null,
                     trailing = {
@@ -152,7 +151,7 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
-        reporting?.let { item -> ReportPriceDialog(item, grade, french, onDone = { reporting = null }) }
+        reporting?.let { item -> ReportPriceDialog(item, grade, onDone = { reporting = null }) }
         if (hints.isNotEmpty()) {
             GlassCard {
                 Text(stringResource(R.string.fuel_fill_now_title), style = MaterialTheme.typography.titleSmall)
@@ -183,7 +182,7 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
                 )
             }
             Text(
-                QuebecGasPrices.attribution(french),
+                QuebecGasPrices.attribution(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -213,7 +212,6 @@ internal fun GasPricePrefill(draft: FuelUp, grade: FuelGrade?, priceIsEmpty: Boo
         val price = station.price(priceGrade(grade)) ?: return@LaunchedEffect
         done = true
         onPrice(plainFigure(price))
-        val french = Locale.getDefault().language == "fr"
         Toast.makeText(
             context,
             context.getString(R.string.fuel_prices_prefilled, station.title, formatCents(price)),

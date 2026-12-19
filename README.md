@@ -254,7 +254,8 @@ Turn it off in **Settings → Notifications → Weekly summary**.
 **All drives** (the **See all** link on the Drives tab) has a search field and filter chips at the
 top. Type a place (the names the app shows for your drives, like "Home → Work", or the places a
 hand-typed trip went between), a word from a business reason, or a car's name; case and accents
-don't matter. The chips narrow it further: dates (this week, this month, the last 30 days, this
+don't matter, and the app's own label words are found in either language ("work" finds "Vers Travail",
+"maison" finds "Home"). The chips narrow it further: dates (this week, this month, the last 30 days, this
 year, or any days picked on a calendar), **Business**, **Personal** or **Unsorted** (your drives
 not marked yet), and, when every car's drives are listed, a car. The matching drives replace the
 week-by-week list, with how many there are and how far they add up to. **Clear**, or Back, shows
@@ -761,7 +762,8 @@ newer the same choice also appears in the phone's own settings, under the app's 
 
 Numbers, dates and money follow the language: French shows "12,1 L/100 km" and "1,50 $".
 Files made for other programs (CSV, GPX, the QuickBooks and Wave files, backups) keep the
-same neutral format in both languages, so they open the same way everywhere.
+same neutral format in both languages, so they open the same way everywhere. The accountant
+pack's README.txt is the one exception: it is a note for a person, so it is written in the app's language.
 
 For developers: English text is in `res/values/strings*.xml` and French in `res/values-fr`.
 `StringsParityTest` fails when a string has no French, when the two don't have the same
