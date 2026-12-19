@@ -1,7 +1,10 @@
 package com.dannylombardo.gpstracker.ui
 
 import android.text.format.DateFormat as AndroidDateFormat
+import com.dannylombardo.gpstracker.AppText
+import com.dannylombardo.gpstracker.R
 import com.dannylombardo.gpstracker.data.Units
+import com.dannylombardo.gpstracker.txtOr
 import java.text.DateFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -11,6 +14,10 @@ import java.time.format.FormatStyle
 import java.util.Date
 import java.util.Locale
 
+// Numbers, dates and money follow the app's language (the default locale): French shows a
+// decimal comma and the dollar sign after the amount. Files written for other programs (CSV,
+// GPX, backups) don't use these; they keep the neutral format.
+//
 // Distances, speeds, fuel economy and money all go through [Units], so the units and currency
 // picked in Settings apply on every screen. The "km" in these names is historical: they show
 // miles when miles are picked.
@@ -51,8 +58,8 @@ internal fun formatDayAndDate(millis: Long): String {
 internal fun formatDayHeading(date: LocalDate): String {
     val today = LocalDate.now()
     return when (date) {
-        today -> "Today"
-        today.minusDays(1) -> "Yesterday"
+        today -> txtOr("Today", R.string.app_today)
+        today.minusDays(1) -> txtOr("Yesterday", R.string.app_yesterday)
         else -> formatDayAndDate(date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli())
     }
 }
@@ -69,7 +76,7 @@ internal fun formatSpeed(metersPerSecond: Double?): String =
 internal fun formatDuration(millis: Long, zero: String? = null): String {
     if (millis <= 0 && zero != null) return zero
     val minutes = (millis / 60_000).coerceAtLeast(1)
-    return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
+    return if (minutes < 60) txtOr("%1\$d min", R.string.app_minutes, minutes) else txtOr("%1\$d h %2\$d min", R.string.app_hours_minutes, minutes / 60, minutes % 60)
 }
 
 internal fun formatMoney(amount: Double): String = Units.money(amount, Locale.getDefault())
@@ -93,7 +100,9 @@ internal fun formatCostPerKm(cost: Double): String =
 /** How long between two fill-ups: "5 h" under a day, else whole days like "6 days". */
 internal fun formatGap(millis: Double): String {
     val hours = millis / 3_600_000
-    if (hours < 24) return "${hours.toInt().coerceAtLeast(1)} h"
+    if (hours < 24) return txtOr("%1\$d h", R.string.app_hours, hours.toInt().coerceAtLeast(1))
     val days = Math.round(hours / 24)
-    return if (days == 1L) "1 day" else "$days days"
+    // Without Android (plain unit tests) the English wording is built here.
+    val resources = AppText.resources ?: return if (days == 1L) "1 day" else "$days days"
+    return resources.getQuantityString(R.plurals.app_days, days.toInt(), days.toInt())
 }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte en français du Québec. Mêmes clés que res/values (vérifié par StringsParityTest). -->
+<resources>
+    <string name="app_name">Driven</string>
+    <string name="channel_tracking_name">Trajet en cours</string>
+    <string name="channel_tracking_description">Affiché pendant l\'enregistrement d\'un trajet</string>
+    <string name="channel_driver_check_name">Qui conduisait?</string>
+    <string name="channel_driver_check_description">Demande après chaque trajet si vous étiez au volant</string>
+    <string name="channel_fuel_name">Pleins</string>
+    <string name="channel_fuel_description">Propose de noter un plein après un arrêt à une station-service</string>
+    <string name="widget_week_description">Kilomètres, trajets et essence de la semaine</string>
+    <string name="widget_fuel_description">Votre vraie consommation et le dernier plein</string>
+    <string name="widget_this_week">CETTE SEMAINE</string>
+    <string name="widget_fuel">ESSENCE</string>
+    <string name="widget_dash">–</string>
+    <string name="widget_l100">L/100 km</string>
+    <string name="widget_no_fills">Aucun plein noté</string>
+    <string name="widget_zero_km">0,0</string>
+    <string name="widget_zero">0</string>
+    <string name="widget_km">km</string>
+    <string name="widget_no_drives">Aucun trajet encore</string>
+    <string name="widget_no_last">Dernier trajet : aucun</string>
+    <string name="widget_zero_drives">0 trajet</string>
+    <string name="widget_no_fuel">Aucun achat d\'essence</string>
+    <string name="widget_bars_description">Kilomètres de chaque jour de la semaine</string>
+    <string name="widget_description">Kilomètres de la semaine et dernier trajet</string>
+    <string name="tile_drive_label">Trajet</string>
+</resources>

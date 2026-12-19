@@ -1,3 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English text. Every key here has its Quebec French twin in values-fr (StringsParityTest checks). -->
 <resources>
     <string name="app_name">Driven</string>
     <string name="channel_tracking_name">Drive in progress</string>

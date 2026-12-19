@@ -25,8 +25,14 @@ class MainActivity : ComponentActivity() {
     private val garageViewModel: GarageViewModel by viewModels()
     private val racingViewModel: RacingViewModel by viewModels()
 
+    /** Below Android 13 the app applies its own language choice to each screen. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.dannylombardo.gpstracker.AppLanguage.localized(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.dannylombardo.gpstracker.AppText.attach(this)
         enableEdgeToEdge()
         // On recreation (e.g. rotation) the view model still has any open fill-up form or drive.
         if (savedInstanceState == null) {

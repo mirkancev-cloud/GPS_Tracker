@@ -9,8 +9,15 @@ import com.dannylombardo.gpstracker.tracking.IdleTailFix
 
 class GpsTrackerApp : Application() {
 
+    /** Below Android 13 the app applies its own language choice; newer phones do it for us. */
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(AppLanguage.localized(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
+        // Before anything builds a notification or formats a number.
+        AppText.attach(this)
         // First, so a crash anywhere after this leaves a report in Settings > Report a problem.
         CrashLog.install(this)
         // Remembered from now on, so people here before a paid plan exists are recognised as founding members later.

@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.ui
 
+import com.dannylombardo.gpstracker.txt
+import com.dannylombardo.gpstracker.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -78,7 +80,7 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
     }
 
-    PageScaffold(title = "Settings", scrolled = scroll.value > 0, showTitle = scroll.value > 120, onBack = onBack) { padding ->
+    PageScaffold(title = txt(R.string.app_settings), scrolled = scroll.value > 0, showTitle = scroll.value > 120, onBack = onBack) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -87,19 +89,21 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
-            LargeTitle("Settings")
+            LargeTitle(txt(R.string.app_settings))
+
+            LanguageSection()
 
             GroupedSection(
-                header = "Appearance",
+                header = txt(R.string.app_set_appearance),
                 footer = when (themeMode) {
-                    ThemeMode.System -> "Matches your phone's light or dark setting."
-                    ThemeMode.Light -> "Always light."
-                    ThemeMode.Dark -> "Always dark."
+                    ThemeMode.System -> txt(R.string.app_set_theme_system)
+                    ThemeMode.Light -> txt(R.string.app_set_theme_light)
+                    ThemeMode.Dark -> txt(R.string.app_set_theme_dark)
                 },
             ) {
                 Column(Modifier.padding(12.dp)) {
                     SegmentedControl(
-                        options = listOf("Automatic", "Light", "Dark"),
+                        options = listOf(txt(R.string.app_set_automatic), txt(R.string.app_set_light), txt(R.string.app_set_dark)),
                         selected = themeMode.ordinal,
                         onSelect = { viewModel.setThemeMode(ThemeMode.entries[it]) },
                         icons = listOf(Icons.Rounded.BrightnessAuto, Icons.Rounded.LightMode, Icons.Rounded.DarkMode),
@@ -107,23 +111,23 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 }
                 RowDivider(inset = 16.dp)
                 GroupedRow(
-                    "Look & feel",
+                    txt(R.string.app_set_look_feel),
                     icon = Icons.Rounded.Palette,
                     iconColor = MaterialTheme.colorScheme.primary,
                     subtitle = listOf(
-                        if (wallpaperColors && dynamicColorSupported) "Wallpaper colours" else appearance.colors.label,
-                        LayoutPreset.matching(appearance.layout)?.label ?: "Custom layout",
-                        DesignSet.matching(appearance.designs)?.label?.let { "$it designs" } ?: "Mixed designs",
+                        if (wallpaperColors && dynamicColorSupported) txt(R.string.app_set_wallpaper_colours) else appearance.colors.label,
+                        LayoutPreset.matching(appearance.layout)?.label ?: txt(R.string.app_set_custom_layout),
+                        DesignSet.matching(appearance.designs)?.label?.let { txt(R.string.app_set_designs_of, it) } ?: txt(R.string.app_set_mixed_designs),
                     ).joinToString(" · "),
                     showChevron = true,
                     onClick = { viewModel.openAppearance(0) },
                 )
                 RowDivider(inset = 16.dp)
                 GroupedRow(
-                    "Count up kilometres",
+                    txt(R.string.app_set_count_up),
                     icon = Icons.Rounded.Speed,
                     iconColor = MaterialTheme.apple.orange,
-                    subtitle = if (countUp) "Counts up once when you open the app" else "Totals show straight away",
+                    subtitle = if (countUp) txt(R.string.app_set_count_up_on) else txt(R.string.app_set_count_up_off),
                     onClick = { viewModel.setCountUp(!countUp) },
                     trailing = { AppSwitch(checked = countUp, onCheckedChange = viewModel::setCountUp) },
                 )
@@ -131,9 +135,8 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
             var appIcon by remember(context) { mutableStateOf(AppIcon.current(context)) }
             GroupedSection(
-                header = "App icon",
-                footer = "Your home screen can take a few seconds to show the new icon. " +
-                    "Some launchers take the app off the home screen when it changes; add it back from the app drawer.",
+                header = txt(R.string.app_set_app_icon),
+                footer = txt(R.string.app_set_app_icon_note),
             ) {
                 AppIconPicker(
                     selected = appIcon,
@@ -145,23 +148,23 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             }
 
             GroupedSection(
-                header = "Tracking",
+                header = txt(R.string.app_set_tracking),
                 footer = when {
-                    !carBluetooth -> "Drives start when the phone notices you're driving."
-                    !permissions.bluetooth -> "Allow Nearby devices so drives start the moment your car connects."
-                    else -> "Drives start when your car connects. A drive only ends once GPS shows the car stopped."
+                    !carBluetooth -> txt(R.string.app_set_track_motion)
+                    !permissions.bluetooth -> txt(R.string.app_set_track_need_nearby)
+                    else -> txt(R.string.app_set_track_bluetooth)
                 },
             ) {
                 val autoOn = autoTrack && permissions.canAutoTrack
                 GroupedRow(
-                    "Auto-detect drives",
+                    txt(R.string.app_set_auto_detect),
                     onClick = if (!permissions.canAutoTrack) viewModel::openOnboarding else null,
                     icon = Icons.Rounded.DirectionsCar,
                     iconColor = MaterialTheme.apple.green,
                     subtitle = when {
-                        !permissions.canAutoTrack -> "Tap to finish setup"
-                        autoOn -> "Drives record by themselves"
-                        else -> "Off: start drives yourself"
+                        !permissions.canAutoTrack -> txt(R.string.app_set_finish_setup)
+                        autoOn -> txt(R.string.app_set_auto_on)
+                        else -> txt(R.string.app_set_auto_off)
                     },
                     trailing = {
                         AppSwitch(
@@ -173,19 +176,19 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 )
                 RowDivider()
                 GroupedRow(
-                    "Car Bluetooth",
+                    txt(R.string.app_set_car_bluetooth),
                     icon = Icons.Rounded.Bluetooth,
                     iconColor = MaterialTheme.apple.blue,
                     subtitle = when {
-                        !carBluetooth -> "Not used for drives"
-                        permissions.bluetooth -> "Starts drives when your car connects"
-                        else -> "Nearby devices not allowed"
+                        !carBluetooth -> txt(R.string.app_set_bt_unused)
+                        permissions.bluetooth -> txt(R.string.app_set_bt_starts)
+                        else -> txt(R.string.app_set_bt_not_allowed)
                     },
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (carBluetooth && !permissions.bluetooth) {
                                 TintedButton(
-                                    "Allow",
+                                    txt(R.string.app_allow),
                                     onClick = { askBluetooth.launch(Permissions.bluetoothPermissions) },
                                     modifier = Modifier.heightIn(min = 36.dp),
                                 )
@@ -197,23 +200,23 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 RowDivider()
                 val garageVm: com.dannylombardo.gpstracker.ui.garage.GarageViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
                 GroupedRow(
-                    "Missed a drive?",
+                    txt(R.string.app_set_missed),
                     icon = Icons.Rounded.Info,
                     iconColor = MaterialTheme.apple.orange,
-                    subtitle = "See what stopped it and how to fix it",
+                    subtitle = txt(R.string.app_set_missed_sub),
                     showChevron = true,
                     onClick = { garageVm.open(com.dannylombardo.gpstracker.ui.garage.GaragePage.MissedDrive) },
                 )
                 RowDivider()
                 // Phone makers' power savers can stop drive detection; the state is re-read on resume.
                 GroupedRow(
-                    "Battery use",
+                    txt(R.string.app_set_battery),
                     icon = Icons.Rounded.BatteryChargingFull,
                     iconColor = if (permissions.batteryUnrestricted) MaterialTheme.apple.green else MaterialTheme.apple.orange,
                     subtitle = if (permissions.batteryUnrestricted) {
-                        "Unrestricted: the phone won't stop tracking"
+                        txt(R.string.app_set_battery_ok)
                     } else {
-                        "Optimised: the phone may stop tracking to save power"
+                        txt(R.string.app_set_battery_limited)
                     },
                     showChevron = permissions.batteryUnrestricted,
                     onClick = { BatteryOptimization.openExemptionScreen(context) },
@@ -222,7 +225,7 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     } else {
                         {
                             TintedButton(
-                                "Allow",
+                                txt(R.string.app_allow),
                                 onClick = { BatteryOptimization.openExemptionScreen(context) },
                                 modifier = Modifier.heightIn(min = 36.dp),
                             )
@@ -249,11 +252,11 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             CrashAlertSection()
 
             GroupedSection(
-                header = "Fuel",
-                footer = "Offers to log a fill-up when you stop at a gas station. Uses OpenStreetMap; only stop locations are sent.",
+                header = txt(R.string.app_set_fuel),
+                footer = txt(R.string.app_set_fuel_note),
             ) {
                 GroupedRow(
-                    "Spot gas station stops",
+                    txt(R.string.app_set_spot_stations),
                     icon = Icons.Rounded.NearMe,
                     iconColor = MaterialTheme.apple.teal,
                     trailing = { AppSwitch(checked = stationSpotting, onCheckedChange = viewModel::setStationSpotting) },
@@ -262,11 +265,11 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
             var weeklySummary by remember(context) { mutableStateOf(WeeklyDigestAlarm.isEnabled(context)) }
             GroupedSection(
-                header = "Notifications",
-                footer = "Monday morning: last week's kilometres, drives and fuel spend. Skipped for a week without drives.",
+                header = txt(R.string.app_set_notifications),
+                footer = txt(R.string.app_set_weekly_note),
             ) {
                 GroupedRow(
-                    "Weekly summary",
+                    txt(R.string.app_set_weekly),
                     icon = Icons.Rounded.CalendarMonth,
                     iconColor = MaterialTheme.apple.indigo,
                     onClick = {
@@ -298,11 +301,11 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             RearSeatSettings()
 
             GroupedSection(
-                header = "Your data",
-                footer = "Deleted drives and fill-ups wait in Recently deleted for ${DriveBin.KEEP_DAYS} days.",
+                header = txt(R.string.app_set_your_data),
+                footer = txt(R.string.app_set_bin_note, DriveBin.KEEP_DAYS),
             ) {
                 GroupedRow(
-                    "Your cars",
+                    txt(R.string.app_set_your_cars),
                     icon = Icons.Rounded.Garage,
                     iconColor = MaterialTheme.apple.blue,
                     value = cars.size.toString(),
@@ -311,7 +314,7 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 )
                 RowDivider()
                 GroupedRow(
-                    "Recently deleted",
+                    txt(R.string.app_set_recently_deleted),
                     icon = Icons.Outlined.Delete,
                     iconColor = MaterialTheme.apple.red,
                     value = (binnedTrips.size + binnedFuelUps.size).takeIf { it > 0 }?.toString(),
@@ -321,19 +324,19 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 RowDivider()
                 val garage: com.dannylombardo.gpstracker.ui.garage.GarageViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
                 GroupedRow(
-                    "Export & backup",
+                    txt(R.string.app_set_export),
                     icon = Icons.Rounded.Backup,
                     iconColor = MaterialTheme.apple.indigo,
-                    subtitle = "CSV, PDF report, backup and restore",
+                    subtitle = txt(R.string.app_set_export_sub),
                     showChevron = true,
                     onClick = { garage.open(com.dannylombardo.gpstracker.ui.garage.GaragePage.Data) },
                 )
                 RowDivider()
                 GroupedRow(
-                    "Privacy & delete everything",
+                    txt(R.string.app_set_privacy_delete),
                     icon = Icons.Rounded.Lock,
                     iconColor = MaterialTheme.apple.green,
-                    subtitle = "What's stored, where, and the permissions in use",
+                    subtitle = txt(R.string.app_set_privacy_delete_sub),
                     showChevron = true,
                     onClick = { garage.open(com.dannylombardo.gpstracker.ui.garage.GaragePage.Privacy) },
                 )
@@ -344,21 +347,21 @@ internal fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             if (com.dannylombardo.gpstracker.pro.ProConfig.ENABLED) {
                 var showPro by remember { mutableStateOf(false) }
                 if (showPro) ProScreen(null, onClose = { showPro = false })
-                GroupedSection(header = "Driven Pro") {
-                    GroupedRow("What's in Pro", subtitle = "And what stays free", showChevron = true, onClick = { showPro = true })
+                GroupedSection(header = txt(R.string.app_set_pro)) {
+                    GroupedRow(txt(R.string.app_set_pro_what), subtitle = txt(R.string.app_set_pro_free), showChevron = true, onClick = { showPro = true })
                 }
             }
 
-            GroupedSection(header = "About") {
+            GroupedSection(header = txt(R.string.app_set_about)) {
                 GroupedRow(
-                    "Privacy",
+                    txt(R.string.app_set_privacy),
                     icon = Icons.Rounded.Lock,
                     iconColor = MaterialTheme.apple.green,
-                    subtitle = "Your drives, places and fill-ups stay on this phone. No account. Maps, gas-station lookups and the pump scanner use online services; nothing about your drives is sent.",
+                    subtitle = txt(R.string.app_set_privacy_sub),
                 )
                 RowDivider()
                 GroupedRow(
-                    "Version",
+                    txt(R.string.app_set_version),
                     icon = Icons.Rounded.Info,
                     iconColor = MaterialTheme.apple.secondaryLabel,
                     value = version ?: "–",
@@ -379,27 +382,27 @@ private fun ReportProblemSection() {
     var latest by remember(context) { mutableStateOf(CrashLog.latest(context)) }
     val count = remember(latest) { CrashLog.count(context) }
     GroupedSection(
-        header = "Report a problem",
+        header = txt(R.string.app_set_report),
         footer = if (latest == null) {
-            "If the app ever crashes, a report is saved here on your phone for you to send."
+            txt(R.string.app_set_report_none)
         } else {
-            "The report has the error, the app version, the Android version and the phone model. No drives or places."
+            txt(R.string.app_set_report_what)
         },
     ) {
         val entry = latest
         if (entry == null) {
             GroupedRow(
-                "No crashes recorded",
+                txt(R.string.app_set_no_crashes),
                 icon = Icons.Rounded.BugReport,
                 iconColor = MaterialTheme.apple.green,
             )
             return@GroupedSection
         }
         GroupedRow(
-            "Last crash",
+            txt(R.string.app_set_last_crash),
             icon = Icons.Rounded.BugReport,
             iconColor = MaterialTheme.apple.red,
-            subtitle = if (count > 1) "$count reports saved" else null,
+            subtitle = if (count > 1) txt(R.string.app_set_reports_saved, count) else null,
             value = "${formatShortDate(localDateOf(entry.time))}, ${formatTime(entry.time)}",
         )
         Row(
@@ -407,7 +410,7 @@ private fun ReportProblemSection() {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PrimaryButton(
-                "Send report",
+                txt(R.string.app_set_send_report),
                 icon = Icons.Rounded.Share,
                 onClick = {
                     val text = runCatching { entry.file.readText() }.getOrNull()
@@ -417,17 +420,39 @@ private fun ReportProblemSection() {
                     }
                     val send = Intent(Intent.ACTION_SEND)
                         .setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, "Driven crash report")
+                        .putExtra(Intent.EXTRA_SUBJECT, txt(R.string.app_set_crash_subject))
                         // Share sheets cap how much text they carry; a stack trace is far below this.
                         .putExtra(Intent.EXTRA_TEXT, text.take(100_000))
-                    context.startActivity(Intent.createChooser(send, "Send crash report"))
+                    context.startActivity(Intent.createChooser(send, txt(R.string.app_set_send_crash)))
                 },
             )
             TintedButton(
-                "Clear",
+                txt(R.string.app_clear),
                 onClick = {
                     CrashLog.clear(context)
                     latest = null
+                },
+            )
+        }
+    }
+}
+
+/** English, Français, or the phone's own language. Picking one redraws the app in it. */
+@Composable
+private fun LanguageSection() {
+    val context = LocalContext.current
+    val choices = com.dannylombardo.gpstracker.AppLanguage.Choice.entries
+    val current = com.dannylombardo.gpstracker.AppLanguage.current(context)
+    GroupedSection(header = txt(R.string.app_set_language), footer = txt(R.string.app_set_language_note)) {
+        Column(Modifier.padding(12.dp)) {
+            SegmentedControl(
+                options = listOf(txt(R.string.app_set_language_phone), txt(R.string.app_set_language_english), txt(R.string.app_set_language_french)),
+                selected = choices.indexOf(current),
+                onSelect = { picked ->
+                    // The picker lives in an activity; find it through any wrappers around the context.
+                    var holder: android.content.Context? = context
+                    while (holder is android.content.ContextWrapper && holder !is android.app.Activity) holder = holder.baseContext
+                    (holder as? android.app.Activity)?.let { com.dannylombardo.gpstracker.AppLanguage.set(it, choices[picked]) }
                 },
             )
         }
