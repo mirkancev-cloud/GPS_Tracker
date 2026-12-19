@@ -103,47 +103,89 @@ object Recalls {
         data object NeedsCarDetails : Outcome
     }
 
-    /** Asks the database about one car if it's due (or [force]d by a tap), and remembers the answer. */
-    suspend fun check(context: Context, carId: Long, spec: CarSpec?, force: Boolean = false): Outcome = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        val p = prefs(context)
-        if (!isEnabled(context) || isBlocked(context)) return@withContext Outcome.Skipped
+    /** What the app remembers about one car's recall checks. [seen] is null until the first check. */
+    data class State(
+        val enabled: Boolean,
+        val blocked: Boolean,
+        val lastCheck: Long,
+        val seen: Set<String>?,
+        val found: List<Recall>,
+    )
+
+    /** The answer to one request: the HTTP status and, when there is one, the body. */
+    data class Response(val status: Int, val body: String?)
+
+    fun userAgent(appVersion: String) = "Driven/$appVersion (Android drive log app; recall lookup at most once a day per car)"
+
+    /**
+     * One check, with the network handed in as [fetch] so the whole decision can be tested:
+     * whether to ask at all, what to make of the answer, and what to remember afterwards.
+     * [fetch] gets the address and may throw; a throw or an odd status is "try tomorrow".
+     */
+    fun run(
+        state: State,
+        make: String?,
+        model: String?,
+        year: Int?,
+        now: Long,
+        force: Boolean,
+        fetch: (String) -> Response,
+    ): Pair<Outcome, State> {
+        if (!state.enabled || state.blocked) return Outcome.Skipped to state
         // A tap can ask again sooner than a day, but never more than once a minute.
         val wait = if (force) 60_000L else CHECK_EVERY_MILLIS
-        if (now - lastCheck(context, carId) < wait) return@withContext Outcome.Skipped
-        val address = url(spec?.make, spec?.model, spec?.year) ?: return@withContext Outcome.NeedsCarDetails
-        p.edit { putLong("last_$carId", now) }
+        if (now - state.lastCheck < wait) return Outcome.Skipped to state
+        val address = url(make, model, year) ?: return Outcome.NeedsCarDetails to state
+        val asked = state.copy(lastCheck = now)
+        val response = runCatching { fetch(address) }.getOrNull() ?: return Outcome.Failed to asked
+        return when {
+            isBlock(response.status) -> Outcome.Blocked to asked.copy(blocked = true)
+            response.status != 200 || response.body == null -> Outcome.Failed to asked
+            else -> {
+                val found = parse(response.body)
+                // The very first check isn't "news": those recalls may be years old.
+                val fresh = if (state.seen == null) emptyList() else newOnes(found, state.seen)
+                Outcome.Found(found, fresh) to asked.copy(found = found, seen = state.seen.orEmpty() + found.map { it.number })
+            }
+        }
+    }
+
+    /** Asks the database about one car if it's due (or [force]d by a tap), and remembers the answer. */
+    suspend fun check(context: Context, carId: Long, spec: CarSpec?, force: Boolean = false): Outcome = withContext(Dispatchers.IO) {
+        val p = prefs(context)
+        val state = State(
+            enabled = isEnabled(context),
+            blocked = isBlocked(context),
+            lastCheck = lastCheck(context, carId),
+            seen = if (p.contains("seen_$carId")) p.getString("seen_$carId", "")!!.split(',').filter { it.isNotBlank() }.toSet() else null,
+            found = cached(context, carId),
+        )
         val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
-        runCatching {
-            val connection = (URL(address).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15_000
-                readTimeout = 15_000
-                setRequestProperty("User-Agent", "Driven/$version (Android drive log app; recall lookup at most once a day per car)")
-                setRequestProperty("Accept", "application/json")
+        val (outcome, next) = run(state, spec?.make, spec?.model, spec?.year, System.currentTimeMillis(), force) { address -> get(address, userAgent(version)) }
+        if (next != state) {
+            p.edit {
+                putBoolean("blocked", next.blocked)
+                putLong("last_$carId", next.lastCheck)
+                putString("found_$carId", next.found.joinToString(";") { "${it.number}|${it.date.orEmpty()}" })
+                next.seen?.let { putString("seen_$carId", it.joinToString(",")) }
             }
-            try {
-                val status = connection.responseCode
-                when {
-                    isBlock(status) -> {
-                        p.edit { putBoolean("blocked", true) }
-                        Outcome.Blocked
-                    }
-                    status != 200 -> Outcome.Failed
-                    else -> {
-                        val found = parse(connection.inputStream.bufferedReader().use { it.readText() })
-                        // The very first check isn't "news": those recalls may be years old.
-                        val firstTime = !p.contains("seen_$carId")
-                        val seen = p.getString("seen_$carId", null)?.split(',')?.toSet().orEmpty()
-                        p.edit {
-                            putString("found_$carId", found.joinToString(";") { "${it.number}|${it.date.orEmpty()}" })
-                            putString("seen_$carId", (seen + found.map { it.number }).joinToString(","))
-                        }
-                        Outcome.Found(found, if (firstTime) emptyList() else newOnes(found, seen))
-                    }
-                }
-            } finally {
-                connection.disconnect()
-            }
-        }.getOrDefault(Outcome.Failed)
+        }
+        outcome
+    }
+
+    /** The real request: one GET, saying who's asking. */
+    private fun get(address: String, userAgent: String): Response {
+        val connection = (URL(address).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 15_000
+            setRequestProperty("User-Agent", userAgent)
+            setRequestProperty("Accept", "application/json")
+        }
+        return try {
+            val status = connection.responseCode
+            Response(status, if (status == 200) connection.inputStream.bufferedReader().use { it.readText() } else null)
+        } finally {
+            connection.disconnect()
+        }
     }
 }
