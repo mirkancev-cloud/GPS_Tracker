@@ -16,6 +16,13 @@ android {
         targetSdk = 35
         versionCode = 9
         versionName = "0.9.0"
+
+        // Shared gas prices talk to Miro's Firebase project. Its config file is NOT in this
+        // public repo: drop google-services.json into app/ and these two values are read from
+        // it at build time. Without the file they're empty and the app hides shared prices.
+        val firebase = sharedPricesConfig(file("google-services.json"))
+        resValue("string", "shared_prices_project", firebase.first)
+        resValue("string", "shared_prices_key", firebase.second)
     }
 
     // The release key is never stored in the repo. CI passes it in through GitHub secrets
@@ -106,4 +113,23 @@ dependencies {
     testImplementation(libs.junit)
     // The real org.json, since Android's copy is only stubs in plain unit tests.
     testImplementation(libs.org.json)
+}
+
+/**
+ * The Firebase project id and web API key out of google-services.json, or two empty
+ * strings when the file isn't there (a clone of the public repo) or can't be read.
+ */
+fun sharedPricesConfig(file: File): Pair<String, String> {
+    if (!file.isFile) return "" to ""
+    return try {
+        @Suppress("UNCHECKED_CAST")
+        val json = groovy.json.JsonSlurper().parse(file) as Map<String, Any?>
+        val project = (json["project_info"] as Map<String, Any?>)["project_id"] as String
+        val client = (json["client"] as List<Map<String, Any?>>).first()
+        val key = (client["api_key"] as List<Map<String, Any?>>).first()["current_key"] as String
+        project to key
+    } catch (e: Exception) {
+        logger.warn("google-services.json couldn't be read; building without shared gas prices: ${e.message}")
+        "" to ""
+    }
 }

@@ -12,3 +12,7 @@ build/
 # Signing keys never go in the repo.
 *.jks
 *.keystore
+
+# Firebase config for shared gas prices: Miro's project, never in this public repo.
+# The app builds and runs without it (shared prices are simply hidden).
+google-services.json
