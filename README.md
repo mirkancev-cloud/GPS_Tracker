@@ -178,7 +178,7 @@ to fix.
   overlaps a calendar event, or ends up to 45 minutes before one or starts up to 45 minutes after
   one, shows **A business drive?** on its page with the event's title as the reason. Nothing is
   marked until you tap **Mark Business**. Events are read on the phone when the page opens and are
-  never stored or sent; only a reason you accept is saved.
+  never stored or sent; only a reason you accept is saved. **No** is remembered for that drive.
 - **Speed-limit check**: after a drive (or with **Check this drive** on an older one) the posted
   limits mapped in OpenStreetMap along the route are compared with the recorded speed, and the
   drive's page shows the estimated time over the mapped limits and how much of the drive had a
@@ -192,11 +192,16 @@ to fix.
   - `com.dannylombardo.gpstracker.automation.MARK_LAST_DRIVE` with the text extra `purpose` set to
     `business` or `personal`, and optionally `reason`, marks your most recent drive.
 
+  Every command must also carry the text extra `token` with the secret token shown under the
+  switch in Settings (tap it to copy; **Make a new token** replaces it). Commands with a wrong or
+  missing token are ignored and counted there, so another app on the phone can't start or stop
+  your drives.
+
   Driven sends `com.dannylombardo.gpstracker.automation.DRIVE_STARTED` and `…DRIVE_ENDED` when a
   drive starts and ends, for a Tasker "Intent Received" profile. The hooks are one-way: commands
   return nothing and the two announcements carry no data, so another app can't read your drives
   through them. While the switch is off, every command is ignored and nothing is announced.
-  In Tasker: Send Intent, Action as above, Package `com.dannylombardo.gpstracker`, Target Broadcast Receiver.
+  In Tasker: Send Intent, Action as above, Extra `token:<your token>`, Package `com.dannylombardo.gpstracker`, Target Broadcast Receiver.
 
 ## Weekly overview
 

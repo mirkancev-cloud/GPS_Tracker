@@ -20,6 +20,17 @@ object Overpass {
         "https://overpass.kumi.systems/api/interpreter",
     )
 
+    /**
+     * Overpass servers sometimes answer "200 OK" with an HTML page saying the database is
+     * unavailable (seen from the mirror). Read as data that would look like "nothing found",
+     * so it is treated as a failed lookup and the next server, or a later retry, gets a go.
+     * Real answers here are CSV or JSON and never start with markup.
+     */
+    fun isErrorPage(body: String): Boolean {
+        val start = body.trimStart().take(200).lowercase()
+        return start.startsWith("<?xml") || start.startsWith("<!doctype") || start.startsWith("<html")
+    }
+
     /** Sends [query] and returns the answer's text, or null if every server failed (no network, busy, or down). */
     fun post(query: String): String? {
         for (endpoint in endpoints) {
@@ -50,7 +61,12 @@ object Overpass {
                 Log.w(TAG, "$endpoint answered ${connection.responseCode}")
                 return null
             }
-            connection.inputStream.bufferedReader().use { it.readText() }
+            val text = connection.inputStream.bufferedReader().use { it.readText() }
+            if (isErrorPage(text)) {
+                Log.w(TAG, "$endpoint answered with an error page")
+                return null
+            }
+            text
         } catch (e: IOException) {
             Log.w(TAG, "Lookup at $endpoint failed", e)
             null
