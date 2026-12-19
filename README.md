@@ -224,6 +224,19 @@ notification to tap instead of a full screen. **Test the alert** in Settings sho
 It will not catch every crash: low-speed bumps, a crash the car rolls on from, a phone that is
 thrown clear or broken, and phones whose sensor can't read hard jolts are all missed.
 
+## Check-engine codes (Garage → Check-engine codes, off by default)
+
+With a cheap Bluetooth ELM327 adapter in the car's OBD2 port, Driven can read the trouble codes
+the car has stored, the pending ones, and whether the check-engine light is on. Pair the adapter
+in the phone's Bluetooth settings first, turn the switch on, pick the adapter and tap **Read codes
+now**. Each code is shown with a short plain meaning for about 120 common generic P0 codes (in
+English and French); other codes are only placed in a family or called manufacturer-specific,
+because their meaning depends on the make. Each car keeps a history of its readings on the phone.
+
+It only reads. It does not clear codes, and it does not diagnose or repair: a code names the
+system that reported a problem, not the part to replace. It uses the Nearby devices permission
+the app already has, asked for on that page if it wasn't given, and needs no location or scan.
+
 ## Weekly overview
 
 The **Drives** tab shows one week at a time, Monday to Sunday, with the arrows stepping back

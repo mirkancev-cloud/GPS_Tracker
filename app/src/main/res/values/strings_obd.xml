@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reading check-engine codes over OBD2 (prefix obd_). English -->
+<resources>
+    <string name="obd_title">Check-engine codes</string>
+    <string name="obd_subtitle">Read trouble codes with an OBD2 adapter</string>
+    <string name="obd_garage_row_hint">Needs a Bluetooth ELM327 adapter in the car\'s OBD2 port</string>
+    <string name="obd_switch">Read check-engine codes</string>
+    <string name="obd_off">Off</string>
+    <string name="obd_on">On</string>
+    <string name="obd_about">Reads the codes the car has stored and whether the check-engine light is on. It only reads: it does not clear codes, and it does not diagnose or repair anything. A code names the system that reported a problem, not the part to replace; a mechanic finds the cause.</string>
+    <string name="obd_adapter_header">Adapter</string>
+    <string name="obd_adapter_footer">Plug the adapter into the OBD2 port (under the dashboard), turn the ignition on, and pair it in the phone\'s Bluetooth settings first. It usually shows up as OBDII, with the code 1234 or 0000.</string>
+    <string name="obd_no_paired">No paired Bluetooth devices</string>
+    <string name="obd_no_paired_hint">Pair the adapter in the phone\'s Bluetooth settings, then come back.</string>
+    <string name="obd_allow_bluetooth">Allow Nearby devices</string>
+    <string name="obd_allow_bluetooth_hint">Needed to talk to the adapter over Bluetooth</string>
+    <string name="obd_bluetooth_settings">Open Bluetooth settings</string>
+    <string name="obd_read_now">Read codes now</string>
+    <string name="obd_reading">Reading… this takes a few seconds</string>
+    <string name="obd_pick_adapter_first">Pick your adapter above first</string>
+    <string name="obd_for_car">For %1$s</string>
+    <string name="obd_result_header">This reading</string>
+    <string name="obd_light_on">Check-engine light: on</string>
+    <string name="obd_light_off">Check-engine light: off</string>
+    <string name="obd_light_unknown">Check-engine light: the car didn\'t say</string>
+    <string name="obd_no_codes">No codes stored</string>
+    <string name="obd_no_codes_hint">The car reports no stored or pending trouble codes.</string>
+    <string name="obd_stored_tag">Stored</string>
+    <string name="obd_pending_tag">Pending (seen once, not confirmed)</string>
+    <string name="obd_new_tag">New since last reading</string>
+    <string name="obd_kind_fuel_air">Fuel and air metering (not in Driven\'s short list)</string>
+    <string name="obd_kind_ignition">Ignition or misfire (not in Driven\'s short list)</string>
+    <string name="obd_kind_emissions">Emission controls (not in Driven\'s short list)</string>
+    <string name="obd_kind_speed_idle">Vehicle speed or idle control (not in Driven\'s short list)</string>
+    <string name="obd_kind_computer">Engine computer or its outputs (not in Driven\'s short list)</string>
+    <string name="obd_kind_transmission">Transmission (not in Driven\'s short list)</string>
+    <string name="obd_kind_generic_other">A generic powertrain code not in Driven\'s short list</string>
+    <string name="obd_kind_manufacturer">Manufacturer-specific: its meaning depends on the make of the car</string>
+    <string name="obd_kind_body">Body system code (airbags, seats, lights), usually manufacturer-specific</string>
+    <string name="obd_kind_chassis">Chassis system code (brakes, steering, suspension), usually manufacturer-specific</string>
+    <string name="obd_kind_network">Network code: the car\'s computers had trouble talking to each other</string>
+    <string name="obd_kind_unknown">Not a code Driven recognises</string>
+    <string name="obd_failed_no_car">The adapter answered, but the car didn\'t. Turn the ignition on (engine running is best) and check the adapter is pushed in fully.</string>
+    <string name="obd_failed_no_adapter">That device didn\'t answer like an OBD2 adapter. Check it\'s the right one in the list.</string>
+    <string name="obd_failed_connect">Couldn\'t connect to the adapter. Check it\'s plugged in, in range, and not in use by another app.</string>
+    <string name="obd_history_header">History for %1$s</string>
+    <string name="obd_history_footer">Kept on this phone only, up to %1$d readings a car. It isn\'t part of the backup file yet.</string>
+    <string name="obd_history_empty">No readings yet</string>
+    <string name="obd_history_clean">No codes</string>
+    <string name="obd_history_light_on">light on</string>
+    <plurals name="obd_codes_count">
+        <item quantity="one">%1$d code reported by the car</item>
+        <item quantity="other">%1$d codes reported by the car</item>
+    </plurals>
+</resources>

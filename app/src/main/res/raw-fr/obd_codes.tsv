@@ -1,0 +1,119 @@
+P0010	Circuit de l'actionneur de position d'arbre à cames (rangée 1)
+P0011	Calage de l'arbre à cames trop avancé (rangée 1)
+P0012	Calage de l'arbre à cames trop retardé (rangée 1)
+P0014	Calage de l'arbre à cames d'échappement trop avancé (rangée 1)
+P0016	Positions du vilebrequin et de l'arbre à cames incohérentes (rangée 1)
+P0030	Circuit de chauffage de la sonde à oxygène (rangée 1, sonde 1)
+P0031	Circuit de chauffage de la sonde à oxygène trop bas (rangée 1, sonde 1)
+P0036	Circuit de chauffage de la sonde à oxygène (rangée 1, sonde 2)
+P0037	Circuit de chauffage de la sonde à oxygène trop bas (rangée 1, sonde 2)
+P0087	Pression de la rampe d'injection trop basse
+P0100	Circuit du débitmètre d'air
+P0101	Lecture du débitmètre d'air hors plage
+P0102	Signal du débitmètre d'air trop bas
+P0103	Signal du débitmètre d'air trop haut
+P0104	Signal intermittent du débitmètre d'air
+P0106	Lecture du capteur de pression d'admission hors plage
+P0107	Signal du capteur de pression d'admission trop bas
+P0108	Signal du capteur de pression d'admission trop haut
+P0110	Circuit du capteur de température d'air d'admission
+P0112	Signal du capteur de température d'air d'admission trop bas
+P0113	Signal du capteur de température d'air d'admission trop haut
+P0115	Circuit du capteur de température du liquide de refroidissement
+P0116	Lecture du capteur de température du liquide de refroidissement hors plage
+P0117	Signal du capteur de température du liquide de refroidissement trop bas
+P0118	Signal du capteur de température du liquide de refroidissement trop haut
+P0120	Circuit du capteur de position du papillon
+P0121	Lecture du capteur de position du papillon hors plage
+P0122	Signal du capteur de position du papillon trop bas
+P0123	Signal du capteur de position du papillon trop haut
+P0125	Le moteur met trop de temps à se réchauffer pour la régulation du carburant
+P0128	Le moteur reste plus froid que le thermostat ne devrait le permettre
+P0130	Circuit de la sonde à oxygène (rangée 1, sonde 1)
+P0131	Tension de la sonde à oxygène trop basse (rangée 1, sonde 1)
+P0132	Tension de la sonde à oxygène trop haute (rangée 1, sonde 1)
+P0133	Réponse lente de la sonde à oxygène (rangée 1, sonde 1)
+P0134	Aucune activité de la sonde à oxygène (rangée 1, sonde 1)
+P0135	Défaut du chauffage de la sonde à oxygène (rangée 1, sonde 1)
+P0136	Circuit de la sonde à oxygène (rangée 1, sonde 2)
+P0137	Tension de la sonde à oxygène trop basse (rangée 1, sonde 2)
+P0138	Tension de la sonde à oxygène trop haute (rangée 1, sonde 2)
+P0140	Aucune activité de la sonde à oxygène (rangée 1, sonde 2)
+P0141	Défaut du chauffage de la sonde à oxygène (rangée 1, sonde 2)
+P0150	Circuit de la sonde à oxygène (rangée 2, sonde 1)
+P0151	Tension de la sonde à oxygène trop basse (rangée 2, sonde 1)
+P0153	Réponse lente de la sonde à oxygène (rangée 2, sonde 1)
+P0155	Défaut du chauffage de la sonde à oxygène (rangée 2, sonde 1)
+P0161	Défaut du chauffage de la sonde à oxygène (rangée 2, sonde 2)
+P0171	Mélange trop pauvre (rangée 1)
+P0172	Mélange trop riche (rangée 1)
+P0174	Mélange trop pauvre (rangée 2)
+P0175	Mélange trop riche (rangée 2)
+P0190	Circuit du capteur de pression de la rampe d'injection
+P0200	Circuit des injecteurs
+P0201	Circuit de l'injecteur, cylindre 1
+P0202	Circuit de l'injecteur, cylindre 2
+P0203	Circuit de l'injecteur, cylindre 3
+P0204	Circuit de l'injecteur, cylindre 4
+P0217	Surchauffe du moteur
+P0219	Surrégime du moteur
+P0230	Circuit primaire de la pompe à carburant
+P0234	Surpression du turbo ou du compresseur
+P0299	Pression insuffisante du turbo ou du compresseur
+P0300	Ratés d'allumage aléatoires sur plusieurs cylindres
+P0301	Raté d'allumage, cylindre 1
+P0302	Raté d'allumage, cylindre 2
+P0303	Raté d'allumage, cylindre 3
+P0304	Raté d'allumage, cylindre 4
+P0305	Raté d'allumage, cylindre 5
+P0306	Raté d'allumage, cylindre 6
+P0307	Raté d'allumage, cylindre 7
+P0308	Raté d'allumage, cylindre 8
+P0325	Circuit du capteur de cliquetis (rangée 1)
+P0327	Signal du capteur de cliquetis trop bas (rangée 1)
+P0335	Circuit du capteur de position du vilebrequin
+P0336	Lecture du capteur de position du vilebrequin hors plage
+P0340	Circuit du capteur de position d'arbre à cames (rangée 1)
+P0341	Lecture du capteur de position d'arbre à cames hors plage (rangée 1)
+P0351	Circuit de la bobine d'allumage A
+P0352	Circuit de la bobine d'allumage B
+P0353	Circuit de la bobine d'allumage C
+P0354	Circuit de la bobine d'allumage D
+P0400	Défaut de débit de recirculation des gaz d'échappement
+P0401	Débit de recirculation des gaz d'échappement insuffisant
+P0402	Débit de recirculation des gaz d'échappement excessif
+P0411	Débit d'injection d'air secondaire incorrect
+P0420	Efficacité du catalyseur sous le seuil (rangée 1)
+P0430	Efficacité du catalyseur sous le seuil (rangée 2)
+P0440	Défaut du système de vapeurs de carburant (EVAP)
+P0441	Débit de purge des vapeurs de carburant (EVAP) incorrect
+P0442	Petite fuite du système de vapeurs de carburant (EVAP)
+P0443	Circuit de la valve de purge des vapeurs de carburant (EVAP)
+P0446	Circuit de commande d'évent des vapeurs de carburant (EVAP)
+P0449	Circuit de la valve d'évent des vapeurs de carburant (EVAP)
+P0451	Lecture du capteur de pression du réservoir hors plage
+P0455	Grosse fuite du système de vapeurs de carburant (EVAP), souvent un bouchon d'essence mal fermé
+P0456	Très petite fuite du système de vapeurs de carburant (EVAP)
+P0457	Fuite de vapeurs de carburant (EVAP), bouchon d'essence desserré ou absent
+P0460	Circuit du capteur de niveau de carburant
+P0461	Lecture du capteur de niveau de carburant hors plage
+P0480	Circuit de commande du ventilateur de refroidissement 1
+P0500	Défaut du capteur de vitesse du véhicule
+P0505	Défaut du système de régulation du ralenti
+P0506	Régime de ralenti plus bas que prévu
+P0507	Régime de ralenti plus haut que prévu
+P0520	Circuit du capteur de pression d'huile
+P0562	Tension du système trop basse
+P0563	Tension du système trop haute
+P0600	Défaut de communication entre les modules de commande
+P0601	Défaut de mémoire du module de commande
+P0606	Défaut du processeur du module de commande
+P0700	Le système de commande de la transmission a un défaut en mémoire
+P0705	Circuit du capteur de position du levier de vitesses
+P0715	Circuit du capteur de vitesse d'entrée de la transmission
+P0720	Circuit du capteur de vitesse de sortie de la transmission
+P0730	Rapport de vitesse incorrect
+P0740	Circuit de l'embrayage du convertisseur de couple
+P0741	Embrayage du convertisseur de couple inopérant ou qui glisse
+P0750	Défaut du solénoïde de changement de vitesse A
+P0755	Défaut du solénoïde de changement de vitesse B

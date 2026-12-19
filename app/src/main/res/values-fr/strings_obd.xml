@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reading check-engine codes over OBD2 (prefix obd_). Français (Québec) -->
+<resources>
+    <string name="obd_title">Codes du témoin moteur</string>
+    <string name="obd_subtitle">Lire les codes de défaut avec un adaptateur OBD2</string>
+    <string name="obd_garage_row_hint">Nécessite un adaptateur ELM327 Bluetooth dans la prise OBD2 de la voiture</string>
+    <string name="obd_switch">Lire les codes du témoin moteur</string>
+    <string name="obd_off">Désactivé</string>
+    <string name="obd_on">Activé</string>
+    <string name="obd_about">Lit les codes que la voiture a en mémoire et indique si le témoin moteur est allumé. La lecture seulement : rien n\'est effacé, et rien n\'est diagnostiqué ni réparé. Un code désigne le système qui a signalé un problème, pas la pièce à remplacer; c\'est un mécanicien qui trouve la cause.</string>
+    <string name="obd_adapter_header">Adaptateur</string>
+    <string name="obd_adapter_footer">Branchez l\'adaptateur dans la prise OBD2 (sous le tableau de bord), mettez le contact, puis jumelez-le d\'abord dans les réglages Bluetooth du téléphone. Il apparaît habituellement sous le nom OBDII, avec le code 1234 ou 0000.</string>
+    <string name="obd_no_paired">Aucun appareil Bluetooth jumelé</string>
+    <string name="obd_no_paired_hint">Jumelez l\'adaptateur dans les réglages Bluetooth du téléphone, puis revenez.</string>
+    <string name="obd_allow_bluetooth">Autoriser Appareils à proximité</string>
+    <string name="obd_allow_bluetooth_hint">Nécessaire pour communiquer avec l\'adaptateur par Bluetooth</string>
+    <string name="obd_bluetooth_settings">Ouvrir les réglages Bluetooth</string>
+    <string name="obd_read_now">Lire les codes maintenant</string>
+    <string name="obd_reading">Lecture… quelques secondes</string>
+    <string name="obd_pick_adapter_first">Choisissez d\'abord votre adaptateur ci-dessus</string>
+    <string name="obd_for_car">Pour %1$s</string>
+    <string name="obd_result_header">Cette lecture</string>
+    <string name="obd_light_on">Témoin moteur : allumé</string>
+    <string name="obd_light_off">Témoin moteur : éteint</string>
+    <string name="obd_light_unknown">Témoin moteur : la voiture ne l\'a pas indiqué</string>
+    <string name="obd_no_codes">Aucun code en mémoire</string>
+    <string name="obd_no_codes_hint">La voiture ne signale aucun code de défaut en mémoire ni en attente.</string>
+    <string name="obd_stored_tag">En mémoire</string>
+    <string name="obd_pending_tag">En attente (vu une fois, non confirmé)</string>
+    <string name="obd_new_tag">Nouveau depuis la dernière lecture</string>
+    <string name="obd_kind_fuel_air">Dosage du carburant et de l\'air (absent de la courte liste de Driven)</string>
+    <string name="obd_kind_ignition">Allumage ou ratés (absent de la courte liste de Driven)</string>
+    <string name="obd_kind_emissions">Antipollution (absent de la courte liste de Driven)</string>
+    <string name="obd_kind_speed_idle">Vitesse du véhicule ou ralenti (absent de la courte liste de Driven)</string>
+    <string name="obd_kind_computer">Ordinateur du moteur ou ses sorties (absent de la courte liste de Driven)</string>
+    <string name="obd_kind_transmission">Transmission (absent de la courte liste de Driven)</string>
+    <string name="obd_kind_generic_other">Code générique du groupe motopropulseur absent de la courte liste de Driven</string>
+    <string name="obd_kind_manufacturer">Propre au fabricant : sa signification dépend de la marque de la voiture</string>
+    <string name="obd_kind_body">Code de carrosserie (coussins gonflables, sièges, éclairage), habituellement propre au fabricant</string>
+    <string name="obd_kind_chassis">Code de châssis (freins, direction, suspension), habituellement propre au fabricant</string>
+    <string name="obd_kind_network">Code de réseau : les ordinateurs de la voiture ont eu du mal à communiquer entre eux</string>
+    <string name="obd_kind_unknown">Code que Driven ne reconnaît pas</string>
+    <string name="obd_failed_no_car">L\'adaptateur a répondu, mais pas la voiture. Mettez le contact (idéalement moteur en marche) et vérifiez que l\'adaptateur est bien enfoncé.</string>
+    <string name="obd_failed_no_adapter">Cet appareil n\'a pas répondu comme un adaptateur OBD2. Vérifiez que c\'est le bon dans la liste.</string>
+    <string name="obd_failed_connect">Connexion à l\'adaptateur impossible. Vérifiez qu\'il est branché, à portée, et qu\'une autre appli ne l\'utilise pas.</string>
+    <string name="obd_history_header">Historique de %1$s</string>
+    <string name="obd_history_footer">Conservé sur ce téléphone seulement, jusqu\'à %1$d lectures par voiture. Ne fait pas encore partie du fichier de sauvegarde.</string>
+    <string name="obd_history_empty">Aucune lecture pour le moment</string>
+    <string name="obd_history_clean">Aucun code</string>
+    <string name="obd_history_light_on">témoin allumé</string>
+    <plurals name="obd_codes_count">
+        <item quantity="one">%1$d code signalé par la voiture</item>
+        <item quantity="other">%1$d codes signalés par la voiture</item>
+        <item quantity="many">%1$d codes signalés par la voiture</item>
+    </plurals>
+</resources>

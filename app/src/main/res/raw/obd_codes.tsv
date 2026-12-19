@@ -1,0 +1,119 @@
+P0010	Camshaft position actuator circuit (bank 1)
+P0011	Camshaft timing too advanced (bank 1)
+P0012	Camshaft timing too retarded (bank 1)
+P0014	Exhaust camshaft timing too advanced (bank 1)
+P0016	Crankshaft and camshaft positions don't agree (bank 1)
+P0030	Oxygen sensor heater circuit (bank 1, sensor 1)
+P0031	Oxygen sensor heater circuit low (bank 1, sensor 1)
+P0036	Oxygen sensor heater circuit (bank 1, sensor 2)
+P0037	Oxygen sensor heater circuit low (bank 1, sensor 2)
+P0087	Fuel rail pressure too low
+P0100	Mass air flow sensor circuit
+P0101	Mass air flow sensor reading out of range
+P0102	Mass air flow sensor signal low
+P0103	Mass air flow sensor signal high
+P0104	Mass air flow sensor signal comes and goes
+P0106	Manifold pressure sensor reading out of range
+P0107	Manifold pressure sensor signal low
+P0108	Manifold pressure sensor signal high
+P0110	Intake air temperature sensor circuit
+P0112	Intake air temperature sensor signal low
+P0113	Intake air temperature sensor signal high
+P0115	Engine coolant temperature sensor circuit
+P0116	Engine coolant temperature sensor reading out of range
+P0117	Engine coolant temperature sensor signal low
+P0118	Engine coolant temperature sensor signal high
+P0120	Throttle position sensor circuit
+P0121	Throttle position sensor reading out of range
+P0122	Throttle position sensor signal low
+P0123	Throttle position sensor signal high
+P0125	Engine takes too long to warm up enough for fuel control
+P0128	Engine runs colder than the thermostat should allow
+P0130	Oxygen sensor circuit (bank 1, sensor 1)
+P0131	Oxygen sensor voltage low (bank 1, sensor 1)
+P0132	Oxygen sensor voltage high (bank 1, sensor 1)
+P0133	Oxygen sensor responds slowly (bank 1, sensor 1)
+P0134	Oxygen sensor shows no activity (bank 1, sensor 1)
+P0135	Oxygen sensor heater fault (bank 1, sensor 1)
+P0136	Oxygen sensor circuit (bank 1, sensor 2)
+P0137	Oxygen sensor voltage low (bank 1, sensor 2)
+P0138	Oxygen sensor voltage high (bank 1, sensor 2)
+P0140	Oxygen sensor shows no activity (bank 1, sensor 2)
+P0141	Oxygen sensor heater fault (bank 1, sensor 2)
+P0150	Oxygen sensor circuit (bank 2, sensor 1)
+P0151	Oxygen sensor voltage low (bank 2, sensor 1)
+P0153	Oxygen sensor responds slowly (bank 2, sensor 1)
+P0155	Oxygen sensor heater fault (bank 2, sensor 1)
+P0161	Oxygen sensor heater fault (bank 2, sensor 2)
+P0171	Fuel mixture too lean (bank 1)
+P0172	Fuel mixture too rich (bank 1)
+P0174	Fuel mixture too lean (bank 2)
+P0175	Fuel mixture too rich (bank 2)
+P0190	Fuel rail pressure sensor circuit
+P0200	Fuel injector circuit
+P0201	Injector circuit, cylinder 1
+P0202	Injector circuit, cylinder 2
+P0203	Injector circuit, cylinder 3
+P0204	Injector circuit, cylinder 4
+P0217	Engine overheating
+P0219	Engine over-revved
+P0230	Fuel pump primary circuit
+P0234	Turbo or supercharger overboost
+P0299	Turbo or supercharger underboost
+P0300	Random misfire on several cylinders
+P0301	Misfire, cylinder 1
+P0302	Misfire, cylinder 2
+P0303	Misfire, cylinder 3
+P0304	Misfire, cylinder 4
+P0305	Misfire, cylinder 5
+P0306	Misfire, cylinder 6
+P0307	Misfire, cylinder 7
+P0308	Misfire, cylinder 8
+P0325	Knock sensor circuit (bank 1)
+P0327	Knock sensor signal low (bank 1)
+P0335	Crankshaft position sensor circuit
+P0336	Crankshaft position sensor reading out of range
+P0340	Camshaft position sensor circuit (bank 1)
+P0341	Camshaft position sensor reading out of range (bank 1)
+P0351	Ignition coil A circuit
+P0352	Ignition coil B circuit
+P0353	Ignition coil C circuit
+P0354	Ignition coil D circuit
+P0400	Exhaust gas recirculation flow fault
+P0401	Exhaust gas recirculation flow too low
+P0402	Exhaust gas recirculation flow too high
+P0411	Secondary air injection flow wrong
+P0420	Catalytic converter efficiency below threshold (bank 1)
+P0430	Catalytic converter efficiency below threshold (bank 2)
+P0440	Fuel vapour (EVAP) system fault
+P0441	Fuel vapour (EVAP) purge flow wrong
+P0442	Fuel vapour (EVAP) system small leak
+P0443	Fuel vapour (EVAP) purge valve circuit
+P0446	Fuel vapour (EVAP) vent control circuit
+P0449	Fuel vapour (EVAP) vent valve circuit
+P0451	Fuel tank pressure sensor reading out of range
+P0455	Fuel vapour (EVAP) system large leak, often a loose gas cap
+P0456	Fuel vapour (EVAP) system very small leak
+P0457	Fuel vapour (EVAP) leak, gas cap loose or missing
+P0460	Fuel level sensor circuit
+P0461	Fuel level sensor reading out of range
+P0480	Cooling fan 1 control circuit
+P0500	Vehicle speed sensor fault
+P0505	Idle control system fault
+P0506	Idle speed lower than expected
+P0507	Idle speed higher than expected
+P0520	Engine oil pressure sensor circuit
+P0562	System voltage low
+P0563	System voltage high
+P0600	Communication fault between control modules
+P0601	Control module memory fault
+P0606	Control module processor fault
+P0700	Transmission control system has a fault stored
+P0705	Transmission range sensor circuit
+P0715	Transmission input speed sensor circuit
+P0720	Transmission output speed sensor circuit
+P0730	Wrong gear ratio
+P0740	Torque converter clutch circuit
+P0741	Torque converter clutch stuck off or not holding
+P0750	Shift solenoid A fault
+P0755	Shift solenoid B fault

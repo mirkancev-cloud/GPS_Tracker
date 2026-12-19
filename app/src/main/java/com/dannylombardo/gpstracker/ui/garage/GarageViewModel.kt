@@ -114,6 +114,7 @@ sealed interface GaragePage {
     data object Privacy : GaragePage
     data object MissedDrive : GaragePage
     data object Routes : GaragePage
+    data object Obd : GaragePage
     data object RoadTrips : GaragePage
     data class RoadTripDetail(val id: Long) : GaragePage
     data class Wrapped(val period: Recap.Period) : GaragePage
