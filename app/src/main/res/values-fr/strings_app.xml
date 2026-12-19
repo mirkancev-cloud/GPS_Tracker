@@ -181,7 +181,7 @@
     <string name="app_perm_activity">Activité physique</string>
     <string name="app_perm_activity_body">Les capteurs de mouvement du téléphone détectent quand vous montez en voiture, pour qu\'un trajet démarre tout seul.</string>
     <string name="app_perm_activity_p1">Ça permet de laisser le GPS éteint le reste de la journée.</string>
-    <string name="app_perm_activity_p2">Android demande en même temps pour les notifications : c\'est la question « Qui conduisait? » après chaque trajet.</string>
+    <string name="app_perm_activity_p2">Android demande en même temps pour les notifications : c\'est la question « Étiez-vous au volant? » après chaque trajet.</string>
     <string name="app_perm_background">Position en tout temps</string>
     <string name="app_perm_background_body">Pour qu\'un trajet s\'enregistre même quand l\'appli est fermée et le téléphone dans votre poche.</string>
     <string name="app_perm_background_pick">À l\'écran suivant, choisissez « Toujours autoriser ».</string>
