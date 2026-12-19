@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -55,19 +56,19 @@ object SnowRemoval {
         val start = ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(plan.operationAt), zone)
         val clock = start.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
         val minutes = ((plan.operationAt - now) / 60_000).coerceAtLeast(0)
-        val left = if (minutes >= 90) "about ${(minutes + 30) / 60} h" else "$minutes min"
-        return "Snow removal where you parked starts at $clock (in $left). Time to move the car."
+        val left = if (minutes >= 90) Words.get("lg_snow_about_hours", (minutes + 30) / 60) else "$minutes min"
+        return Words.get("lg_snow_text", clock, left)
     }
 
     /** One line for the card once a reminder is set. */
     fun summary(plan: Plan, zone: ZoneId, today: LocalDate): String {
         val start = ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(plan.operationAt), zone)
         val day = when (start.toLocalDate()) {
-            today -> "today"
-            today.plusDays(1) -> "tomorrow"
+            today -> Words.get("lg_today_lower")
+            today.plusDays(1) -> Words.get("lg_tomorrow_lower")
             else -> start.format(DateTimeFormatter.ofPattern("EEEE"))
         }
         val lead = if (plan.leadMinutes >= 60) "${plan.leadMinutes / 60} h" else "${plan.leadMinutes} min"
-        return "Snow removal $day at ${start.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))} · reminder $lead before"
+        return Words.get("lg_snow_summary", day, start.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)), lead)
     }
 }

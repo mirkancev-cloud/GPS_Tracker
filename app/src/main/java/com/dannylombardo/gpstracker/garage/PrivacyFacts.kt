@@ -1,5 +1,7 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
+
 /**
  * The plain-words facts behind the Privacy page: what Driven keeps, which phone permissions
  * it uses and why, and the rule for the "Delete everything" confirmation. Pure Kotlin so it
@@ -27,12 +29,12 @@ object PrivacyFacts {
     data class Stored(val title: String, val amount: String, val detail: String)
 
     fun stored(counts: Counts): List<Stored> = listOf(
-        Stored("Drives and routes", plural(counts.drives, "drive") + ", " + plural(counts.routePoints, "GPS point"), "When and where each drive went, its distance and speeds."),
-        Stored("Fill-ups", plural(counts.fillUps, "fill-up"), "Litres, prices and the station's name and location."),
-        Stored("Cars", plural(counts.cars, "car"), "Names, spec sheets and odometer readings you typed in."),
-        Stored("Places", plural(counts.places, "saved place"), "Places you named, like Home and Work."),
-        Stored("Maintenance", plural(counts.maintenance, "item"), "Jobs, costs and reminders."),
-        Stored("Racing", plural(counts.racing, "run or session"), "Timed runs, tracks and laps."),
+        Stored(Words.get("lg_privacy_drives"), Words.count("lg_n_drives", counts.drives, counts.drives) + ", " + Words.count("lg_privacy_n_points", counts.routePoints, counts.routePoints), Words.get("lg_privacy_drives_detail")),
+        Stored(Words.get("lg_privacy_fill_ups"), Words.count("lg_privacy_n_fill_ups", counts.fillUps, counts.fillUps), Words.get("lg_privacy_fill_ups_detail")),
+        Stored(Words.get("lg_privacy_cars"), Words.count("lg_privacy_n_cars", counts.cars, counts.cars), Words.get("lg_privacy_cars_detail")),
+        Stored(Words.get("lg_privacy_places"), Words.count("lg_privacy_n_places", counts.places, counts.places), Words.get("lg_privacy_places_detail")),
+        Stored(Words.get("lg_privacy_maintenance"), Words.count("lg_privacy_n_items", counts.maintenance, counts.maintenance), Words.get("lg_privacy_maintenance_detail")),
+        Stored(Words.get("lg_privacy_racing"), Words.count("lg_privacy_n_racing", counts.racing, counts.racing), Words.get("lg_privacy_racing_detail")),
     )
 
     fun plural(count: Int, noun: String): String = if (count == 1) "1 $noun" else "$count ${noun}s"
@@ -50,21 +52,21 @@ object PrivacyFacts {
     data class PermissionUse(val name: String, val allowed: Boolean, val why: String)
 
     fun permissions(granted: Granted): List<PermissionUse> = listOf(
-        PermissionUse("Location", granted.location, "Measures your drives. GPS is only on while a drive is recorded."),
-        PermissionUse("Location all the time", granted.backgroundLocation, "Lets a drive start while the app is closed."),
-        PermissionUse("Physical activity", granted.activityRecognition, "The motion sensors tell the app you're in a car, so GPS can stay off otherwise."),
-        PermissionUse("Nearby devices (Bluetooth)", granted.bluetooth, "Starts a drive the moment your car connects. Only your car's name is read."),
-        PermissionUse("Notifications", granted.notifications, "The drive in progress, \"Were you driving?\" and fill-up prompts."),
-        PermissionUse("Unrestricted battery", granted.batteryUnrestricted, "Stops the phone from shutting drive detection down to save power."),
+        PermissionUse(Words.get("lg_perm_location"), granted.location, Words.get("lg_perm_location_why")),
+        PermissionUse(Words.get("lg_perm_background"), granted.backgroundLocation, Words.get("lg_perm_background_why")),
+        PermissionUse(Words.get("lg_perm_activity"), granted.activityRecognition, Words.get("lg_perm_activity_why")),
+        PermissionUse(Words.get("lg_perm_bluetooth"), granted.bluetooth, Words.get("lg_perm_bluetooth_why")),
+        PermissionUse(Words.get("lg_perm_notifications"), granted.notifications, Words.get("lg_perm_notifications_why")),
+        PermissionUse(Words.get("lg_perm_battery"), granted.batteryUnrestricted, Words.get("lg_perm_battery_why")),
     )
 
     /** The few things that ever leave the phone, so the page can say exactly what and where to. */
-    val leavesThePhone: List<String> = listOf(
-        "The coordinates of a drive's stops go to OpenStreetMap's Overpass servers to spot gas stations (off in Settings → Fuel).",
-        "Map tiles are loaded for the area a route covers, and place searches and planned routes for trips you add by hand go to OpenStreetMap services.",
-        "Only if you turn on the speed-limit check: a thinned copy of each drive's route coordinates goes to the same Overpass servers.",
-        "In Quebec, with gas prices on: the Régie de l'énergie's public price list is downloaded from the Régie, and with photo radar sites on, the public list of sites from the Quebec transport ministry. The same files for everyone: nothing about you is sent.",
-        "Only if you turn on shared gas prices: the newest price reports are downloaded from Driven's database (Google Firestore, in Montréal), the same list for everyone. Only when you report a price yourself, the station, fuel grade, price and time are sent. No account, no sign-in, no device id, not your location or drives. As with any internet request, the server sees the phone's IP address; Driven doesn't keep it.",
-        "Backups go only to the file or folder you choose.",
+    val leavesThePhone: List<String> get() = listOf(
+        Words.get("lg_leaves_stops"),
+        Words.get("lg_leaves_maps"),
+        Words.get("lg_leaves_speed_limits"),
+        Words.get("lg_leaves_quebec"),
+        Words.get("lg_leaves_shared"),
+        Words.get("lg_leaves_backups"),
     )
 }

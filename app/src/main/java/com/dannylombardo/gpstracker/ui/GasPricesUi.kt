@@ -155,7 +155,7 @@ internal fun GasPricesCard(carId: Long?, fuelUps: List<FuelUp>, modifier: Modifi
         reporting?.let { item -> ReportPriceDialog(item, grade, french, onDone = { reporting = null }) }
         if (hints.isNotEmpty()) {
             GlassCard {
-                TextstringResource(R.string.fuel_fill_now_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.fuel_fill_now_title), style = MaterialTheme.typography.titleSmall)
                 hints.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp)) }
                 Text(
                     stringResource(R.string.fuel_fill_now_note),

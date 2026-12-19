@@ -36,11 +36,11 @@ object WeeklyDigest {
         if (summary.driveCount == 0) return null
         // In the units picked in Settings. Short weeks keep a decimal so "0 km" never shows for a real drive.
         val distance = Units.distanceText(summary.distanceMeters, locale, decimals = if (Units.distance(summary.distanceMeters) < 10) 1 else 0)
-        val drives = if (summary.driveCount == 1) "1 drive" else "${summary.driveCount} drives"
+        val drives = Words.count("lg_n_drives", summary.driveCount, summary.driveCount)
         val parts = mutableListOf(distance, drives)
         if (summary.moneySpent > 0) {
-            parts += "${Units.money(summary.moneySpent, locale, maxDecimals = 0)} on fuel"
+            parts += Words.get("lg_weekly_on_fuel", Units.money(summary.moneySpent, locale, maxDecimals = 0))
         }
-        return "Last week: " + parts.joinToString(", ")
+        return Words.get("lg_weekly_text", parts.joinToString(", "))
     }
 }

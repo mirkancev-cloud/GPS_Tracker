@@ -58,6 +58,6 @@ object FirstDriveMoment {
     fun text(distanceMeters: Double, durationMillis: Long): String {
         val minutes = (durationMillis / 60_000).coerceAtLeast(1)
         val time = if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
-        return "${Units.distanceText(distanceMeters)} in $time, logged without you touching the phone. Tap to see the route."
+        return Words.get("lg_first_drive_text", Units.distanceText(distanceMeters), time)
     }
 }

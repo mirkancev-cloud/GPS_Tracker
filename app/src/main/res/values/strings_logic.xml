@@ -84,4 +84,223 @@
     <string name="lg_job_inspection">Safety inspection</string>
     <string name="lg_job_wash">Wash &amp; detail</string>
     <string name="lg_job_other">Other</string>
+    <!-- Counts and days -->
+    <plurals name="lg_n_drives">
+        <item quantity="one">%1$d drive</item>
+        <item quantity="other">%1$d drives</item>
+    </plurals>
+    <string name="lg_today">Today</string>
+    <string name="lg_yesterday">Yesterday</string>
+    <string name="lg_today_lower">today</string>
+    <string name="lg_tomorrow_lower">tomorrow</string>
+    <!-- Garage reminders (notifications) -->
+    <string name="lg_garage_channel">Garage reminders</string>
+    <string name="lg_garage_channel_detail">Maintenance coming due, low fuel and the monthly fuel budget</string>
+    <plurals name="lg_recall_found">
+        <item quantity="one">A new recall is listed for %2$s</item>
+        <item quantity="other">%1$d new recalls are listed for %2$s</item>
+    </plurals>
+    <string name="lg_recall_detail">From %1$s, by make, model and year. Check with a dealer whether it applies to your car.</string>
+    <string name="lg_for_car">for %1$s</string>
+    <string name="lg_glovebox_detail">Open the Glovebox to update the date once it\'s renewed.</string>
+    <string name="lg_due_now">Due now</string>
+    <string name="lg_due_in_distance">Due in %1$s</string>
+    <string name="lg_due_in_days">Due in %1$d days</string>
+    <string name="lg_due_soon">Due soon</string>
+    <string name="lg_on_car">on %1$s</string>
+    <string name="lg_due_detail">%1$s. Tap to log it when it\'s done.</string>
+    <string name="lg_low_fuel_title">Time to fill up</string>
+    <string name="lg_low_fuel_detail">About %1$s left in the tank, going by your usual consumption.</string>
+    <string name="lg_budget_used_title">Fuel budget used up</string>
+    <string name="lg_budget_used_detail">You\'ve spent %1$s of %2$s this month.</string>
+    <string name="lg_budget_80_title">80% of your fuel budget</string>
+    <string name="lg_budget_80_detail">%1$s left for the next %2$d days.</string>
+    <!-- Drives to sort -->
+    <string name="lg_sort_channel">Drives to sort</string>
+    <string name="lg_sort_channel_detail">Evening reminder when today\'s drives aren\'t marked business or personal</string>
+    <string name="lg_sort_title">Business or personal?</string>
+    <string name="lg_sort_text">%1$s today (%2$s) not marked business or personal. One tap each.</string>
+    <!-- Weekly summary -->
+    <string name="lg_weekly_channel">Weekly summary</string>
+    <string name="lg_weekly_channel_detail">Monday morning: last week\'s kilometres, drives and fuel spend</string>
+    <string name="lg_weekly_title">Your week on the road</string>
+    <string name="lg_weekly_on_fuel">%1$s on fuel</string>
+    <string name="lg_weekly_text">Last week: %1$s</string>
+    <!-- First drive -->
+    <string name="lg_first_drive_text">%1$s in %2$s, logged without you touching the phone. Tap to see the route.</string>
+    <!-- Snow removal reminder -->
+    <string name="lg_snow_channel">Snow removal</string>
+    <string name="lg_snow_channel_detail">The reminder you set to move the car before snow removal</string>
+    <string name="lg_snow_title">Move the car: snow removal</string>
+    <string name="lg_snow_about_hours">about %1$d h</string>
+    <string name="lg_snow_text">Snow removal where you parked starts at %1$s (in %2$s). Time to move the car.</string>
+    <string name="lg_snow_summary">Snow removal %1$s at %2$s · reminder %3$s before</string>
+    <!-- Time to leave -->
+    <string name="lg_leave_regular">your regular drive</string>
+    <string name="lg_leave_channel">Time to leave</string>
+    <string name="lg_leave_channel_detail">A reminder at your usual leaving time for a regular route</string>
+    <string name="lg_leave_title">About time to leave</string>
+    <string name="lg_leave_text">You usually leave for %1$s around %2$s. The drive usually takes about %3$d min.</string>
+    <!-- Glovebox dates -->
+    <string name="lg_paper_insurance">Insurance renewal</string>
+    <string name="lg_paper_registration">Registration</string>
+    <string name="lg_paper_licence">Driver\'s licence</string>
+    <string name="lg_paper_overdue">%1$s was due %2$d days ago</string>
+    <string name="lg_paper_today">%1$s is due today</string>
+    <string name="lg_paper_tomorrow">%1$s is due tomorrow</string>
+    <string name="lg_paper_in_days">%1$s is due in %2$d days</string>
+    <!-- Home-screen widgets -->
+    <string name="lg_widget_no_drives">No drives yet</string>
+    <string name="lg_widget_no_last">Last drive: none yet</string>
+    <string name="lg_widget_top">top %1$d km/h</string>
+    <string name="lg_widget_last_drive">Last drive</string>
+    <!-- Pump photo -->
+    <string name="lg_pump_cant_open">Couldn\'t open the photo.</string>
+    <string name="lg_pump_not_ready">Text reading isn\'t ready yet: Google Play services is still setting it up. Try again in a minute.</string>
+    <string name="lg_pump_cant_read">Couldn\'t read the photo.</string>
+    <!-- Privacy page -->
+    <string name="lg_privacy_drives">Drives and routes</string>
+    <string name="lg_privacy_drives_detail">When and where each drive went, its distance and speeds.</string>
+    <plurals name="lg_privacy_n_points">
+        <item quantity="one">%1$d GPS point</item>
+        <item quantity="other">%1$d GPS points</item>
+    </plurals>
+    <string name="lg_privacy_fill_ups">Fill-ups</string>
+    <plurals name="lg_privacy_n_fill_ups">
+        <item quantity="one">%1$d fill-up</item>
+        <item quantity="other">%1$d fill-ups</item>
+    </plurals>
+    <string name="lg_privacy_fill_ups_detail">Litres, prices and the station\'s name and location.</string>
+    <string name="lg_privacy_cars">Cars</string>
+    <plurals name="lg_privacy_n_cars">
+        <item quantity="one">%1$d car</item>
+        <item quantity="other">%1$d cars</item>
+    </plurals>
+    <string name="lg_privacy_cars_detail">Names, spec sheets and odometer readings you typed in.</string>
+    <string name="lg_privacy_places">Places</string>
+    <plurals name="lg_privacy_n_places">
+        <item quantity="one">%1$d saved place</item>
+        <item quantity="other">%1$d saved places</item>
+    </plurals>
+    <string name="lg_privacy_places_detail">Places you named, like Home and Work.</string>
+    <string name="lg_privacy_maintenance">Maintenance</string>
+    <plurals name="lg_privacy_n_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="lg_privacy_maintenance_detail">Jobs, costs and reminders.</string>
+    <string name="lg_privacy_racing">Racing</string>
+    <plurals name="lg_privacy_n_racing">
+        <item quantity="one">%1$d run or session</item>
+        <item quantity="other">%1$d run or sessions</item>
+    </plurals>
+    <string name="lg_privacy_racing_detail">Timed runs, tracks and laps.</string>
+    <string name="lg_perm_location">Location</string>
+    <string name="lg_perm_location_why">Measures your drives. GPS is only on while a drive is recorded.</string>
+    <string name="lg_perm_background">Location all the time</string>
+    <string name="lg_perm_background_why">Lets a drive start while the app is closed.</string>
+    <string name="lg_perm_activity">Physical activity</string>
+    <string name="lg_perm_activity_why">The motion sensors tell the app you\'re in a car, so GPS can stay off otherwise.</string>
+    <string name="lg_perm_bluetooth">Nearby devices (Bluetooth)</string>
+    <string name="lg_perm_bluetooth_why">Starts a drive the moment your car connects. Only your car\'s name is read.</string>
+    <string name="lg_perm_notifications">Notifications</string>
+    <string name="lg_perm_notifications_why">The drive in progress, \"Were you driving?\" and fill-up prompts.</string>
+    <string name="lg_perm_battery">Unrestricted battery</string>
+    <string name="lg_perm_battery_why">Stops the phone from shutting drive detection down to save power.</string>
+    <string name="lg_leaves_stops">The coordinates of a drive\'s stops go to OpenStreetMap\'s Overpass servers to spot gas stations (off in Settings → Fuel).</string>
+    <string name="lg_leaves_maps">Map tiles are loaded for the area a route covers, and place searches and planned routes for trips you add by hand go to OpenStreetMap services.</string>
+    <string name="lg_leaves_speed_limits">Only if you turn on the speed-limit check: a thinned copy of each drive\'s route coordinates goes to the same Overpass servers.</string>
+    <string name="lg_leaves_quebec">In Quebec, with gas prices on: the Régie de l\'énergie\'s public price list is downloaded from the Régie, and with photo radar sites on, the public list of sites from the Quebec transport ministry. The same files for everyone: nothing about you is sent.</string>
+    <string name="lg_leaves_shared">Only if you turn on shared gas prices: the newest price reports are downloaded from Driven\'s database (Google Firestore, in Montréal), the same list for everyone. Only when you report a price yourself, the station, fuel grade, price and time are sent. No account, no sign-in, no device id, not your location or drives. As with any internet request, the server sees the phone\'s IP address; Driven doesn\'t keep it.</string>
+    <string name="lg_leaves_backups">Backups go only to the file or folder you choose.</string>
+    <!-- Driving score tips -->
+    <string name="lg_tip_keep_title">Keep it up</string>
+    <string name="lg_tip_keep_detail">Your recent drives are smooth: almost no hard braking or launches and little time over 120 km/h.</string>
+    <string name="lg_tip_points">about %1$d points a drive</string>
+    <string name="lg_tip_brake_title">Brake earlier and softer</string>
+    <plurals name="lg_tip_brake_detail">
+        <item quantity="one">%1$d hard brake in your last %2$s cost %3$s. Keep a 3-second gap, look further up the road, and lift off early when lights change.</item>
+        <item quantity="other">%1$d hard brakes in your last %2$s cost %3$s. Keep a 3-second gap, look further up the road, and lift off early when lights change.</item>
+    </plurals>
+    <string name="lg_tip_launch_title">Roll on the throttle</string>
+    <plurals name="lg_tip_launch_detail">
+        <item quantity="one">%1$d hard launch in your last %2$s cost %3$s. Squeeze the pedal over two or three seconds when pulling away; it saves fuel too.</item>
+        <item quantity="other">%1$d hard launches in your last %2$s cost %3$s. Squeeze the pedal over two or three seconds when pulling away; it saves fuel too.</item>
+    </plurals>
+    <string name="lg_tip_speed_title">Ease off on the highway</string>
+    <string name="lg_tip_speed_detail">%1$d min over 120 km/h in your last %2$s cost %3$s. Setting cruise control at the limit keeps the score up and the fuel bill down.</string>
+    <string name="lg_tip_night_title">Take extra care at night</string>
+    <string name="lg_tip_night_detail">Night driving is the only thing costing points (%1$s). When you can, drive in daylight; when you can\'t, slow down a little and keep a longer gap.</string>
+    <!-- Badges -->
+    <string name="lg_badge_first">Keys in the ignition</string>
+    <string name="lg_badge_first_how">Record your first drive</string>
+    <string name="lg_badge_km100">Century</string>
+    <string name="lg_badge_km100_how">Drive 100 km</string>
+    <string name="lg_badge_km1000">Grand tourer</string>
+    <string name="lg_badge_km1000_how">Drive 1,000 km</string>
+    <string name="lg_badge_km10000">High miler</string>
+    <string name="lg_badge_km10000_how">Drive 10,000 km</string>
+    <string name="lg_badge_roadtrip">Road trip</string>
+    <string name="lg_badge_roadtrip_how">One drive of 300 km or more</string>
+    <string name="lg_badge_ton">Ton up</string>
+    <string name="lg_badge_ton_how">Hit 100 km/h</string>
+    <string name="lg_badge_marathon">Iron butt</string>
+    <string name="lg_badge_marathon_how">Two hours behind the wheel in one drive</string>
+    <string name="lg_badge_night">Night rider</string>
+    <string name="lg_badge_night_how">10 drives starting after 10 PM</string>
+    <string name="lg_badge_early">Dawn patrol</string>
+    <string name="lg_badge_early_how">3 drives starting before 6 AM</string>
+    <string name="lg_badge_smooth">Smooth operator</string>
+    <string name="lg_badge_smooth_how">5 drives of 20 km+ scoring 95 or more</string>
+    <string name="lg_badge_weekend">Weekend warrior</string>
+    <string name="lg_badge_weekend_how">200 km in one weekend</string>
+    <string name="lg_badge_streak">Daily driver</string>
+    <string name="lg_badge_streak_how">Drive 7 days in a row</string>
+    <string name="lg_badge_pit">Pit crew</string>
+    <string name="lg_badge_pit_how">Log 10 fill-ups</string>
+    <string name="lg_badge_wrench">Grease monkey</string>
+    <string name="lg_badge_wrench_how">Log 3 maintenance jobs</string>
+    <string name="lg_badge_regular">Regular</string>
+    <string name="lg_badge_regular_how">Record 100 drives</string>
+    <!-- Fuel gauge -->
+    <string name="lg_gauge_empty">Running on empty</string>
+    <string name="lg_gauge_nearly_empty">Nearly empty</string>
+    <string name="lg_gauge_quarter">About a quarter tank</string>
+    <string name="lg_gauge_half">About half a tank</string>
+    <string name="lg_gauge_three_quarters">About three quarters</string>
+    <string name="lg_gauge_full">Full, or close to it</string>
+    <!-- Winter fuel economy -->
+    <string name="lg_winter_fuel_1">A cold engine runs rich until it warms up, and short winter trips never get there.</string>
+    <string name="lg_winter_fuel_2">Winter gasoline has a little less energy per litre.</string>
+    <string name="lg_winter_fuel_3">Winter tires, cold thick oil and slush all add drag; tire pressure drops in the cold too.</string>
+    <string name="lg_winter_fuel_4">Idling to warm up or defrost burns fuel without adding kilometres.</string>
+    <!-- Fuel economy drop -->
+    <string name="lg_economy_drop_1">Tire pressure: a few PSI low adds drag. Free to check at any gas station.</string>
+    <string name="lg_economy_drop_2">Engine air filter: a clogged one makes the engine work harder. A few minutes to swap.</string>
+    <string name="lg_economy_drop_3">Spark plugs: worn plugs waste fuel, mostly on older or high-mileage engines.</string>
+    <string name="lg_economy_drop_4">Oxygen sensor: a tired one makes the engine run rich, often with a check-engine light.</string>
+    <!-- Winter tires -->
+    <string name="lg_winter_tires_book">Book your winter tire swap</string>
+    <string name="lg_winter_tires_book_tomorrow">Winter tires are required in Quebec from December 1, tomorrow. Garages fill up in November, so book early.</string>
+    <string name="lg_winter_tires_book_days">Winter tires are required in Quebec from December 1, in %1$d days. Garages fill up in November, so book early.</string>
+    <string name="lg_winter_tires_swap_back">You can swap back to summer tires</string>
+    <string name="lg_winter_tires_swap_back_detail">Winter tires were required until March 15. Swapping back once it stays above 7°C saves the winter set and some fuel.</string>
+    <!-- Regular routes -->
+    <string name="lg_route_usual">About the usual time</string>
+    <string name="lg_route_longer">%1$d min longer than usual</string>
+    <string name="lg_route_shorter">%1$d min shorter than usual</string>
+    <!-- A driver's week (shared summary) -->
+    <string name="lg_driver_week_header">%1$s\'s week of driving, %2$s to %3$s</string>
+    <string name="lg_driver_week_none">No drives this week.</string>
+    <plurals name="lg_driver_week_line">
+        <item quantity="one">%1$s km over %2$d drive, %3$s behind the wheel</item>
+        <item quantity="other">%1$s km over %2$d drives, %3$s behind the wheel</item>
+    </plurals>
+    <string name="lg_driver_week_score">Driving score: %1$d out of 100</string>
+    <string name="lg_driver_week_events">Hard brakes: %1$d, hard launches: %2$d</string>
+    <string name="lg_driver_week_over">Minutes over 120 km/h: %1$d</string>
+    <string name="lg_driver_week_never_over">Never over 120 km/h</string>
+    <string name="lg_driver_week_shared">Shared from Driven by %1$s.</string>
+    <!-- Fuel split -->
+    <string name="lg_fuel_split">Our %1$s km drive used about %2$s of fuel. Split %3$d ways, that\'s %4$s each.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -53,9 +54,9 @@ object RouteRecords {
             get() {
                 val minutes = (abs(differenceMillis) / 60_000.0).roundToLong()
                 return when {
-                    isAboutUsual(differenceMillis, route.usualMillis) || minutes == 0L -> "About the usual time"
-                    differenceMillis > 0 -> "$minutes min longer than usual"
-                    else -> "$minutes min shorter than usual"
+                    isAboutUsual(differenceMillis, route.usualMillis) || minutes == 0L -> Words.get("lg_route_usual")
+                    differenceMillis > 0 -> Words.get("lg_route_longer", minutes)
+                    else -> Words.get("lg_route_shorter", minutes)
                 }
             }
     }

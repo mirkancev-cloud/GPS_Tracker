@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import com.dannylombardo.gpstracker.data.FuelEconomy
 import java.time.Instant
 import java.time.ZoneId
@@ -32,11 +33,11 @@ object WinterFuel {
     )
 
     /** Why, in plain words. */
-    val reasons: List<String> = listOf(
-        "A cold engine runs rich until it warms up, and short winter trips never get there.",
-        "Winter gasoline has a little less energy per litre.",
-        "Winter tires, cold thick oil and slush all add drag; tire pressure drops in the cold too.",
-        "Idling to warm up or defrost burns fuel without adding kilometres.",
+    val reasons: List<String> get() = listOf(
+        Words.get("lg_winter_fuel_1"),
+        Words.get("lg_winter_fuel_2"),
+        Words.get("lg_winter_fuel_3"),
+        Words.get("lg_winter_fuel_4"),
     )
 
     fun penalty(intervals: List<FuelEconomy.Interval>, pricePerLitre: Double?, zone: ZoneId): Penalty? {

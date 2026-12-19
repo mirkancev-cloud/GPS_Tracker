@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import java.util.Locale
 import kotlin.math.ceil
 
@@ -25,6 +26,6 @@ object FuelSplit {
     /** What goes in the message: "Our 42 km drive used about $8.40 of fuel. Split 3 ways, that's $2.80 each." */
     fun message(distanceMeters: Double, cost: Double, people: Int, money: (Double) -> String): String {
         val km = String.format(Locale.getDefault(), "%.0f", distanceMeters / 1000)
-        return "Our $km km drive used about ${money(cost)} of fuel. Split $people ways, that's ${money(share(cost, people))} each."
+        return Words.get("lg_fuel_split", km, money(cost), people, money(share(cost, people)))
     }
 }

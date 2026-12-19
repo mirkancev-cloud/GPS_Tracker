@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -41,8 +42,8 @@ object GarageReminders {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) != null) return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Garage reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Maintenance coming due, low fuel and the monthly fuel budget"
+            NotificationChannel(CHANNEL, Words.get("lg_garage_channel"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = Words.get("lg_garage_channel_detail")
             },
         )
     }
@@ -67,8 +68,8 @@ object GarageReminders {
         notify(
             context,
             ID_RECALL_BASE + (carId % 100).toInt(),
-            if (count == 1) "A new recall is listed for $carName" else "$count new recalls are listed for $carName",
-            "From ${Recalls.SOURCE}, by make, model and year. Check with a dealer whether it applies to your car.",
+            Words.count("lg_recall_found", count, count, carName),
+            Words.get("lg_recall_detail", Recalls.SOURCE),
         )
     }
 
@@ -83,8 +84,8 @@ object GarageReminders {
             val due = GloveboxDates.toRemind(box, now, ZoneId.systemDefault())
             if (due.isEmpty()) continue
             due.forEach { (d, _) ->
-                val car = cars[box.carId]?.let { " for $it" } ?: ""
-                notify(context, ID_GLOVEBOX_BASE + (box.carId % 100).toInt() * 3 + d.paper.ordinal, GloveboxDates.text(d) + car, "Open the Glovebox to update the date once it's renewed.")
+                val car = cars[box.carId]?.let { " " + Words.get("lg_for_car", it) } ?: ""
+                notify(context, ID_GLOVEBOX_BASE + (box.carId % 100).toInt() * 3 + d.paper.ordinal, GloveboxDates.text(d) + car, Words.get("lg_glovebox_detail"))
             }
             val marks = (box.reminded?.split(',').orEmpty() + due.map { it.second }).filter { it.isNotBlank() }.takeLast(20)
             dao.saveGlovebox(box.copy(reminded = marks.joinToString(",")))
@@ -120,13 +121,13 @@ object GarageReminders {
             val status = Maintenance.status(item, trips, now, ZoneId.systemDefault())
             if (status.state == Maintenance.State.OK) continue
             val left = when {
-                status.state == Maintenance.State.DUE -> "Due now"
-                status.kmLeft != null && (status.daysLeft == null || status.kmLeft < 1_000) -> "Due in ${com.dannylombardo.gpstracker.data.Units.distanceText(status.kmLeft * 1000, decimals = 0)}"
-                status.daysLeft != null -> "Due in ${status.daysLeft} days"
-                else -> "Due soon"
+                status.state == Maintenance.State.DUE -> Words.get("lg_due_now")
+                status.kmLeft != null && (status.daysLeft == null || status.kmLeft < 1_000) -> Words.get("lg_due_in_distance", com.dannylombardo.gpstracker.data.Units.distanceText(status.kmLeft * 1000, decimals = 0))
+                status.daysLeft != null -> Words.get("lg_due_in_days", status.daysLeft)
+                else -> Words.get("lg_due_soon")
             }
-            val car = cars[item.carId]?.let { " on $it" } ?: ""
-            notify(context, ID_MAINTENANCE_BASE + (item.id % 500).toInt(), "${item.name}$car", "$left. Tap to log it when it's done.")
+            val car = cars[item.carId]?.let { " " + Words.get("lg_on_car", it) } ?: ""
+            notify(context, ID_MAINTENANCE_BASE + (item.id % 500).toInt(), "${item.name}$car", Words.get("lg_due_detail", left))
             dao.setReminded(item.id, now)
         }
     }
@@ -148,8 +149,8 @@ object GarageReminders {
         notify(
             context,
             ID_LOW_FUEL,
-            "Time to fill up",
-            "About ${com.dannylombardo.gpstracker.data.Units.distanceText(range.kmLeft * 1000, decimals = 0)} left in the tank, going by your usual consumption.",
+            Words.get("lg_low_fuel_title"),
+            Words.get("lg_low_fuel_detail", com.dannylombardo.gpstracker.data.Units.distanceText(range.kmLeft * 1000, decimals = 0)),
         )
         GaragePrefs.setLowFuelSentFor(context, lastFull.id)
     }
@@ -170,9 +171,9 @@ object GarageReminders {
         val mark = "$month:$level"
         if (sent == mark || (level == 80 && sent == "$month:100")) return
         if (level == 100) {
-            notify(context, ID_BUDGET, "Fuel budget used up", "You've spent ${money.format(budget.spent)} of ${money.format(amount)} this month.")
+            notify(context, ID_BUDGET, Words.get("lg_budget_used_title"), Words.get("lg_budget_used_detail", money.format(budget.spent), money.format(amount)))
         } else {
-            notify(context, ID_BUDGET, "80% of your fuel budget", "${money.format(budget.left)} left for the next ${budget.daysLeft} days.")
+            notify(context, ID_BUDGET, Words.get("lg_budget_80_title"), Words.get("lg_budget_80_detail", money.format(budget.left), budget.daysLeft))
         }
         GaragePrefs.setBudgetAlertSent(context, mark)
     }

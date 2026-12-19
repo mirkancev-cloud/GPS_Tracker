@@ -45,7 +45,7 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
     if (!agreed) {
         AlertDialog(
             onDismissRequest = onDone,
-            title = { TextstringResource(R.string.fuel_shared_terms_title) },
+            title = { Text(stringResource(R.string.fuel_shared_terms_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SharedPrices.terms(french).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
@@ -55,7 +55,7 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
                 TextButton(onClick = {
                     SharedPriceStore.acceptTerms(context)
                     agreed = true
-                }) { TextstringResource(R.string.fuel_shared_agree) }
+                }) { Text(stringResource(R.string.fuel_shared_agree)) }
             },
             dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.fuel_cancel)) } },
         )
@@ -69,7 +69,7 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
     val gradeName = grade.label
     AlertDialog(
         onDismissRequest = onDone,
-        title = { TextstringResource(R.string.fuel_shared_report_title) },
+        title = { Text(stringResource(R.string.fuel_shared_report_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -79,7 +79,7 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it.take(6) },
-                    label = { TextstringResource(R.string.fuel_shared_price_label) },
+                    label = { Text(stringResource(R.string.fuel_shared_price_label)) },
                     suffix = { Text("¢") },
                     singleLine = true,
                     isError = price == null || problem != null,
@@ -113,7 +113,7 @@ internal fun ReportPriceDialog(item: QuebecGasPrices.Nearby, grade: FuelGrade, f
                         onDone()
                     }
                 },
-            ) { TextstringResource(R.string.fuel_shared_share) }
+            ) { Text(stringResource(R.string.fuel_shared_share)) }
         },
         dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.fuel_cancel)) } },
     )

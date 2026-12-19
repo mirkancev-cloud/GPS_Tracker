@@ -84,4 +84,223 @@
     <string name="lg_job_inspection">Inspection de sécurité</string>
     <string name="lg_job_wash">Lavage et esthétique</string>
     <string name="lg_job_other">Autre</string>
+    <!-- Counts and days -->
+    <plurals name="lg_n_drives">
+        <item quantity="one">%1$d trajet</item>
+        <item quantity="other">%1$d trajets</item>
+    </plurals>
+    <string name="lg_today">Aujourd\'hui</string>
+    <string name="lg_yesterday">Hier</string>
+    <string name="lg_today_lower">aujourd\'hui</string>
+    <string name="lg_tomorrow_lower">demain</string>
+    <!-- Garage reminders (notifications) -->
+    <string name="lg_garage_channel">Rappels du garage</string>
+    <string name="lg_garage_channel_detail">Entretien à venir, niveau d\'essence bas et budget d\'essence du mois</string>
+    <plurals name="lg_recall_found">
+        <item quantity="one">Un nouveau rappel est inscrit pour %2$s</item>
+        <item quantity="other">%1$d nouveaux rappels sont inscrits pour %2$s</item>
+    </plurals>
+    <string name="lg_recall_detail">Source : %1$s, par marque, modèle et année. Vérifiez auprès d\'un concessionnaire si cela s\'applique à votre voiture.</string>
+    <string name="lg_for_car">pour %1$s</string>
+    <string name="lg_glovebox_detail">Ouvrez la Boîte à gants pour mettre la date à jour après le renouvellement.</string>
+    <string name="lg_due_now">À faire maintenant</string>
+    <string name="lg_due_in_distance">À faire dans %1$s</string>
+    <string name="lg_due_in_days">À faire dans %1$d jours</string>
+    <string name="lg_due_soon">À faire bientôt</string>
+    <string name="lg_on_car">sur %1$s</string>
+    <string name="lg_due_detail">%1$s. Touchez pour l\'inscrire une fois fait.</string>
+    <string name="lg_low_fuel_title">C\'est le temps de faire le plein</string>
+    <string name="lg_low_fuel_detail">Il reste environ %1$s dans le réservoir, selon votre consommation habituelle.</string>
+    <string name="lg_budget_used_title">Budget d\'essence épuisé</string>
+    <string name="lg_budget_used_detail">Vous avez dépensé %1$s sur %2$s ce mois-ci.</string>
+    <string name="lg_budget_80_title">80 % de votre budget d\'essence</string>
+    <string name="lg_budget_80_detail">Il reste %1$s pour les %2$d prochains jours.</string>
+    <!-- Drives to sort -->
+    <string name="lg_sort_channel">Trajets à classer</string>
+    <string name="lg_sort_channel_detail">Rappel du soir quand les trajets du jour ne sont pas classés affaires ou personnel</string>
+    <string name="lg_sort_title">Affaires ou personnel ?</string>
+    <string name="lg_sort_text">%1$s aujourd\'hui (%2$s) sans mention affaires ou personnel. Un toucher chacun.</string>
+    <!-- Weekly summary -->
+    <string name="lg_weekly_channel">Résumé de la semaine</string>
+    <string name="lg_weekly_channel_detail">Lundi matin : kilomètres, trajets et dépenses d\'essence de la semaine dernière</string>
+    <string name="lg_weekly_title">Votre semaine sur la route</string>
+    <string name="lg_weekly_on_fuel">%1$s d\'essence</string>
+    <string name="lg_weekly_text">Semaine dernière : %1$s</string>
+    <!-- First drive -->
+    <string name="lg_first_drive_text">%1$s en %2$s, enregistré sans que vous touchiez au téléphone. Touchez pour voir le parcours.</string>
+    <!-- Snow removal reminder -->
+    <string name="lg_snow_channel">Déneigement</string>
+    <string name="lg_snow_channel_detail">Le rappel que vous avez réglé pour déplacer la voiture avant le déneigement</string>
+    <string name="lg_snow_title">Déplacez la voiture : déneigement</string>
+    <string name="lg_snow_about_hours">environ %1$d h</string>
+    <string name="lg_snow_text">Le déneigement commence à %1$s là où vous êtes stationné (dans %2$s). C\'est le temps de déplacer la voiture.</string>
+    <string name="lg_snow_summary">Déneigement %1$s à %2$s · rappel %3$s avant</string>
+    <!-- Time to leave -->
+    <string name="lg_leave_regular">votre trajet habituel</string>
+    <string name="lg_leave_channel">Heure de partir</string>
+    <string name="lg_leave_channel_detail">Un rappel à votre heure de départ habituelle pour un trajet régulier</string>
+    <string name="lg_leave_title">C\'est presque l\'heure de partir</string>
+    <string name="lg_leave_text">Vous partez d\'habitude pour %1$s vers %2$s. Le trajet prend d\'habitude environ %3$d min.</string>
+    <!-- Glovebox dates -->
+    <string name="lg_paper_insurance">Renouvellement de l\'assurance</string>
+    <string name="lg_paper_registration">Immatriculation</string>
+    <string name="lg_paper_licence">Permis de conduire</string>
+    <string name="lg_paper_overdue">%1$s : échéance dépassée depuis %2$d jours</string>
+    <string name="lg_paper_today">%1$s : échéance aujourd\'hui</string>
+    <string name="lg_paper_tomorrow">%1$s : échéance demain</string>
+    <string name="lg_paper_in_days">%1$s : échéance dans %2$d jours</string>
+    <!-- Home-screen widgets -->
+    <string name="lg_widget_no_drives">Aucun trajet pour l\'instant</string>
+    <string name="lg_widget_no_last">Dernier trajet : aucun pour l\'instant</string>
+    <string name="lg_widget_top">max. %1$d km/h</string>
+    <string name="lg_widget_last_drive">Dernier trajet</string>
+    <!-- Pump photo -->
+    <string name="lg_pump_cant_open">Impossible d\'ouvrir la photo.</string>
+    <string name="lg_pump_not_ready">La lecture de texte n\'est pas encore prête : les services Google Play sont en train de l\'installer. Réessayez dans une minute.</string>
+    <string name="lg_pump_cant_read">Impossible de lire la photo.</string>
+    <!-- Privacy page -->
+    <string name="lg_privacy_drives">Trajets et parcours</string>
+    <string name="lg_privacy_drives_detail">Quand et où chaque trajet est allé, sa distance et ses vitesses.</string>
+    <plurals name="lg_privacy_n_points">
+        <item quantity="one">%1$d point GPS</item>
+        <item quantity="other">%1$d points GPS</item>
+    </plurals>
+    <string name="lg_privacy_fill_ups">Pleins</string>
+    <plurals name="lg_privacy_n_fill_ups">
+        <item quantity="one">%1$d plein</item>
+        <item quantity="other">%1$d pleins</item>
+    </plurals>
+    <string name="lg_privacy_fill_ups_detail">Litres, prix, nom et emplacement de la station.</string>
+    <string name="lg_privacy_cars">Voitures</string>
+    <plurals name="lg_privacy_n_cars">
+        <item quantity="one">%1$d voiture</item>
+        <item quantity="other">%1$d voitures</item>
+    </plurals>
+    <string name="lg_privacy_cars_detail">Noms, fiches techniques et relevés d\'odomètre que vous avez entrés.</string>
+    <string name="lg_privacy_places">Lieux</string>
+    <plurals name="lg_privacy_n_places">
+        <item quantity="one">%1$d lieu enregistré</item>
+        <item quantity="other">%1$d lieux enregistrés</item>
+    </plurals>
+    <string name="lg_privacy_places_detail">Les lieux que vous avez nommés, comme Maison et Travail.</string>
+    <string name="lg_privacy_maintenance">Entretien</string>
+    <plurals name="lg_privacy_n_items">
+        <item quantity="one">%1$d élément</item>
+        <item quantity="other">%1$d éléments</item>
+    </plurals>
+    <string name="lg_privacy_maintenance_detail">Travaux, coûts et rappels.</string>
+    <string name="lg_privacy_racing">Course</string>
+    <plurals name="lg_privacy_n_racing">
+        <item quantity="one">%1$d essai ou séance</item>
+        <item quantity="other">%1$d essais ou séances</item>
+    </plurals>
+    <string name="lg_privacy_racing_detail">Essais chronométrés, pistes et tours.</string>
+    <string name="lg_perm_location">Localisation</string>
+    <string name="lg_perm_location_why">Mesure vos trajets. Le GPS n\'est allumé que pendant l\'enregistrement d\'un trajet.</string>
+    <string name="lg_perm_background">Localisation en tout temps</string>
+    <string name="lg_perm_background_why">Permet à un trajet de commencer quand l\'application est fermée.</string>
+    <string name="lg_perm_activity">Activité physique</string>
+    <string name="lg_perm_activity_why">Les capteurs de mouvement indiquent que vous êtes en voiture; le GPS peut rester éteint le reste du temps.</string>
+    <string name="lg_perm_bluetooth">Appareils à proximité (Bluetooth)</string>
+    <string name="lg_perm_bluetooth_why">Lance un trajet dès que votre voiture se connecte. Seul le nom de votre voiture est lu.</string>
+    <string name="lg_perm_notifications">Notifications</string>
+    <string name="lg_perm_notifications_why">Le trajet en cours, « Étiez-vous au volant ? » et les rappels de plein.</string>
+    <string name="lg_perm_battery">Batterie sans restriction</string>
+    <string name="lg_perm_battery_why">Empêche le téléphone d\'arrêter la détection des trajets pour économiser l\'énergie.</string>
+    <string name="lg_leaves_stops">Les coordonnées des arrêts d\'un trajet sont envoyées aux serveurs Overpass d\'OpenStreetMap pour repérer les stations-service (désactivable dans Réglages → Essence).</string>
+    <string name="lg_leaves_maps">Les tuiles de carte sont chargées pour la zone d\'un parcours, et les recherches de lieux et les itinéraires des trajets ajoutés à la main passent par des services d\'OpenStreetMap.</string>
+    <string name="lg_leaves_speed_limits">Seulement si vous activez la vérification des limites de vitesse : une copie allégée des coordonnées de chaque parcours est envoyée aux mêmes serveurs Overpass.</string>
+    <string name="lg_leaves_quebec">Au Québec, avec les prix de l\'essence activés : la liste publique des prix de la Régie de l\'énergie est téléchargée de la Régie et, avec les radars photo activés, la liste publique des emplacements du ministère des Transports du Québec. Les mêmes fichiers pour tout le monde : rien sur vous n\'est envoyé.</string>
+    <string name="lg_leaves_shared">Seulement si vous activez les prix partagés : les signalements de prix les plus récents sont téléchargés de la base de données de Driven (Google Firestore, à Montréal), la même liste pour tout le monde. Seulement quand vous signalez vous-même un prix, la station, le carburant, le prix et l\'heure sont envoyés. Pas de compte, pas de connexion, pas d\'identifiant d\'appareil, ni votre position ni vos trajets. Comme pour toute requête Internet, le serveur voit l\'adresse IP du téléphone; Driven ne la conserve pas.</string>
+    <string name="lg_leaves_backups">Les sauvegardes vont seulement dans le fichier ou le dossier que vous choisissez.</string>
+    <!-- Driving score tips -->
+    <string name="lg_tip_keep_title">Continuez comme ça</string>
+    <string name="lg_tip_keep_detail">Vos derniers trajets sont en douceur : presque aucun freinage ou départ brusque, et peu de temps au-dessus de 120 km/h.</string>
+    <string name="lg_tip_points">environ %1$d points par trajet</string>
+    <string name="lg_tip_brake_title">Freinez plus tôt et plus doucement</string>
+    <plurals name="lg_tip_brake_detail">
+        <item quantity="one">%1$d freinage brusque sur vos derniers %2$s vous a coûté %3$s. Gardez 3 secondes de distance, regardez plus loin sur la route et relâchez tôt quand le feu change.</item>
+        <item quantity="other">%1$d freinages brusques sur vos derniers %2$s vous ont coûté %3$s. Gardez 3 secondes de distance, regardez plus loin sur la route et relâchez tôt quand le feu change.</item>
+    </plurals>
+    <string name="lg_tip_launch_title">Accélérez en douceur</string>
+    <plurals name="lg_tip_launch_detail">
+        <item quantity="one">%1$d départ brusque sur vos derniers %2$s vous a coûté %3$s. Enfoncez la pédale sur deux ou trois secondes au départ; vous économiserez aussi de l\'essence.</item>
+        <item quantity="other">%1$d départs brusques sur vos derniers %2$s vous ont coûté %3$s. Enfoncez la pédale sur deux ou trois secondes au départ; vous économiserez aussi de l\'essence.</item>
+    </plurals>
+    <string name="lg_tip_speed_title">Levez le pied sur l\'autoroute</string>
+    <string name="lg_tip_speed_detail">%1$d min au-dessus de 120 km/h sur vos derniers %2$s vous ont coûté %3$s. Régler le régulateur de vitesse à la limite garde le pointage haut et la facture d\'essence basse.</string>
+    <string name="lg_tip_night_title">Redoublez de prudence la nuit</string>
+    <string name="lg_tip_night_detail">Seule la conduite de nuit vous coûte des points (%1$s). Quand c\'est possible, roulez de jour; sinon, ralentissez un peu et gardez plus de distance.</string>
+    <!-- Badges -->
+    <string name="lg_badge_first">Les clés dans le contact</string>
+    <string name="lg_badge_first_how">Enregistrez votre premier trajet</string>
+    <string name="lg_badge_km100">Centenaire</string>
+    <string name="lg_badge_km100_how">Parcourez 100 km</string>
+    <string name="lg_badge_km1000">Grand tourisme</string>
+    <string name="lg_badge_km1000_how">Parcourez 1 000 km</string>
+    <string name="lg_badge_km10000">Gros rouleur</string>
+    <string name="lg_badge_km10000_how">Parcourez 10 000 km</string>
+    <string name="lg_badge_roadtrip">Virée</string>
+    <string name="lg_badge_roadtrip_how">Un trajet de 300 km ou plus</string>
+    <string name="lg_badge_ton">La barre des 100</string>
+    <string name="lg_badge_ton_how">Atteignez 100 km/h</string>
+    <string name="lg_badge_marathon">Dur à cuire</string>
+    <string name="lg_badge_marathon_how">Deux heures au volant en un seul trajet</string>
+    <string name="lg_badge_night">Oiseau de nuit</string>
+    <string name="lg_badge_night_how">10 trajets commencés après 22 h</string>
+    <string name="lg_badge_early">Lève-tôt</string>
+    <string name="lg_badge_early_how">3 trajets commencés avant 6 h</string>
+    <string name="lg_badge_smooth">Tout en douceur</string>
+    <string name="lg_badge_smooth_how">5 trajets de 20 km et plus avec un pointage de 95 ou plus</string>
+    <string name="lg_badge_weekend">Guerrier du week-end</string>
+    <string name="lg_badge_weekend_how">200 km en une fin de semaine</string>
+    <string name="lg_badge_streak">Au quotidien</string>
+    <string name="lg_badge_streak_how">Conduisez 7 jours de suite</string>
+    <string name="lg_badge_pit">Équipe des puits</string>
+    <string name="lg_badge_pit_how">Notez 10 pleins</string>
+    <string name="lg_badge_wrench">Mécano</string>
+    <string name="lg_badge_wrench_how">Notez 3 travaux d\'entretien</string>
+    <string name="lg_badge_regular">Habitué</string>
+    <string name="lg_badge_regular_how">Enregistrez 100 trajets</string>
+    <!-- Fuel gauge -->
+    <string name="lg_gauge_empty">Réservoir à sec</string>
+    <string name="lg_gauge_nearly_empty">Presque vide</string>
+    <string name="lg_gauge_quarter">Environ un quart de réservoir</string>
+    <string name="lg_gauge_half">Environ un demi-réservoir</string>
+    <string name="lg_gauge_three_quarters">Environ trois quarts</string>
+    <string name="lg_gauge_full">Plein, ou presque</string>
+    <!-- Winter fuel economy -->
+    <string name="lg_winter_fuel_1">Un moteur froid consomme plus jusqu\'à ce qu\'il se réchauffe, et les courts trajets d\'hiver ne lui en laissent pas le temps.</string>
+    <string name="lg_winter_fuel_2">L\'essence d\'hiver contient un peu moins d\'énergie par litre.</string>
+    <string name="lg_winter_fuel_3">Les pneus d\'hiver, l\'huile épaissie par le froid et la gadoue ajoutent de la résistance; la pression des pneus baisse aussi au froid.</string>
+    <string name="lg_winter_fuel_4">Laisser tourner le moteur pour réchauffer ou dégivrer brûle de l\'essence sans ajouter de kilomètres.</string>
+    <!-- Fuel economy drop -->
+    <string name="lg_economy_drop_1">Pression des pneus : quelques PSI en moins ajoutent de la résistance. Vérification gratuite dans toute station-service.</string>
+    <string name="lg_economy_drop_2">Filtre à air du moteur : encrassé, il fait forcer le moteur. Quelques minutes pour le changer.</string>
+    <string name="lg_economy_drop_3">Bougies d\'allumage : usées, elles gaspillent de l\'essence, surtout sur les moteurs âgés ou à fort kilométrage.</string>
+    <string name="lg_economy_drop_4">Sonde d\'oxygène : fatiguée, elle fait consommer le moteur, souvent avec le témoin moteur allumé.</string>
+    <!-- Winter tires -->
+    <string name="lg_winter_tires_book">Réservez votre pose de pneus d\'hiver</string>
+    <string name="lg_winter_tires_book_tomorrow">Les pneus d\'hiver sont obligatoires au Québec à partir du 1er décembre, soit demain. Les garages se remplissent en novembre : réservez tôt.</string>
+    <string name="lg_winter_tires_book_days">Les pneus d\'hiver sont obligatoires au Québec à partir du 1er décembre, dans %1$d jours. Les garages se remplissent en novembre : réservez tôt.</string>
+    <string name="lg_winter_tires_swap_back">Vous pouvez remettre vos pneus d\'été</string>
+    <string name="lg_winter_tires_swap_back_detail">Les pneus d\'hiver étaient obligatoires jusqu\'au 15 mars. Les enlever dès qu\'il fait plus de 7 °C en permanence ménage les pneus d\'hiver et un peu d\'essence.</string>
+    <!-- Regular routes -->
+    <string name="lg_route_usual">À peu près le temps habituel</string>
+    <string name="lg_route_longer">%1$d min de plus que d\'habitude</string>
+    <string name="lg_route_shorter">%1$d min de moins que d\'habitude</string>
+    <!-- A driver's week (shared summary) -->
+    <string name="lg_driver_week_header">La semaine de conduite de %1$s, du %2$s au %3$s</string>
+    <string name="lg_driver_week_none">Aucun trajet cette semaine.</string>
+    <plurals name="lg_driver_week_line">
+        <item quantity="one">%1$s km en %2$d trajet, %3$s au volant</item>
+        <item quantity="other">%1$s km en %2$d trajets, %3$s au volant</item>
+    </plurals>
+    <string name="lg_driver_week_score">Pointage de conduite : %1$d sur 100</string>
+    <string name="lg_driver_week_events">Freinages brusques : %1$d, départs brusques : %2$d</string>
+    <string name="lg_driver_week_over">Minutes au-dessus de 120 km/h : %1$d</string>
+    <string name="lg_driver_week_never_over">Jamais au-dessus de 120 km/h</string>
+    <string name="lg_driver_week_shared">Partagé depuis Driven par %1$s.</string>
+    <!-- Fuel split -->
+    <string name="lg_fuel_split">Notre trajet de %1$s km a coûté environ %2$s d\'essence. À %3$d, ça fait %4$s chacun.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.dannylombardo.gpstracker.garage
 
+import com.dannylombardo.gpstracker.data.Words
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -94,8 +95,8 @@ object SortReminderAlarm {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Drives to sort", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "Evening reminder when today's drives aren't marked business or personal"
+                NotificationChannel(CHANNEL, Words.get("lg_sort_channel"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = Words.get("lg_sort_channel_detail")
                 },
             )
         }
@@ -107,7 +108,7 @@ object SortReminderAlarm {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("Business or personal?")
+            .setContentTitle(Words.get("lg_sort_title"))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)
