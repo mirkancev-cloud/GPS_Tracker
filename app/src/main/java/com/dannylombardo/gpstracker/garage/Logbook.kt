@@ -129,7 +129,7 @@ object Logbook {
         }
         lines += ""
         lines += row(
-            Words.get("lg_col_car"), Words.get("lg_logbook_total_unit", unit), Words.get("lg_logbook_business_unit", unit), Words.get("lg_logbook_business_use"),
+            Words.get("lg_col_car"), Words.get("lg_logbook_total_unit", unit), Words.get("lg_logbook_business_unit", unit), Words.get("lg_logbook_business_use", "%"),
             Words.get("lg_logbook_odo_jan"), Words.get("lg_logbook_odo_dec"), if (miles) Words.get("lg_logbook_miles_by_odo") else Words.get("lg_logbook_km_by_odo"),
         )
         y.cars.forEach { c ->

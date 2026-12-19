@@ -113,7 +113,7 @@
     <string name="lg_low_fuel_detail">Il reste environ %1$s dans le réservoir, selon votre consommation habituelle.</string>
     <string name="lg_budget_used_title">Budget d\'essence épuisé</string>
     <string name="lg_budget_used_detail">Vous avez dépensé %1$s sur %2$s ce mois-ci.</string>
-    <string name="lg_budget_80_title">80 % de votre budget d\'essence</string>
+    <string name="lg_budget_80_title">%1$d %2$s de votre budget d\'essence</string>
     <string name="lg_budget_80_detail">Il reste %1$s pour les %2$d prochains jours.</string>
     <!-- Drives to sort -->
     <string name="lg_sort_channel">Trajets à classer</string>
@@ -425,7 +425,7 @@
     <string name="lg_col_total">Total</string>
     <string name="lg_logbook_total_unit">Total %1$s</string>
     <string name="lg_logbook_business_unit">Affaires %1$s</string>
-    <string name="lg_logbook_business_use">Usage d\'affaires (%)</string>
+    <string name="lg_logbook_business_use">Usage d\'affaires (%1$s)</string>
     <string name="lg_logbook_odo_jan">Odomètre 1er janv.</string>
     <string name="lg_logbook_odo_dec">Odomètre 31 déc.</string>
     <string name="lg_logbook_miles_by_odo">Milles selon l\'odomètre</string>

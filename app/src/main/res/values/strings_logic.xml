@@ -113,7 +113,7 @@
     <string name="lg_low_fuel_detail">About %1$s left in the tank, going by your usual consumption.</string>
     <string name="lg_budget_used_title">Fuel budget used up</string>
     <string name="lg_budget_used_detail">You\'ve spent %1$s of %2$s this month.</string>
-    <string name="lg_budget_80_title">80% of your fuel budget</string>
+    <string name="lg_budget_80_title">%1$d%2$s of your fuel budget</string>
     <string name="lg_budget_80_detail">%1$s left for the next %2$d days.</string>
     <!-- Drives to sort -->
     <string name="lg_sort_channel">Drives to sort</string>
@@ -425,7 +425,7 @@
     <string name="lg_col_total">Total</string>
     <string name="lg_logbook_total_unit">Total %1$s</string>
     <string name="lg_logbook_business_unit">Business %1$s</string>
-    <string name="lg_logbook_business_use">Business use (%)</string>
+    <string name="lg_logbook_business_use">Business use (%1$s)</string>
     <string name="lg_logbook_odo_jan">Odometer 1 Jan</string>
     <string name="lg_logbook_odo_dec">Odometer 31 Dec</string>
     <string name="lg_logbook_miles_by_odo">Miles by odometer</string>

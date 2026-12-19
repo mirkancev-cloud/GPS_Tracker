@@ -173,7 +173,7 @@ object GarageReminders {
         if (level == 100) {
             notify(context, ID_BUDGET, Words.get("lg_budget_used_title"), Words.get("lg_budget_used_detail", money.format(budget.spent), money.format(amount)))
         } else {
-            notify(context, ID_BUDGET, Words.get("lg_budget_80_title"), Words.get("lg_budget_80_detail", money.format(budget.left), budget.daysLeft))
+            notify(context, ID_BUDGET, Words.get("lg_budget_80_title", 80, "%"), Words.get("lg_budget_80_detail", money.format(budget.left), budget.daysLeft))
         }
         GaragePrefs.setBudgetAlertSent(context, mark)
     }
