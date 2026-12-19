@@ -9,13 +9,15 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 /** What moves a car. Stored on the car by [name]; a car with none is a gas car, as every car was before. */
-enum class Powertrain(val label: String, val burnsFuel: Boolean, val plugsIn: Boolean) {
-    GAS("Gas", true, false),
-    DIESEL("Diesel", true, false),
-    HYBRID("Hybrid", true, false),
-    PLUG_IN_HYBRID("Plug-in hybrid", true, true),
-    ELECTRIC("Electric", false, true),
+enum class Powertrain(private val key: String, val burnsFuel: Boolean, val plugsIn: Boolean) {
+    GAS("lg_powertrain_gas", true, false),
+    DIESEL("lg_powertrain_diesel", true, false),
+    HYBRID("lg_powertrain_hybrid", true, false),
+    PLUG_IN_HYBRID("lg_powertrain_plug_in_hybrid", true, true),
+    ELECTRIC("lg_powertrain_electric", false, true),
     ;
+
+    val label: String get() = Words.get(key)
 
     companion object {
         fun of(name: String?): Powertrain = entries.firstOrNull { it.name == name } ?: GAS

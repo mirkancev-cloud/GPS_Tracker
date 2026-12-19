@@ -303,4 +303,83 @@
     <string name="lg_driver_week_shared">Shared from Driven by %1$s.</string>
     <!-- Fuel split -->
     <string name="lg_fuel_split">Our %1$s km drive used about %2$s of fuel. Split %3$d ways, that\'s %4$s each.</string>
+    <!-- Recap -->
+    <string name="lg_recap_year_phrase">%1$d</string>
+    <!-- Glovebox card -->
+    <string name="lg_card_car">Car</string>
+    <string name="lg_card_plate">Plate</string>
+    <string name="lg_card_vin">VIN</string>
+    <string name="lg_card_engine">Engine</string>
+    <string name="lg_card_tires">Tires</string>
+    <string name="lg_card_oil">Oil</string>
+    <string name="lg_card_wipers">Wipers</string>
+    <string name="lg_card_tank">Fuel tank</string>
+    <string name="lg_card_wiper_driver">driver %1$s</string>
+    <string name="lg_card_wiper_passenger">passenger %1$s</string>
+    <string name="lg_card_wiper_rear">rear %1$s</string>
+    <string name="lg_vin_ioq">A VIN never has I, O or Q (they look like 1 and 0)</string>
+    <string name="lg_vin_chars">Letters and digits only</string>
+    <string name="lg_vin_length">A VIN has 17 characters; this has %1$d</string>
+    <!-- On this day -->
+    <string name="lg_memory_month">One month ago today</string>
+    <string name="lg_memory_year">One year ago today</string>
+    <string name="lg_memory_years">%1$d years ago today</string>
+    <string name="lg_memory_to">to %1$s</string>
+    <!-- Driving summary for an insurer -->
+    <string name="lg_ins_distance">Distance driven</string>
+    <string name="lg_ins_drives">Drives</string>
+    <string name="lg_ins_time">Time behind the wheel</string>
+    <string name="lg_ins_night">Driving at night (10 pm to 5 am)</string>
+    <string name="lg_ins_brakes">Hard brakes per 100 km</string>
+    <string name="lg_ins_accels">Hard accelerations per 100 km</string>
+    <string name="lg_ins_over">Time over 120 km/h</string>
+    <string name="lg_ins_score">Average driving score</string>
+    <string name="lg_ins_night_share">%1$d%% of driving time</string>
+    <string name="lg_ins_brakes_total">%1$s (%2$d in total)</string>
+    <!-- Places and drive labels -->
+    <string name="lg_place_home">Home</string>
+    <string name="lg_place_work">Work</string>
+    <string name="lg_place_spot">Spot %1$d</string>
+    <string name="lg_place_around">Around %1$s</string>
+    <string name="lg_place_from">From %1$s</string>
+    <string name="lg_place_to">To %1$s</string>
+    <string name="lg_widget_no_fuel">No fuel bought</string>
+    <string name="lg_widget_no_fills">No fill-ups yet</string>
+    <string name="lg_yesterday_lower">yesterday</string>
+    <string name="lg_days_ago">%1$d days ago</string>
+    <string name="lg_widget_last_fill">Last fill-up %1$s · %2$s L · %3$s</string>
+    <string name="lg_widget_l100_pending">L/100km after two full tanks</string>
+    <string name="lg_widget_l100_average">L/100km average</string>
+    <!-- Warranties -->
+    <string name="lg_warranty_ended">Ended</string>
+    <string name="lg_warranty_ends_today">Ends today</string>
+    <string name="lg_span_one_day">1 day</string>
+    <string name="lg_span_days">%1$d days</string>
+    <string name="lg_span_months">%1$d months</string>
+    <string name="lg_span_years">%1$d years</string>
+    <string name="lg_warranty_time_or_km_left">%1$s or %2$s left</string>
+    <string name="lg_warranty_left">%1$s left</string>
+    <string name="lg_warranty_no_end">No end set</string>
+    <string name="lg_warranty_soon_title">%1$s warranty ends soon%2$s</string>
+    <string name="lg_warranty_soon_detail">%1$s. Book anything that should be fixed under it now.</string>
+    <string name="lg_warranty_ended_title">%1$s warranty has ended%2$s</string>
+    <string name="lg_warranty_ended_detail">Repairs it covered are now at your cost.</string>
+    <!-- Before you buy -->
+    <string name="lg_compare_same">About the same as your car now</string>
+    <string name="lg_compare_more">%1$s more a month than your car now</string>
+    <string name="lg_compare_less">%1$s less a month than your car now</string>
+    <!-- Powertrains -->
+    <string name="lg_powertrain_gas">Gas</string>
+    <string name="lg_powertrain_diesel">Diesel</string>
+    <string name="lg_powertrain_hybrid">Hybrid</string>
+    <string name="lg_powertrain_plug_in_hybrid">Plug-in hybrid</string>
+    <string name="lg_powertrain_electric">Electric</string>
+    <!-- Car expenses -->
+    <string name="lg_expense_insurance">Insurance</string>
+    <string name="lg_expense_registration">Registration</string>
+    <string name="lg_expense_payment">Car payment</string>
+    <string name="lg_expense_parking">Parking</string>
+    <string name="lg_expense_wash">Wash</string>
+    <string name="lg_expense_ticket">Ticket</string>
+    <string name="lg_expense_other">Other</string>
 </resources>
