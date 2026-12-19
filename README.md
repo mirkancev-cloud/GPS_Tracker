@@ -746,6 +746,20 @@ On first launch, walk through the three setup steps and pick **Allow all the tim
 then turn on **Track drives automatically**. **Start a drive now** records a drive by hand,
 which is handy for testing.
 
+## Tests that open the screens
+
+`./gradlew testDebugUnitTest` also opens the app's screens, with no phone or emulator
+(Robolectric). `ScreenSmokeTest` walks onboarding, the four tabs, every page that opens over
+them, every Garage and Racing page and the Garage's dialogs, scrolling each list to its end. It
+does this four times: with no data and with a year of sample data, in light and dark, at the
+normal and the largest font size, and fails if any screen crashes. It adds about two minutes.
+
+It checks that screens can be drawn, not how they look. The map can't load there, so maps are
+replaced by an empty box: the pages around a map are covered, the map itself is not.
+
+The Play Store listing lives in `store/` (English and Quebec French); `StoreListingTest` keeps
+each field inside Google Play's length limits.
+
 ## Building locally
 
 Open the project in Android Studio, or run `./gradlew assembleDebug` with the Android SDK installed.

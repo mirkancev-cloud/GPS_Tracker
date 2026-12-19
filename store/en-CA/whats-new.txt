@@ -1,0 +1,6 @@
+• New: a heatmap of the roads you drive, made on your phone.
+• New: two small widgets (this week, and fuel).
+• New: whole-car monthly budget, warranty tracker and a "Before you buy" cost calculator.
+• New first-run tour that shows what the app does before asking for any permission.
+• Better with TalkBack and large font sizes.
+• Racing: custom figures, run compare, GPX/CSV export and a shareable run card.

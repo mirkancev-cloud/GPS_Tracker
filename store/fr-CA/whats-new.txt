@@ -1,0 +1,6 @@
+• Nouveau : une carte de chaleur des routes que vous empruntez, faite sur votre téléphone.
+• Nouveau : deux petits widgets (cette semaine, et essence).
+• Nouveau : budget mensuel pour toute l'auto, suivi des garanties et calculateur « Avant d'acheter ».
+• Nouvelle visite guidée qui montre l'appli avant de demander une permission.
+• Mieux avec TalkBack et les grandes polices.
+• Course : mesures sur mesure, comparaison, export GPX/CSV et fiche à partager.

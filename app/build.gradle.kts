@@ -75,6 +75,16 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        unitTests {
+            // The screen tests (Robolectric) need the app's resources and manifest.
+            isIncludeAndroidResources = true
+            all {
+                // Robolectric keeps a whole Android runtime in memory; the build server is small.
+                it.maxHeapSize = "1536m"
+            }
+        }
+    }
 }
 
 room {
@@ -113,6 +123,12 @@ dependencies {
     testImplementation(libs.junit)
     // The real org.json, since Android's copy is only stubs in plain unit tests.
     testImplementation(libs.org.json)
+    // Screen smoke tests: Robolectric runs Compose screens on the JVM, inside testDebugUnitTest.
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    // Gives the tests an empty activity to draw in. Debug only: it never reaches a release build.
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 /**

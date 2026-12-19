@@ -91,6 +91,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.semantics
 import com.dannylombardo.gpstracker.ui.theme.CardStyle
 import com.dannylombardo.gpstracker.ui.theme.LocalDarkTheme
@@ -676,9 +683,22 @@ private fun AppButton(
 /** A Material 3 switch, with a tick on the thumb when it's on. */
 @Composable
 internal fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true) {
+    // Inside a GroupedRow the row itself becomes the switch for TalkBack, so it reads the
+    // row's label, "switch" and on or off once, and a double-tap anywhere on the row flips it.
+    val row = LocalSwitchRow.current
+    if (row != null) {
+        val latest by rememberUpdatedState(onCheckedChange)
+        SideEffect {
+            row.checked = checked
+            row.enabled = enabled
+            row.onChange = { latest(it) }
+        }
+        DisposableEffect(row) { onDispose { row.checked = null } }
+    }
     Switch(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        // With a row around it the row takes the taps and the reading; the switch is only the picture.
+        onCheckedChange = if (row != null) null else onCheckedChange,
         enabled = enabled,
         thumbContent = if (checked) {
             { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
@@ -795,11 +815,25 @@ internal fun GroupedRow(
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    val switchRow = remember { SwitchRowState() }
+    val switchOn = switchRow.checked
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(
+                when {
+                    // A row with a switch in it is one control: label, state and role together.
+                    switchOn != null -> Modifier.toggleable(
+                        value = switchOn,
+                        enabled = switchRow.enabled,
+                        role = Role.Switch,
+                        onValueChange = { switchRow.onChange(it) },
+                    )
+                    onClick != null -> Modifier.clickable(onClick = onClick)
+                    else -> Modifier
+                },
+            )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -833,10 +867,20 @@ internal fun GroupedRow(
         }
         trailing?.let {
             Spacer(Modifier.width(8.dp))
-            it()
+            CompositionLocalProvider(LocalSwitchRow provides switchRow) { it() }
         }
     }
 }
+
+/** What a GroupedRow knows about the [AppSwitch] inside it; [checked] is null when there isn't one. */
+internal class SwitchRowState {
+    var checked by mutableStateOf<Boolean?>(null)
+    var enabled by mutableStateOf(true)
+    var onChange: (Boolean) -> Unit = {}
+}
+
+/** Set by GroupedRow around its trailing content, so a switch there can hand its meaning to the row. */
+internal val LocalSwitchRow = compositionLocalOf<SwitchRowState?> { null }
 
 /** The thin line between grouped rows, inset past the icon. */
 @Composable
