@@ -601,6 +601,24 @@ founding member with everything free for life; and the price someone subscribes 
 for them. The app records its first-install date now (and carries it in the backup file) so
 founding members can be recognised. The paywall shows the free plan first and closes in one tap.
 
+## Fleet: sharing business logbooks
+
+For a small business with a few drivers, with no server and no accounts. **Garage → Fleet**:
+
+- **A driver** types their name, ticks the sign-off and taps **Share 2026**. That makes one file
+  with their business drives for the year (date and times, vehicle, from and to as the logbook
+  prints them, reason, km, tolls, parking) and each vehicle's odometer readings. No routes and no
+  personal drives. They send it with whatever app they choose.
+- **The owner or bookkeeper** taps **Import a logbook file** for each file received. The page
+  shows totals per driver and per vehicle and what to check: two drives in the same vehicle at
+  the same time, days no file covers, missing odometer readings and business drives without a
+  reason. **Combined export** saves everything as one CSV or PDF.
+
+Imported files are kept apart from the owner's own drives, can be deleted one by one, and are
+not in the backup file. The file format is versioned and every file is checked on import; one
+that was edited after signing is refused. The sign-off is the driver's own statement and the
+check only catches accidental damage or edits: it is not a digital signature.
+
 ## Report a problem
 
 If the app crashes, it saves a short report on the phone: the error, the app version, the

@@ -48,6 +48,7 @@ import com.dannylombardo.gpstracker.garage.BackupPrefs
 import com.dannylombardo.gpstracker.garage.DriverSummary
 import com.dannylombardo.gpstracker.garage.Recalls
 import com.dannylombardo.gpstracker.garage.ResaleReport
+import com.dannylombardo.gpstracker.garage.FleetLogbook
 import com.dannylombardo.gpstracker.garage.ChargeEconomy
 import com.dannylombardo.gpstracker.garage.TireLog
 import com.dannylombardo.gpstracker.garage.GigProfit
@@ -109,6 +110,7 @@ sealed interface GaragePage {
     data object Gig : GaragePage
     data object Drivers : GaragePage
     data object Recalls : GaragePage
+    data object Fleet : GaragePage
     data object Privacy : GaragePage
     data object MissedDrive : GaragePage
     data object Routes : GaragePage
@@ -148,6 +150,9 @@ data class ScoreSummary(
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 class GarageViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application.also { GarageText.attach(it) }
+
+    // Declared up here because the init block below starts loading it straight away.
+    private val _fleet = MutableStateFlow<List<FleetLogbook.File>>(emptyList())
     private val repo = GarageRepository.get(application)
     private val zone: ZoneId get() = ZoneId.systemDefault()
 
@@ -572,6 +577,7 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
                 checkRecalls(force = false)
             }
         }
+        viewModelScope.launch { loadFleet() }
         // Papers about to expire, checked when the app opens as well as after drives.
         viewModelScope.launch { runCatching { GarageReminders.checkGlovebox(app) } }
         // Budget alerts for fill-ups logged in the app.
@@ -684,6 +690,107 @@ class GarageViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /** The logbook CSV text, with drives' ends named after your places where they match one. */
+    // ---- Fleet: drivers' shared logbook files, kept as files of their own, apart from the database ----
+
+    private val fleetDir get() = java.io.File(app.filesDir, "fleet")
+
+    /** The drivers' logbook files imported on this phone, by driver then period. */
+    val fleet: StateFlow<List<FleetLogbook.File>> = _fleet.asStateFlow()
+
+    private suspend fun loadFleet() = withContext(Dispatchers.IO) {
+        _fleet.value = fleetDir.listFiles().orEmpty()
+            .mapNotNull { f -> (runCatching { FleetLogbook.decode(f.readText()) }.getOrNull() as? FleetLogbook.Read.Ok)?.file }
+            .sortedWith(compareBy({ it.driver.lowercase() }, { it.from }))
+    }
+
+    fun fleetDriverName(): String = app.getSharedPreferences("fleet", android.content.Context.MODE_PRIVATE).getString("driver_name", "").orEmpty()
+
+    fun importFleetFile(uri: Uri) = runFileJob(gs(R.string.gar_fleet_importing)) {
+        val text = withContext(Dispatchers.IO) {
+            app.contentResolver.openInputStream(uri)?.use { input ->
+                // Read one byte past the limit so an oversized file is refused, not loaded.
+                val out = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(64 * 1024)
+                while (out.size() <= FleetLogbook.MAX_FILE_BYTES) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    out.write(buffer, 0, n)
+                }
+                if (out.size() > FleetLogbook.MAX_FILE_BYTES) null else String(out.toByteArray(), Charsets.UTF_8)
+            }
+        } ?: error(gs(R.string.gar_fleet_bad_too_big))
+        when (val read = FleetLogbook.decode(text)) {
+            is FleetLogbook.Read.Refused -> error(fleetProblemText(read.problem))
+            is FleetLogbook.Read.Ok -> {
+                val id = read.file.checksum
+                if (_fleet.value.any { it.checksum == id }) error(gs(R.string.gar_fleet_already))
+                // Saved in the app's own words, not the bytes received.
+                withContext(Dispatchers.IO) { java.io.File(fleetDir.apply { mkdirs() }, "$id.json").writeText(FleetLogbook.encode(read.file)) }
+                loadFleet()
+                gs(R.string.gar_fleet_imported, read.file.driver)
+            }
+        }
+    }
+
+    fun deleteFleetFile(checksum: String) = viewModelScope.launch {
+        if (checksum.all { it.isLetterOrDigit() }) withContext(Dispatchers.IO) { java.io.File(fleetDir, "$checksum.json").delete() }
+        loadFleet()
+    }
+
+    /** Makes this driver's own signed-off logbook file for [year] and hands back a link to share. */
+    fun shareOwnFleetFile(driver: String, year: Int, onReady: (Uri) -> Unit) = viewModelScope.launch {
+        app.getSharedPreferences("fleet", android.content.Context.MODE_PRIVATE).edit().putString("driver_name", driver.trim()).apply()
+        val place = placeNamer()
+        val file = withContext(Dispatchers.Default) {
+            val y = Logbook.year(year, allTrips.value, cars.value, zone, odometerReadings.value)
+            FleetLogbook.build(driver, LocalDate.of(year, 1, 1), LocalDate.of(year + 1, 1, 1), y, zone, System.currentTimeMillis(), place)
+        }
+        if (file.drives.isEmpty()) {
+            Toast.makeText(app, gs(R.string.gar_fleet_nothing_to_share, year), Toast.LENGTH_LONG).show()
+            return@launch
+        }
+        val uri = withContext(Dispatchers.IO) {
+            // The same cache folder the camera uses, the only one the FileProvider shares.
+            val out = java.io.File(java.io.File(app.cacheDir, "camera").apply { mkdirs() }, "logbook-$year${FleetLogbook.FILE_SUFFIX}")
+            out.writeText(FleetLogbook.encode(file))
+            androidx.core.content.FileProvider.getUriForFile(app, "${app.packageName}.files", out)
+        }
+        onReady(uri)
+    }
+
+    fun exportFleetCsv(uri: Uri) = runFileJob(gs(R.string.gar_fleet_exporting)) {
+        val text = FleetLogbook.csv(_fleet.value, fleetLabels())
+        withContext(Dispatchers.IO) {
+            app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error(gs(R.string.gar_couldnt_open_the_file))
+        }
+        gs(R.string.gar_saved)
+    }
+
+    fun exportFleetPdf(uri: Uri) = runFileJob(gs(R.string.gar_fleet_exporting)) {
+        ResaleReport.write(app, uri, FleetLogbook.report(_fleet.value, fleetLabels()))
+        gs(R.string.gar_saved)
+    }
+
+    /** Names a drive's two ends the way the printed logbook does: a saved place's name, or coordinates. */
+    private fun placeNamer(): (Trip) -> Pair<String?, String?> {
+        val insights = insightMap.value
+        val named = places.value?.places.orEmpty().filter { it.kind != PlaceKind.OTHER || it.savedId != null }
+        fun placeAt(lat: Double?, lon: Double?): String? {
+            if (lat == null || lon == null) return null
+            val nearest = named.minByOrNull { DriveAnalysis.metersBetween(it.latitude, it.longitude, lat, lon) }
+            return nearest?.takeIf { DriveAnalysis.metersBetween(it.latitude, it.longitude, lat, lon) <= Places.RADIUS_M }?.name
+                ?: String.format(java.util.Locale.US, "%.5f, %.5f", lat, lon)
+        }
+        return { t ->
+            if (t.isManual) {
+                t.fromPlace to t.toPlace
+            } else {
+                val i = insights[t.id]
+                placeAt(i?.startLat, i?.startLon) to placeAt(i?.endLat, i?.endLon)
+            }
+        }
+    }
+
     private suspend fun logbookCsv(year: Int): String {
         val cars = cars.value
         val insights = insightMap.value
