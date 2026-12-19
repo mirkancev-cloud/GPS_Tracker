@@ -29,6 +29,8 @@ import androidx.room.RoomDatabase
 import com.dannylombardo.gpstracker.AppText
 import com.dannylombardo.gpstracker.R
 import com.dannylombardo.gpstracker.data.AppDatabase
+import com.dannylombardo.gpstracker.data.Words
+import com.dannylombardo.gpstracker.data.WordsAndroid
 import com.dannylombardo.gpstracker.txt
 import com.dannylombardo.gpstracker.data.Car
 import com.dannylombardo.gpstracker.data.CarExpense
@@ -128,6 +130,9 @@ class ScreenSmokeTest {
         // The app's words are held in a static too; plain-Kotlin tests that run later in the same
         // JVM expect none attached (and certainly not French ones).
         AppText.detach()
+        Words.install(null)
+        // The French run makes French the default for the whole test JVM; later tests expect the usual one.
+        if (java.util.Locale.getDefault().language == "fr") java.util.Locale.setDefault(java.util.Locale.US)
         for (holder in listOf(GarageRepository::class.java, AppDatabase::class.java, GarageDatabase::class.java, RacingDatabase::class.java)) {
             val field = holder.getDeclaredField("instance").apply { isAccessible = true }
             (field.get(null) as? RoomDatabase)?.close()
@@ -155,6 +160,8 @@ class ScreenSmokeTest {
         val app = compose.activity.application
         startFresh(app)
         val seeded = if (sample) seed(app) else null
+        // As the real app does when it starts: the plain-Kotlin logic reads its words from the string resources too.
+        WordsAndroid.install(app)
         val provider = ViewModelProvider(compose.activity)
         val main = provider[MainViewModel::class.java]
         val garage = provider[GarageViewModel::class.java]
@@ -192,6 +199,9 @@ class ScreenSmokeTest {
         // The screen is up, so the app's words are attached: check they're in the language this run is about.
         assertEquals(if (french) "Essence" else "Fuel", txt(R.string.app_tab_fuel))
         assertEquals(if (french) "1,5" else "1.5", String.format(java.util.Locale.getDefault(), "%.1f", 1.5))
+        // The other two ways the app reads its words: the Garage's own, and the plain-Kotlin logic's.
+        assertEquals(if (french) "Fermer" else "Close", compose.activity.getString(R.string.gar_close))
+        assertEquals(if (french) "30 jours" else "30 days", Words.get("lg_heatmap_month"))
 
         // Onboarding first, as on a new install: every step, by its own button.
         val onboardingButtons = listOf(R.string.app_onb_see_how, R.string.app_onb_set_up, R.string.app_not_now, R.string.app_continue, R.string.app_onb_start_driving).map { txt(it) }
@@ -256,41 +266,39 @@ class ScreenSmokeTest {
         open("open", { racing.open(RacingPage.Run(seeded?.runId ?: 1)) }, { racing.close() })
         open("open", { racing.open(RacingPage.Session(seeded?.sessionId ?: 1)) }, { racing.close() })
 
-        // The dialogs behind the Garage's cards are found by their English names, which the French
-        // run can't rely on (those words belong to other files' translations), so it stops here.
-        if (french) return
-
-        // The dialogs behind the Garage's cards.
+        // The dialogs behind the Garage's cards, found by the words the app itself would show.
+        fun word(id: Int) = compose.activity.getString(id)
         stage = 1
         settle()
-        reveal("Where you've driven")
-        mustTap("Where you've driven")
-        mustSee("Share as a picture")
-        mustTap("All time")
-        mustTap("30 days")
+        reveal(word(R.string.gar_where_youve_driven))
+        mustTap(word(R.string.gar_where_youve_driven))
+        mustSee(word(R.string.gar_share_as_a_picture))
+        mustTap(word(R.string.lg_heatmap_all))
+        mustTap(word(R.string.lg_heatmap_month))
         close()
 
-        reveal("Car card")
-        mustTap("Car card")
-        tapIfThere("Edit")
-        mustSee("VIN")
+        reveal(word(R.string.gar_car_card))
+        mustTap(word(R.string.gar_car_card))
+        tapIfThere(word(R.string.gar_edit))
+        mustSee(word(R.string.gar_vin))
         scrollThrough()
         close()
 
-        reveal("Before you buy")
-        mustTap("Before you buy")
-        mustTap("Lease")
-        mustTap("Cash")
+        reveal(word(R.string.gar_before_you_buy))
+        mustTap(word(R.string.gar_before_you_buy))
+        mustTap(word(R.string.gar_lease))
+        mustTap(word(R.string.gar_cash))
         scrollThrough()
         close()
 
-        reveal("Whole-car budget")
-        reveal("Warranty & coverage")
+        reveal(word(R.string.gar_whole_car_budget))
+        reveal(word(R.string.gar_warranty_coverage))
         // With nothing saved the section is one card that opens the form; with warranties, each row opens its own.
-        if (tapIfThere("Powertrain")) mustSee("Edit warranty") else {
-            reveal("Track your warranties")
-            mustTap("Track your warranties")
-            mustSee("Add a warranty")
+        // ("Powertrain" is the name the sample warranty was saved under, not one of the app's words.)
+        if (tapIfThere("Powertrain")) mustSee(word(R.string.gar_edit_warranty)) else {
+            reveal(word(R.string.gar_track_your_warranties))
+            mustTap(word(R.string.gar_track_your_warranties))
+            mustSee(word(R.string.gar_add_a_warranty))
         }
     }
 
@@ -370,7 +378,7 @@ class ScreenSmokeTest {
     }
 
     private fun close() {
-        val button = compose.onAllNodes(hasContentDescription("Close") and hasClickAction()).fetchSemanticsNodes().firstOrNull()
+        val button = compose.onAllNodes(hasContentDescription(compose.activity.getString(R.string.gar_close)) and hasClickAction()).fetchSemanticsNodes().firstOrNull()
         button?.config?.getOrNull(SemanticsActions.OnClick)?.action?.let { tap -> compose.runOnUiThread { tap() } }
         settle()
     }

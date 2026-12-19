@@ -116,13 +116,14 @@ object AppLanguage {
     fun localized(base: Context): Context {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
         val choice = choiceFor(base.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null))
-        // The phone's own language, not ours: ours may already be the default from an earlier pick.
-        val phone = Resources.getSystem().configuration.locales[0]
-        val locale = localeFor(choice, phone)
-        Locale.setDefault(locale)
-        if (choice == Choice.SYSTEM) return base
-        val config = Configuration(base.resources.configuration)
-        config.setLocales(LocaleList(locale))
+        // The phone's own languages, not ours: ours may already be the default from an earlier pick.
+        val phone = Resources.getSystem().configuration.locales
+        val locales = choice.tag?.let(LocaleList::forLanguageTags) ?: phone
+        Locale.setDefault(locales[0])
+        // Only the language is overridden; dark mode, font size and the rest keep following the phone.
+        // "Follow the phone" is spelled out too, because [base] may still carry an earlier pick.
+        val config = Configuration()
+        config.setLocales(locales)
         return base.createConfigurationContext(config)
     }
 }

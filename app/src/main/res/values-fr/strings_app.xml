@@ -93,6 +93,7 @@
     <plurals name="app_days">
         <item quantity="one">%d jour</item>
         <item quantity="other">%d jours</item>
+        <item quantity="many">%d jours</item>
     </plurals>
     <string name="app_look_colours">Couleurs</string>
     <string name="app_look_fonts">Polices</string>

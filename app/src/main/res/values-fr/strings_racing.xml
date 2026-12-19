@@ -47,6 +47,7 @@
     <plurals name="race_laps">
         <item quantity="one">%d tour</item>
         <item quantity="other">%d tours</item>
+        <item quantity="many">%d tours</item>
     </plurals>
     <string name="race_best_lap">Meilleur %1$s</string>
     <string name="race_tap_to_start">touchez pour démarrer</string>
@@ -73,6 +74,7 @@
     <plurals name="race_runs_saved">
         <item quantity="one">%d essai enregistré cette séance</item>
         <item quantity="other">%d essais enregistrés cette séance</item>
+        <item quantity="many">%d essais enregistrés cette séance</item>
     </plurals>
     <string name="race_hz_gps">GPS %1$s Hz</string>
     <string name="race_accel_fused">accéléromètre combiné</string>
@@ -208,6 +210,7 @@
     <plurals name="race_run_count">
         <item quantity="one">%d essai</item>
         <item quantity="other">%d essais</item>
+        <item quantity="many">%d essais</item>
     </plurals>
     <string name="race_note_title">Séance de course en cours</string>
     <string name="race_note_gps">GPS haute cadence</string>

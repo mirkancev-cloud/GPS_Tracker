@@ -1,8 +1,8 @@
 package com.dannylombardo.gpstracker
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -13,10 +13,8 @@ import javax.xml.parsers.DocumentBuilderFactory
  * the English one copied over (unless it is on the short list of words that really are
  * the same in both languages).
  *
- * WAVE 7 NOTE: [everyFileHasItsFrenchTwin] covers every strings*.xml file, including the
- * ones the other developers own. It is switched off with @Ignore until their branches are
- * merged; remove the @Ignore after the merge. [theAppAndRacingFilesHaveTheirFrenchTwin]
- * covers this branch's own three files and is always on.
+ * [everyFileHasItsFrenchTwin] covers every strings*.xml file, so a new file is checked
+ * without anyone adding it here.
  */
 class StringsParityTest {
     // Unit tests run from the app module's folder.
@@ -62,11 +60,22 @@ class StringsParityTest {
             if (placeholders(text) != placeholders(twin)) problems += "$name: $key placeholders differ: ${placeholders(text)} vs ${placeholders(twin)}"
             // The same text in both is fine for numbers, units and symbols; anything with a real word needs a reason.
             val hasWord = Regex("\\p{L}{4,}").containsMatchIn(text)
-            if (hasWord && text == twin && key.substringBefore('#') !in SAME_IN_BOTH) problems += "$name: $key is the same in French as in English: \"$text\""
+            if (hasWord && text == twin && key.substringBefore('#') !in SAME_IN_BOTH && !sharedWordsOnly(text)) {
+                problems += "$name: $key is the same in French as in English: \"$text\""
+            }
         }
-        for (key in fr.keys) if (key !in en) problems += "$name: $key is in French but not in English"
+        val plurals = en.keys.filter { '#' in it }.map { it.substringBefore('#') }.toSet()
+        for (key in fr.keys) {
+            // French has a plural form English doesn't ("many", for millions), so that one may be extra.
+            val frenchOnlyForm = key.endsWith("#many") && key.substringBefore('#') in plurals
+            if (key !in en && !frenchOnlyForm) problems += "$name: $key is in French but not in English"
+        }
         return problems
     }
+
+    /** True when every real word in [text] is one that French and English spell the same ("Distance", "Total"). */
+    private fun sharedWordsOnly(text: String): Boolean =
+        Regex("\\p{L}{4,}").findAll(text).all { it.value.lowercase() in SAME_WORDS }
 
     private fun check(files: List<String>) {
         val problems = files.flatMap(::problemsIn)
@@ -80,7 +89,6 @@ class StringsParityTest {
         check(mine)
     }
 
-    @Ignore("Wave 7: turn on after every developer's French strings are merged")
     @Test
     fun everyFileHasItsFrenchTwin() {
         val all = english.listFiles { f -> f.name.startsWith("strings") && f.name.endsWith(".xml") }.orEmpty().map { it.name }.sorted()
@@ -92,6 +100,8 @@ class StringsParityTest {
         assertEquals(listOf("%1\$s", "%2\$d"), placeholders("%2\$d of %1\$s"))
         assertEquals(listOf("%d"), placeholders("%d jours"))
         assertEquals(emptyList<String>(), placeholders("100% sure"))
+        assertTrue(sharedWordsOnly("Distance (%1\$s)"))
+        assertFalse(sharedWordsOnly("Distance driven today"))
     }
 
     private companion object {
@@ -105,7 +115,14 @@ class StringsParityTest {
             "app_th_compact", "app_th_standard", "app_th_cockpit", "app_th_minimal", "app_th_original", "app_th_nature",
             "app_th_rosso", "app_th_verde_mantis", "app_th_giallo", "app_th_rose", "app_th_cobalt", "app_th_violet",
             "app_th_lime", "app_th_graphite", "app_th_espresso",
-            "race_options", "race_gps_excellent", "race_satellites", "race_rollout_word", "race_signal",
+            "race_rollout_word", "lg_pdf_footer",
+        )
+
+        /** Words spelled the same in both languages; a string made only of these may be identical. */
+        val SAME_WORDS = setOf(
+            "distance", "litres", "gallons", "total", "date", "station", "destination", "badges", "budget",
+            "diesel", "garage", "note", "profit", "train", "notifications", "options", "excellent", "satellites",
+            "signal", "page",
         )
     }
 }
