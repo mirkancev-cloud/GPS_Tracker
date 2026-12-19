@@ -13,6 +13,8 @@ class GpsTrackerApp : Application() {
         super.onCreate()
         // First, so a crash anywhere after this leaves a report in Settings > Report a problem.
         CrashLog.install(this)
+        // Remembered from now on, so people here before a paid plan exists are recognised as founding members later.
+        com.dannylombardo.gpstracker.pro.Pro.recordFirstInstall(this)
         val tracking = NotificationChannel(
             CHANNEL_TRACKING,
             getString(R.string.channel_tracking_name),
